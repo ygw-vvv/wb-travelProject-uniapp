@@ -1,0 +1,31 @@
+{
+  "hash": "dfc38728",
+  "configHash": "34215cce",
+  "lockfileHash": "5ac0e200",
+  "browserHash": "f8fc3e0a",
+  "optimized": {
+    "quill-image-resize-mp": {
+      "src": "../../../../../node_modules/quill-image-resize-mp/image-resize.min.js",
+      "file": "quill-image-resize-mp.js",
+      "fileHash": "1c5aafc6",
+      "needsInterop": true
+    },
+    "quill": {
+      "src": "../../../../../node_modules/quill/dist/quill.js",
+      "file": "quill.js",
+      "fileHash": "ee38c6e1",
+      "needsInterop": true
+    },
+    "pinyin-pro": {
+      "src": "../../../../../node_modules/pinyin-pro/dist/index.mjs",
+      "file": "pinyin-pro.js",
+      "fileHash": "76c0c088",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-Y2F7D3TJ": {
+      "file": "chunk-Y2F7D3TJ.js"
+    }
+  }
+}
