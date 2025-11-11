@@ -2,9 +2,9 @@
     <view class="container">
         <!-- 固定标题栏 -->
         <view class="fixed-title">
-           <view class="title">
-             江语客
-           </view>
+            <view class="title">
+                江语客
+            </view>
         </view>
 
         <!-- 内容区域 -->
@@ -44,6 +44,21 @@
                 <view class="indicator-dots" v-if="showIndicator">
                     <view class="indicator-dot" :class="{ 'active': currentIndex === index }"
                         v-for="(dot, index) in indicatorDots" :key="index" @click="scrollToIndicator(index)"></view>
+                </view>
+            </view>
+
+            <!-- 通知栏 -->
+            <view class="notification-bar">
+                <view class="notification-bar-bg">
+                    <view class="notification-left-img">
+                        <image src="/static/icon/announcement.png" class="notification-icon-img" mode="aspectFit">
+                        </image>
+                    </view>
+
+                    <view class="notification-right-text">
+                        <text
+                            class="notification-text">欢迎来到江语客，请开始你的旅行欢迎来到江语客，请开始你的旅行欢迎来到江语客，请开始你的旅行欢迎来到江语客，请开始你的旅行欢迎来到江语客，请开始你的旅行欢迎来到江语客，请开始你的旅行欢迎来到江语客，请开始你的旅行</text>
+                    </view>
                 </view>
             </view>
 
@@ -346,9 +361,11 @@ export default {
     background-color: #fff;
     z-index: 999;
 }
-.title{
+
+.title {
     margin-top: 100rpx;
 }
+
 .content-wrapper {
     margin-top: 80rpx;
     background: #fff;
@@ -357,12 +374,12 @@ export default {
 }
 
 .search {
-    margin-top: 120rpx;
+    margin-top: 110rpx;
     padding: 0 20rpx;
-    
+
 }
 
-:deep().uni-searchbar__box  {
+:deep().uni-searchbar__box {
     box-shadow: 0 4rpx 0 rgba(105, 104, 104, 0.1);
     background: #fff;
 }
@@ -379,9 +396,10 @@ export default {
 }
 
 .category-nav {
-    width: 720rpx;
+    width: 700rpx;
     margin-top: 20rpx;
     overflow: hidden;
+    margin-left: 20rpx;
 }
 
 .category-scroll-container {
@@ -419,8 +437,8 @@ export default {
 }
 
 .category-icon {
-    width: 60rpx;
-    height: 60rpx;
+    width: 80rpx;
+    height: 80rpx;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -429,14 +447,43 @@ export default {
 }
 
 .icon-img {
-    width: 40rpx;
-    height: 40rpx;
+    width: 80rpx;
+    height: 80rpx;
 }
 
 .category-text {
     font-size: 24rpx;
     color: #333;
     margin-top: 8rpx;
+}
+
+.notification-bar {
+    padding: 20rpx;
+}
+
+.notification-bar-bg {
+    padding: 20rpx;
+    display: flex;
+    flex-direction: row;
+    background: #F9F9F9;
+    border-radius: 16rpx;
+}
+
+.notification-icon-img {
+    width: 100rpx;
+    height: 100rpx;
+}
+
+.notification-text {
+    font-size: 24rpx;
+    color: #333;
+    margin-left: 20rpx;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-wrap: break-word;
 }
 
 .indicator-dots {

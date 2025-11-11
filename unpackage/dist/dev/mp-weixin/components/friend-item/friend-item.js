@@ -43,7 +43,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     b: common_vendor.t($props.friend.nickName),
     c: $props.friend.onlineWeb,
-    d: common_assets._imports_0,
+    d: common_assets._imports_0$1,
     e: $props.friend.onlineApp,
     f: common_assets._imports_1,
     g: common_vendor.o(($event) => $options.showFriendInfo())

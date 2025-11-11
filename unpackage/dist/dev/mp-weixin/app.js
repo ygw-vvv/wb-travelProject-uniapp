@@ -19,6 +19,8 @@ const store_userStore = require("./store/userStore.js");
 const common_recorderApp = require("./common/recorder-app.js");
 if (!Math) {
   "./pages/index/index.js";
+  "./pages/classification/index.js";
+  "./pages/message/index.js";
   "./pages/chat/chat.js";
   "./pages/login/login.js";
   "./pages/register/register.js";

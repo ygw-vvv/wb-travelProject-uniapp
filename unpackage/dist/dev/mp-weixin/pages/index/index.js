@@ -1,5 +1,6 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
+const common_assets = require("../../common/assets.js");
 const _sfc_main = {
   data() {
     return {
@@ -196,7 +197,7 @@ const _sfc_main = {
   },
   methods: {
     getBanner() {
-      common_vendor.index.__f__("log", "at pages/index/index.vue:285", "获取banner数据", this.userStore.userInfo.id);
+      common_vendor.index.__f__("log", "at pages/index/index.vue:300", "获取banner数据", this.userStore.userInfo.id);
       this.$http({
         url: "/index/banner/list",
         method: "POST"
@@ -205,7 +206,7 @@ const _sfc_main = {
       });
     },
     getRecommend() {
-      common_vendor.index.__f__("log", "at pages/index/index.vue:294", "获取热门推荐向导", this.userStore.userInfo.id);
+      common_vendor.index.__f__("log", "at pages/index/index.vue:309", "获取热门推荐向导", this.userStore.userInfo.id);
       this.$http({
         url: "/index/guide/list",
         method: "GET"
@@ -214,7 +215,7 @@ const _sfc_main = {
       });
     },
     handleSearch(value) {
-      common_vendor.index.__f__("log", "at pages/index/index.vue:303", value);
+      common_vendor.index.__f__("log", "at pages/index/index.vue:318", value);
     },
     onCategoryScroll(e) {
       const scrollLeft = e.detail.scrollLeft;
@@ -232,7 +233,7 @@ const _sfc_main = {
       this.activeTab = index;
     },
     goToCategory(item) {
-      common_vendor.index.__f__("log", "at pages/index/index.vue:321", "跳转到", item.name);
+      common_vendor.index.__f__("log", "at pages/index/index.vue:336", "跳转到", item.name);
     }
   }
 };
@@ -284,7 +285,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       };
     })
   } : {}, {
-    h: common_vendor.f($data.tabs, (tab, index, i0) => {
+    h: common_assets._imports_0,
+    i: common_vendor.f($data.tabs, (tab, index, i0) => {
       return {
         a: common_vendor.t(tab.name),
         b: index,
@@ -292,7 +294,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         d: common_vendor.o(($event) => $options.switchTab(index), index)
       };
     }),
-    i: common_vendor.f($options.currentItems, (item, index, i0) => {
+    j: common_vendor.f($options.currentItems, (item, index, i0) => {
       return {
         a: item.avatar,
         b: common_vendor.t(item.wizardName),
