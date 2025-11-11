@@ -1,0 +1,58 @@
+/* 水平间距 */
+/* 水平间距 */
+/**************************************************/
+/* 行为相关颜色 */
+/* 文字基本颜色 */
+/* 背景颜色 */
+/* 边框颜色 */
+/* 尺寸变量 */
+/* 文字尺寸 */
+/* 图片尺寸 */
+/* Border Radius */
+/* 水平间距 */
+/* 垂直间距 */
+/* 透明度 */
+/* 文章场景相关 */
+.user-info .content.data-v-b2c82734 {
+  height: 200rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx;
+}
+.user-info .content .info-item.data-v-b2c82734 {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  padding-left: 40rpx;
+  flex: 1;
+}
+.user-info .content .info-item .info-text.data-v-b2c82734 {
+  line-height: 1.5;
+}
+.user-info .content .info-item .label-text.data-v-b2c82734 {
+  font-size: 28rpx;
+  color: #6a6a6a;
+}
+.user-info .content .info-item .content-text.data-v-b2c82734 {
+  font-size: 28rpx;
+  color: #6a6a6a;
+  margin-left: 10rpx;
+}
+.user-info .content .info-item .info-primary.data-v-b2c82734 {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+.user-info .content .info-item .info-primary .info-username.data-v-b2c82734 {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+.user-info .content .info-item .info-primary .icon-man.data-v-b2c82734 {
+  color: #000000;
+  font-size: 32rpx;
+  padding-left: 10rpx;
+}
+.user-info .content .info-item .info-primary .icon-girl.data-v-b2c82734 {
+  color: darkred;
+}

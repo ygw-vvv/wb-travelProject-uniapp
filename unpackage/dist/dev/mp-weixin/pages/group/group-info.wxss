@@ -1,0 +1,101 @@
+/* 水平间距 */
+/* 水平间距 */
+/**************************************************/
+/* 行为相关颜色 */
+/* 文字基本颜色 */
+/* 背景颜色 */
+/* 边框颜色 */
+/* 尺寸变量 */
+/* 文字尺寸 */
+/* 图片尺寸 */
+/* Border Radius */
+/* 水平间距 */
+/* 垂直间距 */
+/* 透明度 */
+/* 文章场景相关 */
+.group-info .group-members {
+  padding: 30rpx;
+  background: white;
+}
+.group-info .group-members .member-items {
+  display: flex;
+  flex-wrap: wrap;
+}
+.group-info .group-members .member-items .member-item {
+  width: 120rpx;
+  display: flex;
+  flex-direction: column;
+  margin: 8rpx 2rpx;
+  position: relative;
+  align-items: center;
+  padding-right: 5px;
+  white-space: nowrap;
+}
+.group-info .group-members .member-items .member-item .member-name {
+  width: 100%;
+  flex: 1;
+  overflow: hidden;
+  text-align: center;
+  white-space: nowrap;
+  padding-top: 8rpx;
+  font-size: 26rpx;
+}
+.group-info .group-members .member-items .member-item .tools-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: #F0F0F0 solid 1rpx;
+  border-radius: 10%;
+  width: 80rpx;
+  height: 80rpx;
+}
+.group-info .group-members .member-items .member-item .tools-btn .icon {
+  font-size: 40rpx !important;
+  color: #909399 !important;
+}
+.group-info .group-members .member-more {
+  padding-top: 24rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #909399;
+}
+.group-info .form {
+  margin-top: 20rpx;
+}
+.group-info .form .form-item {
+  padding: 0 40rpx;
+  display: flex;
+  background: white;
+  align-items: center;
+  margin-top: 2rpx;
+}
+.group-info .form .form-item .label {
+  width: 220rpx;
+  line-height: 100rpx;
+  font-size: 30rpx;
+  white-space: nowrap;
+}
+.group-info .form .form-item .value {
+  flex: 1;
+  text-align: right;
+  line-height: 100rpx;
+  color: #909399;
+  font-size: 28rpx;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.group-info .form .notice-text {
+  padding: 0 40rpx;
+  background: white;
+  text-align: left;
+  font-size: 30rpx;
+  color: #6a6a6a;
+  line-height: 50rpx;
+}
+.group-info .form .group-edit {
+  padding: 10rpx 40rpx 30rpx 40rpx;
+  text-align: center;
+  background: white;
+  font-size: 28rpx;
+  color: #909399;
+}

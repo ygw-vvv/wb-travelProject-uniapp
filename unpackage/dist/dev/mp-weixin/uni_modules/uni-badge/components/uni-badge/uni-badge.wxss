@@ -1,0 +1,86 @@
+/* 水平间距 */
+/* 水平间距 */
+/**************************************************/
+/* 行为相关颜色 */
+/* 文字基本颜色 */
+/* 背景颜色 */
+/* 边框颜色 */
+/* 尺寸变量 */
+/* 文字尺寸 */
+/* 图片尺寸 */
+/* Border Radius */
+/* 水平间距 */
+/* 垂直间距 */
+/* 透明度 */
+/* 文章场景相关 */
+.uni-badge--x {
+  display: inline-block;
+  position: relative;
+}
+.uni-badge--absolute {
+  position: absolute;
+}
+.uni-badge--small {
+  transform: scale(0.8);
+  transform-origin: center center;
+}
+.uni-badge {
+  display: flex;
+  overflow: hidden;
+  box-sizing: border-box;
+  font-feature-settings: "tnum";
+  min-width: 20px;
+  justify-content: center;
+  flex-direction: row;
+  height: 20px;
+  padding: 0 4px;
+  line-height: 18px;
+  color: #fff;
+  border-radius: 100px;
+  background-color: #8f939c;
+  background-color: transparent;
+  border: 1px solid #fff;
+  text-align: center;
+  font-family: "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 12px;
+}
+.uni-badge--info {
+  color: #fff;
+  background-color: #8f939c;
+}
+.uni-badge--primary {
+  background-color: #3e45d7;
+}
+.uni-badge--success {
+  background-color: #18bc37;
+}
+.uni-badge--warning {
+  background-color: #f3a73f;
+}
+.uni-badge--error {
+  background-color: #e43d33;
+}
+.uni-badge--inverted {
+  padding: 0 5px 0 0;
+  color: #8f939c;
+}
+.uni-badge--info-inverted {
+  color: #8f939c;
+  background-color: transparent;
+}
+.uni-badge--primary-inverted {
+  color: #3e45d7;
+  background-color: transparent;
+}
+.uni-badge--success-inverted {
+  color: #18bc37;
+  background-color: transparent;
+}
+.uni-badge--warning-inverted {
+  color: #f3a73f;
+  background-color: transparent;
+}
+.uni-badge--error-inverted {
+  color: #e43d33;
+  background-color: transparent;
+}

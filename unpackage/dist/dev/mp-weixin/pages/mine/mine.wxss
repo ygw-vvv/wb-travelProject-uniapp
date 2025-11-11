@@ -1,0 +1,67 @@
+/* 水平间距 */
+/* 水平间距 */
+/**************************************************/
+/* 行为相关颜色 */
+/* 文字基本颜色 */
+/* 背景颜色 */
+/* 边框颜色 */
+/* 尺寸变量 */
+/* 文字尺寸 */
+/* 图片尺寸 */
+/* Border Radius */
+/* 水平间距 */
+/* 垂直间距 */
+/* 透明度 */
+/* 文章场景相关 */
+.mine .content.data-v-7c2ebfa5 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10rpx;
+  padding-right: 30rpx;
+  overflow: hidden;
+}
+.mine .content .info-item.data-v-7c2ebfa5 {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  padding-left: 40rpx;
+  flex: 1;
+}
+.mine .content .info-item .info-text.data-v-7c2ebfa5 {
+  line-height: 1.5;
+}
+.mine .content .info-item .label-text.data-v-7c2ebfa5 {
+  font-size: 28rpx;
+  color: #6a6a6a;
+}
+.mine .content .info-item .content-text.data-v-7c2ebfa5 {
+  font-size: 28rpx;
+  color: #6a6a6a;
+  margin-left: 10rpx;
+  word-break: break-all;
+  overflow: hidden;
+}
+.mine .content .info-item .info-primary.data-v-7c2ebfa5 {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+.mine .content .info-item .info-primary .nick-name.data-v-7c2ebfa5 {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+.mine .content .info-item .info-primary .icon-man.data-v-7c2ebfa5 {
+  color: #000000;
+  font-size: 32rpx;
+  padding-left: 10rpx;
+}
+.mine .content .info-item .info-primary .icon-girl.data-v-7c2ebfa5 {
+  color: darkred;
+}
+.mine .content .info-arrow.data-v-7c2ebfa5 {
+  width: 50rpx;
+  font-size: 30rpx;
+  position: relative;
+  left: 30rpx;
+}

@@ -1,3 +1,11 @@
+/*
+ * @Author: 仙人板板你站到 1802607417@qq.com
+ * @Date: 2025-10-24 14:37:39
+ * @LastEditors: 仙人板板你站到 1802607417@qq.com
+ * @LastEditTime: 2025-11-07 20:36:57
+ * @FilePath: \im-uniapp\common\request.js
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 import UNI_APP from '@/.env.js'
 
 // 请求队列
@@ -8,6 +16,11 @@ let isRefreshToken = false;
 const request = (options) => {
 	const header = options.header || {};
 	const loginInfo = uni.getStorageSync("loginInfo");
+	const cityCode = uni.getStorageSync("cityCode");
+	if (cityCode) {
+		header["City-Code"] = cityCode;
+	}
+
 	if (loginInfo) {
 		header.accessToken = loginInfo.accessToken;
 	}
@@ -20,7 +33,7 @@ const request = (options) => {
 			timeout: options.timeout || 3000,
 			async success(res) {
 				if (res.data.code == 200) {
-					return resolve(res.data.data)
+					return resolve(res.data.data || res.data)
 				} else if (res.data.code == 400) {
 					getApp().$vm.exit();
 				} else if (res.data.code == 401) {
@@ -53,7 +66,7 @@ const request = (options) => {
 				} else {
 					uni.showToast({
 						icon: "none",
-						title: res.data.message,
+						title: res.data.msg,
 						duration: 1500
 					})
 					return reject(res.data)

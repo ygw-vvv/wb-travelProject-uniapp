@@ -74,7 +74,7 @@ export default {
 				this.$http({
 					url: "/modifyPwd",
 					method: "PUT",
-					data: this.formData
+					
 				}).then((res) => {
 					uni.showToast({
 						title: "修改密码成功",

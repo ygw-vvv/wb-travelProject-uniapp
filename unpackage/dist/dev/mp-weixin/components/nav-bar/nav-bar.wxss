@@ -1,0 +1,54 @@
+/* 水平间距 */
+/* 水平间距 */
+/**************************************************/
+/* 行为相关颜色 */
+/* 文字基本颜色 */
+/* 背景颜色 */
+/* 边框颜色 */
+/* 尺寸变量 */
+/* 文字尺寸 */
+/* 图片尺寸 */
+/* Border Radius */
+/* 水平间距 */
+/* 垂直间距 */
+/* 透明度 */
+/* 文章场景相关 */
+.im-nav-bar.data-v-e9345f2e {
+  background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+  position: fixed;
+  top: 0;
+  width: 100%;
+  color: #000000;
+  border-bottom: 1px solid #EDEDED;
+  font-size: 32rpx;
+  z-index: 99;
+}
+.im-nav-bar .im-nav-bar-content.data-v-e9345f2e {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 50px;
+}
+.im-nav-bar .im-nav-bar-content .back.data-v-e9345f2e {
+  position: absolute;
+  left: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  font-size: 22px;
+  box-sizing: border-box;
+}
+.im-nav-bar .im-nav-bar-content .btn.data-v-e9345f2e {
+  position: absolute;
+  right: 0;
+  height: 100%;
+  display: flex;
+  padding: 12px;
+  align-items: center;
+  box-sizing: border-box;
+}
+.im-nav-bar .im-nav-bar-content .btn .btn-item.data-v-e9345f2e {
+  margin-left: 8px;
+}

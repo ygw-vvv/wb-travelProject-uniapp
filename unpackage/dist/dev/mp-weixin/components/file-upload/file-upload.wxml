@@ -1,0 +1,1 @@
+<view><lsj-upload wx:if="{{d}}" class="r" u-s="{{['d']}}" u-r="lsjUpload" binduploadEnd="{{b}}" bindchange="{{c}}" u-i="71bc9ef2-0" bind:__l="__l" u-p="{{d}}"><slot></slot></lsj-upload></view>

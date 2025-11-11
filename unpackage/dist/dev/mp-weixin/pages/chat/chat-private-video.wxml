@@ -1,0 +1,1 @@
+<web-view class="page chat-private-video data-v-fa1dc093" id="chat-video-wv" bindmessage="{{a}}" src="{{b}}"></web-view>

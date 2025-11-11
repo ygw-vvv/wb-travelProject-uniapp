@@ -1,0 +1,187 @@
+
+.coupon-list-container.data-v-81d7f0be {
+    max-width: 750rpx;
+    margin: 0 auto;
+    padding: 20rpx;
+    font-family: Arial, sans-serif;
+}
+.filter-tabs.data-v-81d7f0be {
+    display: flex;
+    justify-content: center;
+    gap: 15rpx;
+    margin-bottom: 30rpx;
+}
+.filter-tabs button.data-v-81d7f0be {
+    padding: 15rpx 25rpx;
+    border: 1rpx solid #ddd;
+    background-color: #f5f5f5;
+    border-radius: 30rpx;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 32rpx;
+    font-weight: 500;
+}
+.filter-tabs button.active.data-v-81d7f0be {
+    background-color: #ff6b6b;
+    color: white;
+    border-color: #ff6b6b;
+}
+.coupon-list.data-v-81d7f0be {
+    display: flex;
+    flex-direction: column;
+    gap: 25rpx;
+}
+.coupon-item.data-v-81d7f0be {
+    display: flex;
+    border: 1rpx dashed #ddd;
+    border-radius: 15rpx;
+    overflow: hidden;
+    box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+.coupon-item.data-v-81d7f0be:hover {
+    transform: translateY(-5rpx);
+}
+.coupon-item.unused.data-v-81d7f0be {
+    border-color: #ff6b6b;
+}
+.coupon-item.used.data-v-81d7f0be {
+    border-color: #4CAF50;
+    opacity: 0.8;
+}
+.coupon-item.expired.data-v-81d7f0be {
+    border-color: #999;
+    opacity: 0.6;
+}
+.coupon-item.unclaimed.data-v-81d7f0be {
+    border-color: #2196F3;
+}
+.coupon-left.data-v-81d7f0be {
+    width: 110rpx;
+    background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 15rpx 8rpx;
+    text-align: center;
+}
+.coupon-item.used .coupon-left.data-v-81d7f0be {
+    background: linear-gradient(135deg, #4CAF50, #8BC34A);
+}
+.coupon-item.expired .coupon-left.data-v-81d7f0be {
+    background: linear-gradient(135deg, #999, #ccc);
+}
+.coupon-item.unclaimed .coupon-left.data-v-81d7f0be {
+    background: linear-gradient(135deg, #2196F3, #03A9F4);
+}
+.discount .amount.data-v-81d7f0be {
+    font-size: 36rpx;
+    font-weight: bold;
+    line-height: 1;
+}
+.discount .type.data-v-81d7f0be {
+    font-size: 18rpx;
+    margin-top: 5rpx;
+}
+.description.data-v-81d7f0be {
+    font-size: 24rpx;
+    margin-top: 8rpx;
+    opacity: 0.9;
+}
+.coupon-middle.data-v-81d7f0be {
+    flex: 1;
+    padding: 15rpx;
+    background-color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.title.data-v-81d7f0be {
+    font-size: 32rpx;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 10rpx;
+}
+.valid-date.data-v-81d7f0be,
+.usage-condition.data-v-81d7f0be {
+    font-size: 26rpx;
+    color: #666;
+    margin-bottom: 5rpx;
+}
+.usage-condition.data-v-81d7f0be {
+    color: #ff6b6b;
+    font-weight: bold;
+}
+.coupon-right.data-v-81d7f0be {
+    width: 110rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f9f9f9;
+}
+.coupon-right button.data-v-81d7f0be {
+    padding: 12rpx 20rpx;
+    background-color: #ff6b6b;
+    color: white;
+    border: none;
+    border-radius: 8rpx;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s ease;
+    font-size: 26rpx;
+}
+.coupon-right button.data-v-81d7f0be:hover:not(.disabled) {
+    background-color: #ff5252;
+}
+.coupon-right button.disabled.data-v-81d7f0be {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+.claim-btn.data-v-81d7f0be {
+    background-color: #2196F3 !important;
+}
+.claim-btn.data-v-81d7f0be:hover:not(.disabled) {
+    background-color: #03A9F4 !important;
+}
+.empty-state.data-v-81d7f0be {
+    text-align: center;
+    padding: 60rpx 20rpx;
+    color: #999;
+    font-size: 32rpx;
+}
+@media (max-width: 768px) {
+.coupon-item.data-v-81d7f0be {
+        flex-direction: column;
+}
+.coupon-left.data-v-81d7f0be {
+        width: 100%;
+        padding: 20rpx;
+        flex-direction: row;
+        justify-content: space-around;
+}
+.discount.data-v-81d7f0be {
+        display: flex;
+        align-items: baseline;
+}
+.discount .amount.data-v-81d7f0be {
+        font-size: 32rpx;
+}
+.coupon-right.data-v-81d7f0be {
+        width: 100%;
+        padding: 20rpx;
+}
+.coupon-right button.data-v-81d7f0be {
+        width: 100%;
+        padding: 15rpx;
+}
+.filter-tabs.data-v-81d7f0be {
+        gap: 10rpx;
+        flex-wrap: wrap;
+}
+.filter-tabs button.data-v-81d7f0be {
+        padding: 12rpx 20rpx;
+        font-size: 28rpx;
+}
+}

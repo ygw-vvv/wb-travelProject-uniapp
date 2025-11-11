@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "nav-bar": "../../components/nav-bar/nav-bar",
+    "head-image": "../../components/head-image/head-image",
+    "uni-icons": "../../uni_modules/uni-icons/components/uni-icons/uni-icons",
+    "group-member-selector": "../../components/group-member-selector/group-member-selector"
+  }
+}

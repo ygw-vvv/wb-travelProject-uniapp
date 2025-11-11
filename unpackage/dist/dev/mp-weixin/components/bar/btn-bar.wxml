@@ -1,0 +1,1 @@
+<view class="btn-bar data-v-ff28c47e" style="{{d}}"><text wx:if="{{a}}" class="{{['icon', 'iconfont', 'data-v-ff28c47e', b]}}"></text><text class="title data-v-ff28c47e">{{c}}</text></view>

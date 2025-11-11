@@ -80,6 +80,46 @@ export default {
 				}
 			})
 		},
+
+		initCityCode() {
+			let cityCode = uni.getStorageSync("cityCode");
+			if (!cityCode) {
+				uni.getLocation({
+					type: 'gcj02',
+					success: (res) => {
+						console.log('定位成功', res);
+						let latitude = res.latitude;
+						let longitude = res.longitude;
+						this.$http({
+							url: '/system/geocoder',
+							method: 'GET',
+							data: {
+								lat: latitude,
+								lng: longitude
+							}
+						}).then((res) => {
+							console.log('获取城市编码成功', res);
+							let cityCode = res.result.ad_info.adcode;
+							uni.setStorageSync("cityCode", String.prototype.slice.call(cityCode, 0, 4));
+						}).catch((err) => {
+							console.error('获取城市编码失败', err);
+							uni.showToast({
+								title: '获取城市编码失败',
+								icon: 'none'
+							});
+						})
+					},
+					fail: (err) => {
+						console.error('定位失败', err);
+						uni.showToast({
+							title: '定位失败，请检查定位权限',
+							icon: 'none'
+						});
+					}
+				});
+
+			}
+		},
 		loadStore() {
 			return this.userStore.loadUser().then(() => {
 				const promises = [];
@@ -482,6 +522,10 @@ export default {
 				url: "/pages/login/login"
 			})
 		})
+
+
+		// 初始化城市编码
+		this.initCityCode();
 	}
 }
 </script>
@@ -542,7 +586,7 @@ page {
 	height: calc(100vh - $im-nav-bar-height);
 	top: $im-nav-bar-height;
 	// #endif
-	
+
 	color: $im-text-color;
 	background: $im-bg-linear;
 	font-size: $im-font-size;

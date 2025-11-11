@@ -28,6 +28,8 @@
 		</uni-card>
 		<bar-group>
 			<arrow-bar title="修改密码" icon="icon-modify-pwd"  @tap="onModifyPassword()"></arrow-bar>
+			<arrow-bar title="入驻" icon="icon-settle"  @tap="onSettle()"></arrow-bar>
+			<arrow-bar title="优惠券" icon="icon-coupon"  @tap="onCoupon()"></arrow-bar>
 		</bar-group>
 		<bar-group>
 			<btn-bar title="退出登录" type="danger" @tap="onQuit()"></btn-bar>
@@ -49,6 +51,16 @@ export default {
 		onModifyPassword() {
 			uni.navigateTo({
 				url: "/pages/mine/mine-password"
+			})
+		},
+		onSettle() {
+			uni.navigateTo({
+				url: "/pages/mine/settle"
+			})
+		},
+		onCoupon() {
+			uni.navigateTo({
+				url: "/pages/mine/coupon"
 			})
 		},
 		onQuit() {

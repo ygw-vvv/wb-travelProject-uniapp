@@ -1,0 +1,71 @@
+/* 水平间距 */
+/* 水平间距 */
+/**************************************************/
+/* 行为相关颜色 */
+/* 文字基本颜色 */
+/* 背景颜色 */
+/* 边框颜色 */
+/* 尺寸变量 */
+/* 文字尺寸 */
+/* 图片尺寸 */
+/* Border Radius */
+/* 水平间距 */
+/* 垂直间距 */
+/* 透明度 */
+/* 文章场景相关 */
+.group.data-v-3945b5f1 {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.group .group-tip.data-v-3945b5f1 {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60rpx 40rpx;
+  text-align: center;
+  width: 80%;
+  max-width: 500rpx;
+}
+.group .group-tip .tip-icon.data-v-3945b5f1 {
+  width: 120rpx;
+  height: 120rpx;
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 40rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+  border: 2rpx solid #f7f8fc;
+}
+.group .group-tip .tip-icon .iconfont.data-v-3945b5f1 {
+  font-size: 56rpx;
+  color: #6c757d;
+  opacity: 0.8;
+}
+.group .group-tip .tip-title.data-v-3945b5f1 {
+  font-size: 32rpx;
+  color: #000000;
+  font-weight: 500;
+  margin-bottom: 20rpx;
+}
+.group .group-tip .tip-content.data-v-3945b5f1 {
+  font-size: 26rpx;
+  color: #909399;
+  line-height: 1.6;
+  margin-bottom: 50rpx;
+}
+.group .group-items.data-v-3945b5f1 {
+  flex: 1;
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+}
+.group .group-items .scroll-bar.data-v-3945b5f1 {
+  height: 100%;
+}

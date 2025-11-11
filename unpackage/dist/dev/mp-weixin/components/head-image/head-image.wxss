@@ -1,0 +1,42 @@
+/* 水平间距 */
+/* 水平间距 */
+/**************************************************/
+/* 行为相关颜色 */
+/* 文字基本颜色 */
+/* 背景颜色 */
+/* 边框颜色 */
+/* 尺寸变量 */
+/* 文字尺寸 */
+/* 图片尺寸 */
+/* Border Radius */
+/* 水平间距 */
+/* 垂直间距 */
+/* 透明度 */
+/* 文章场景相关 */
+.head-image.data-v-aff6adc6 {
+  position: relative;
+  cursor: pointer;
+}
+.head-image .avatar-image.data-v-aff6adc6 {
+  position: relative;
+  overflow: hidden;
+  border-radius: 50%;
+  vertical-align: bottom;
+}
+.head-image .avatar-text.data-v-aff6adc6 {
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.head-image .online.data-v-aff6adc6 {
+  position: absolute;
+  right: -10%;
+  bottom: 0;
+  width: 24rpx;
+  height: 24rpx;
+  background: limegreen;
+  border-radius: 50%;
+  border: 6rpx solid white;
+}

@@ -1,0 +1,17 @@
+
+.lsj-file.data-v-27a611eb {
+	display: inline-block;
+}
+.defview.data-v-27a611eb {
+	background-color: #007aff;
+	color: #fff;
+	border-radius: 10rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 28rpx;
+}
+.hFile.data-v-27a611eb {
+	position: relative;
+	overflow: hidden;
+}

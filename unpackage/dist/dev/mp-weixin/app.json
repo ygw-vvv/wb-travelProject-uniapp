@@ -1,0 +1,83 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/chat/chat",
+    "pages/login/login",
+    "pages/register/register",
+    "pages/friend/friend",
+    "pages/group/group",
+    "pages/mine/mine",
+    "pages/common/user-info",
+    "pages/chat/chat-box",
+    "pages/chat/chat-private-video",
+    "pages/chat/chat-group-video",
+    "pages/friend/friend-add",
+    "pages/group/group-info",
+    "pages/group/group-edit",
+    "pages/group/group-invite",
+    "pages/group/group-member",
+    "pages/mine/mine-edit",
+    "pages/mine/mine-password",
+    "pages/mine/settle",
+    "pages/mine/coupon"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "backgroundColor": "#ffffff"
+  },
+  "tabBar": {
+    "color": "#000000",
+    "selectedColor": "#587ff0",
+    "borderStyle": "black",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "iconPath": "static/tab/home.png",
+        "selectedIconPath": "static/tab/home.png",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/chat/chat",
+        "iconPath": "static/tab/chat.png",
+        "selectedIconPath": "static/tab/chat_active.png",
+        "text": "消息"
+      },
+      {
+        "pagePath": "pages/friend/friend",
+        "iconPath": "static/tab/friend.png",
+        "selectedIconPath": "static/tab/friend_active.png",
+        "text": "好友"
+      },
+      {
+        "pagePath": "pages/group/group",
+        "iconPath": "static/tab/group.png",
+        "selectedIconPath": "static/tab/group_active.png",
+        "text": "群聊"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "iconPath": "static/tab/mine.png",
+        "selectedIconPath": "static/tab/mine_active.png",
+        "text": "我的"
+      }
+    ]
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "permission": {
+    "scope.userLocation": {
+      "desc": "你的位置信息将用于小程序位置接口的效果展示"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation",
+    "chooseLocation"
+  ],
+  "usingComponents": {
+    "bar-group": "/components/bar/bar-group",
+    "arrow-bar": "/components/bar/arrow-bar",
+    "btn-bar": "/components/bar/btn-bar",
+    "switch-bar": "/components/bar/switch-bar"
+  }
+}

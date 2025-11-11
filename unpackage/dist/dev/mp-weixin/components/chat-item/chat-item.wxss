@@ -1,0 +1,97 @@
+/* 水平间距 */
+/* 水平间距 */
+/**************************************************/
+/* 行为相关颜色 */
+/* 文字基本颜色 */
+/* 背景颜色 */
+/* 边框颜色 */
+/* 尺寸变量 */
+/* 文字尺寸 */
+/* 图片尺寸 */
+/* Border Radius */
+/* 水平间距 */
+/* 垂直间距 */
+/* 透明度 */
+/* 文章场景相关 */
+.chat-item.data-v-4025332e {
+  height: 96rpx;
+  display: flex;
+  margin-bottom: 2rpx;
+  position: relative;
+  padding: 18rpx 20rpx;
+  align-items: center;
+  background-color: white;
+  white-space: nowrap;
+}
+.chat-item.data-v-4025332e:hover {
+  background-color: #f7f8fc;
+}
+.chat-item.active.data-v-4025332e {
+  background-color: #f7f8fc;
+}
+.chat-item .mask.data-v-4025332e {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  right: 0;
+  z-index: 99;
+}
+.chat-item .left.data-v-4025332e {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100rpx;
+  height: 100rpx;
+}
+.chat-item .chat-right.data-v-4025332e {
+  height: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 20rpx;
+  text-align: left;
+  overflow: hidden;
+}
+.chat-item .chat-right .chat-name.data-v-4025332e {
+  display: flex;
+}
+.chat-item .chat-right .chat-name .chat-name-text.data-v-4025332e {
+  flex: 1;
+  font-size: 32rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.chat-item .chat-right .chat-name .chat-time.data-v-4025332e {
+  font-size: 24rpx;
+  color: #909399;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.chat-item .chat-right .chat-content.data-v-4025332e {
+  display: flex;
+  font-size: 26rpx;
+  color: #909399;
+  padding-top: 8rpx;
+  align-items: center;
+}
+.chat-item .chat-right .chat-content .chat-at-text.data-v-4025332e {
+  color: #e43d33;
+}
+.chat-item .chat-right .chat-content .chat-send-name.data-v-4025332e {
+  font-size: 26rpx;
+}
+.chat-item .chat-right .chat-content .chat-content-text.data-v-4025332e {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chat-item .chat-right .chat-content .icon.data-v-4025332e {
+  font-size: 30rpx;
+}

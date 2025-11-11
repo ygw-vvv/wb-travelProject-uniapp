@@ -1,0 +1,164 @@
+/* 水平间距 */
+/* 水平间距 */
+/**************************************************/
+/* 行为相关颜色 */
+/* 文字基本颜色 */
+/* 背景颜色 */
+/* 边框颜色 */
+/* 尺寸变量 */
+/* 文字尺寸 */
+/* 图片尺寸 */
+/* Border Radius */
+/* 水平间距 */
+/* 垂直间距 */
+/* 透明度 */
+/* 文章场景相关 */
+.register.data-v-bac4a35d {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+.register .content.data-v-bac4a35d {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-top: 120rpx;
+  padding: 0 60rpx;
+}
+.register .header.data-v-bac4a35d {
+  text-align: center;
+  padding: 80rpx 0;
+}
+.register .header .title.data-v-bac4a35d {
+  color: #3e45d7;
+  font-size: 48rpx;
+  font-weight: 700;
+  margin-bottom: 20rpx;
+  letter-spacing: 2rpx;
+}
+.register .header .subtitle.data-v-bac4a35d {
+  color: #6a6a6a;
+  font-size: 28rpx;
+  opacity: 0.8;
+}
+.register .form-container.data-v-bac4a35d {
+  display: flex;
+  flex-direction: column;
+}
+.register .form.data-v-bac4a35d {
+  height: 830rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.register .form .form-item.data-v-bac4a35d {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 30rpx;
+  height: 100rpx;
+  margin: 14rpx 0;
+  border-radius: 25rpx;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2rpx solid transparent;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+.register .form .form-item.focused.data-v-bac4a35d {
+  border-color: #3e45d7;
+  box-shadow: 0 8rpx 32rpx rgba(62, 69, 215, 0.15);
+  transform: translateY(-2rpx);
+}
+.register .form .form-item .icon-wrapper.data-v-bac4a35d {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60rpx;
+  height: 60rpx;
+  margin-right: 30rpx;
+  border-radius: 50%;
+  background: #f7f8fc;
+  transition: all 0.3s ease;
+}
+.register .form .form-item .icon-wrapper .icon.data-v-bac4a35d {
+  font-size: 32rpx;
+  color: #3e45d7;
+  font-weight: bold;
+}
+.register .form .form-item.focused .icon-wrapper.data-v-bac4a35d {
+  transform: scale(1.1);
+}
+.register .form .form-item .input.data-v-bac4a35d {
+  flex: 1;
+  font-size: 32rpx;
+  color: #333;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+.register .form .form-item .input.data-v-bac4a35d::-webkit-input-placeholder {
+  color: #6a6a6a;
+  font-size: 30rpx;
+}
+.register .form .form-item .input.data-v-bac4a35d::placeholder {
+  color: #6a6a6a;
+  font-size: 30rpx;
+}
+.register .form .form-item .icon-suffix.data-v-bac4a35d {
+  font-size: 36rpx;
+  padding: 10rpx;
+}
+.register .submit-btn.data-v-bac4a35d {
+  height: 100rpx;
+  border-radius: 50rpx;
+  border: none;
+  box-shadow: 0 8rpx 32rpx rgba(62, 69, 215, 0.3);
+  transition: all 0.3s ease;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+  margin-top: 50rpx;
+}
+.register .submit-btn.data-v-bac4a35d:active {
+  transform: translateY(2rpx);
+  box-shadow: 0 4rpx 16rpx rgba(62, 69, 215, 0.4);
+}
+.register .submit-btn .btn-content.data-v-bac4a35d {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: white;
+  font-size: 32rpx;
+  font-weight: 600;
+}
+.register .submit-btn .btn-content .btn-text.data-v-bac4a35d {
+  margin-right: 10rpx;
+}
+.register .nav-tool-bar.data-v-bac4a35d {
+  padding: 40rpx 0 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.register .nav-tool-bar .nav-login .login-link.data-v-bac4a35d {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+.register .nav-tool-bar .nav-login .login-link .login-text.data-v-bac4a35d {
+  color: #6a6a6a;
+  font-size: 28rpx;
+  margin-right: 8rpx;
+}
+.register .nav-tool-bar .nav-login .login-link .login-highlight.data-v-bac4a35d {
+  color: #3e45d7;
+  font-size: 28rpx;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+.register .nav-tool-bar .nav-login .login-link .login-highlight.data-v-bac4a35d:active {
+  opacity: 0.7;
+}

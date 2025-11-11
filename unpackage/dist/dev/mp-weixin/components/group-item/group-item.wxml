@@ -1,0 +1,1 @@
+<view class="group-item" bindtap="{{c}}"><head-image wx:if="{{a}}" u-i="6589d481-0" bind:__l="__l" u-p="{{a}}"></head-image><view class="group-name"><view>{{b}}</view></view></view>

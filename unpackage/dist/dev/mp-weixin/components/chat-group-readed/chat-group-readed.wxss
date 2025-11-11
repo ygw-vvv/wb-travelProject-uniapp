@@ -1,0 +1,40 @@
+/* 水平间距 */
+/* 水平间距 */
+/**************************************************/
+/* 行为相关颜色 */
+/* 文字基本颜色 */
+/* 背景颜色 */
+/* 边框颜色 */
+/* 尺寸变量 */
+/* 文字尺寸 */
+/* 图片尺寸 */
+/* Border Radius */
+/* 水平间距 */
+/* 垂直间距 */
+/* 透明度 */
+/* 文章场景相关 */
+.chat-group-readed.data-v-9a80f5fc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: white;
+  padding: 10rpx;
+}
+.chat-group-readed .member-item.data-v-9a80f5fc {
+  height: 120rpx;
+  display: flex;
+  position: relative;
+  padding: 0 30rpx;
+  align-items: center;
+  background-color: white;
+  white-space: nowrap;
+}
+.chat-group-readed .member-item .member-name.data-v-9a80f5fc {
+  flex: 1;
+  padding-left: 20rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 60rpx;
+  white-space: nowrap;
+  overflow: hidden;
+}

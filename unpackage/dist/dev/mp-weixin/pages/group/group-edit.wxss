@@ -1,0 +1,55 @@
+/* 水平间距 */
+/* 水平间距 */
+/**************************************************/
+/* 行为相关颜色 */
+/* 文字基本颜色 */
+/* 背景颜色 */
+/* 边框颜色 */
+/* 尺寸变量 */
+/* 文字尺寸 */
+/* 图片尺寸 */
+/* Border Radius */
+/* 水平间距 */
+/* 垂直间距 */
+/* 透明度 */
+/* 文章场景相关 */
+.group-edit .form.data-v-2de297f5 {
+  margin-top: 20rpx;
+}
+.group-edit .form .form-item.data-v-2de297f5 {
+  padding: 0 40rpx;
+  display: flex;
+  background: white;
+  align-items: center;
+  margin-bottom: 2rpx;
+}
+.group-edit .form .form-item .label.data-v-2de297f5 {
+  width: 220rpx;
+  line-height: 100rpx;
+  font-size: 30rpx;
+  white-space: nowrap;
+}
+.group-edit .form .form-item .value.data-v-2de297f5 {
+  flex: 1;
+}
+.group-edit .form .form-item .input.data-v-2de297f5 {
+  flex: 1;
+  text-align: right;
+  line-height: 100rpx;
+  font-size: 28rpx;
+}
+.group-edit .form .form-item .disable.data-v-2de297f5 {
+  color: #909399;
+}
+.group-edit .form .form-item .notice.data-v-2de297f5 {
+  flex: 1;
+  font-size: 28rpx;
+  max-height: 200rpx;
+  padding: 14rpx 0;
+}
+.group-edit .form .form-item .group-image.data-v-2de297f5 {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  border: 1px solid #ccc;
+}

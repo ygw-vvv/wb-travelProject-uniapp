@@ -1,0 +1,63 @@
+/* 水平间距 */
+/* 水平间距 */
+/**************************************************/
+/* 行为相关颜色 */
+/* 文字基本颜色 */
+/* 背景颜色 */
+/* 边框颜色 */
+/* 尺寸变量 */
+/* 文字尺寸 */
+/* 图片尺寸 */
+/* Border Radius */
+/* 水平间距 */
+/* 垂直间距 */
+/* 透明度 */
+/* 文章场景相关 */
+.mine-edit .form.data-v-27f2e930 {
+  margin-top: 20rpx;
+}
+.mine-edit .form .form-item.data-v-27f2e930 {
+  padding: 0 40rpx;
+  display: flex;
+  background: white;
+  align-items: center;
+  margin-bottom: 2rpx;
+}
+.mine-edit .form .form-item .label.data-v-27f2e930 {
+  width: 200rpx;
+  line-height: 100rpx;
+  font-size: 30rpx;
+}
+.mine-edit .form .form-item .value.data-v-27f2e930 {
+  flex: 1;
+  text-align: right;
+  line-height: 100rpx;
+  color: #909399;
+  font-size: 28rpx;
+}
+.mine-edit .form .form-item .radio-group.data-v-27f2e930 {
+  flex: 1;
+  text-align: right;
+}
+.mine-edit .form .form-item .radio-group .radio.data-v-27f2e930 {
+  margin-left: 50rpx;
+}
+.mine-edit .form .form-item .input.data-v-27f2e930 {
+  flex: 1;
+  text-align: right;
+  line-height: 100rpx;
+  font-size: 28rpx;
+}
+.mine-edit .form .form-item .signature.data-v-27f2e930 {
+  flex: 1;
+  font-size: 28rpx;
+  max-height: 160rpx;
+  padding: 14rpx 0;
+  text-align: right;
+}
+.mine-edit .form .form-item .head-image.data-v-27f2e930 {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  border: 1px solid #ccc;
+}

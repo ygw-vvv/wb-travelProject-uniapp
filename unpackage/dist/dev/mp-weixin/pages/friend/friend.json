@@ -1,0 +1,10 @@
+{
+  "usingComponents": {
+    "nav-bar": "../../components/nav-bar/nav-bar",
+    "uni-search-bar": "../../uni_modules/uni-search-bar/components/uni-search-bar/uni-search-bar",
+    "up-index-anchor": "../../uni_modules/uview-plus/components/u-index-anchor/u-index-anchor",
+    "friend-item": "../../components/friend-item/friend-item",
+    "up-index-item": "../../uni_modules/uview-plus/components/u-index-item/u-index-item",
+    "up-index-list": "../../uni_modules/uview-plus/components/u-index-list/u-index-list"
+  }
+}

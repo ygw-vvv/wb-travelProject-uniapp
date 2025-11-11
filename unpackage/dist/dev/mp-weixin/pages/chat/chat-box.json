@@ -1,0 +1,12 @@
+{
+  "disableScroll": true,
+  "usingComponents": {
+    "nav-bar": "../../components/nav-bar/nav-bar",
+    "chat-message-item": "../../components/chat-message-item/chat-message-item",
+    "head-image": "../../components/head-image/head-image",
+    "chat-record": "../../components/chat-record/chat-record",
+    "file-upload": "../../components/file-upload/file-upload",
+    "image-upload": "../../components/image-upload/image-upload",
+    "chat-at-box": "../../components/chat-at-box/chat-at-box"
+  }
+}
