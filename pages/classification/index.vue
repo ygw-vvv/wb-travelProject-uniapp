@@ -11,7 +11,7 @@
         <!-- 内容区域 -->
         <scroll-view class="content-scroll" scroll-y="true" @scrolltolower="loadMore">
             <view class="card-grid">
-                <view class="card-item" v-for="(item, index) in guideList" :key="index">
+                <view class="card-item" v-for="(item, index) in guideList" :key="index" @click="navigateToDetail(item)">
                     <!-- 图片背景 -->
                     <image :src="item.avatar" mode="aspectFill" class="card-bg"></image>
 
@@ -24,7 +24,7 @@
                     </view>
 
                     <!-- 按钮 -->
-                    <view class="order-btn">立即下单</view>
+                    <view class="order-btn" @click.stop="navigateToOrder(item)">立即下单</view>
                 </view>
             </view>
 
@@ -142,6 +142,16 @@ export default {
         loadMore() {
             if (!this.hasMore || this.loading) return;
             this.loadMockData();
+        },
+        navigateToDetail(item) {
+            uni.navigateTo({
+                url: '/pages/guide/guideHomepage?wizardName=' + item.wizardName
+            });
+        },
+        navigateToOrder(item) {
+            uni.navigateTo({
+                url: '/pages/guide/appointment?wizardName=' + item.wizardName
+            });
         }
     }
 }

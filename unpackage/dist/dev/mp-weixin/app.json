@@ -8,6 +8,7 @@
     "pages/register/register",
     "pages/friend/friend",
     "pages/group/group",
+    "pages/systemChat/index",
     "pages/mine/mine",
     "pages/common/user-info",
     "pages/chat/chat-box",
@@ -21,7 +22,10 @@
     "pages/mine/mine-edit",
     "pages/mine/mine-password",
     "pages/mine/settle",
-    "pages/mine/coupon"
+    "pages/mine/coupon",
+    "pages/guide/pages/guideDetails",
+    "pages/guide/pages/guideHomepage",
+    "pages/guide/pages/appointment"
   ],
   "window": {
     "navigationBarTextStyle": "black",

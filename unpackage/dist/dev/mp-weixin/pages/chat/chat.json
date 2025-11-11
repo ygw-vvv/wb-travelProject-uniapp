@@ -1,8 +1,6 @@
 {
   "usingComponents": {
-    "nav-bar": "../../components/nav-bar/nav-bar",
     "loading": "../../components/loading/loading",
-    "uni-search-bar": "../../uni_modules/uni-search-bar/components/uni-search-bar/uni-search-bar",
     "chat-item": "../../components/chat-item/chat-item",
     "long-press-menu": "../../components/long-press-menu/long-press-menu"
   }

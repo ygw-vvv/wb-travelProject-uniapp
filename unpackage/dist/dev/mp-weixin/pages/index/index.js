@@ -234,6 +234,23 @@ const _sfc_main = {
     },
     goToCategory(item) {
       common_vendor.index.__f__("log", "at pages/index/index.vue:336", "跳转到", item.name);
+      let type = "";
+      switch (item.name) {
+        case "景点向导":
+          type = "1";
+          break;
+        case "美食向导":
+          type = "2";
+          break;
+        case "娱乐向导":
+          type = "3";
+          break;
+        default:
+          type = "other";
+      }
+      common_vendor.index.navigateTo({
+        url: `/pages/guide/pages/guideDetails?title=${item.name}&type=${type}`
+      });
     }
   }
 };

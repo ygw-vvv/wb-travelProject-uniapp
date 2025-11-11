@@ -1,4 +1,9 @@
 {
   "navigationBarTitleText": "消息",
-  "usingComponents": {}
+  "usingComponents": {
+    "chat": "../chat/chat",
+    "group": "../group/group",
+    "system-chat": "../systemChat/index",
+    "uni-search-bar": "../../uni_modules/uni-search-bar/components/uni-search-bar/uni-search-bar"
+  }
 }

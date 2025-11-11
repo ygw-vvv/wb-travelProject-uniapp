@@ -26,6 +26,7 @@ if (!Math) {
   "./pages/register/register.js";
   "./pages/friend/friend.js";
   "./pages/group/group.js";
+  "./pages/systemChat/index.js";
   "./pages/mine/mine.js";
   "./pages/common/user-info.js";
   "./pages/chat/chat-box.js";
@@ -40,6 +41,9 @@ if (!Math) {
   "./pages/mine/mine-password.js";
   "./pages/mine/settle.js";
   "./pages/mine/coupon.js";
+  "./pages/guide/pages/guideDetails.js";
+  "./pages/guide/pages/guideHomepage.js";
+  "./pages/guide/pages/appointment.js";
 }
 const _sfc_main = {
   data() {

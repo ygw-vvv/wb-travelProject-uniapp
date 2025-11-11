@@ -27,7 +27,7 @@
 			"style": {
 				"navigationBarTitleText": "消息"
 			}
-		}
+		},
 		{
 			"path": "pages/chat/chat"
 		},
@@ -42,6 +42,9 @@
 		},
 		{
 			"path": "pages/group/group"
+		},
+		{
+			"path": "pages/systemChat/index"
 		},
 		{
 			"path": "pages/mine/mine",
@@ -96,19 +99,36 @@
 		},
 		{
 			"path": "pages/mine/coupon"
+		},
+		{
+			"path": "pages/guide/pages/guideDetails",
+			"style": {
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/guide/pages/guideHomepage",
+			"style": {
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/guide/pages/appointment",
+			"style": {
+				"navigationStyle": "custom"
+			}
 		}
+
 	],
 	// "subPackages": [
-	// 	/*订单模版*/
 	// 	{
-	// 		"root": "order",
+	// 		"root": "guide",
 	// 		"pages": [
 	// 			{
-	// 				"path": "order/pages/index"
+	// 				"path": "pages/guide/pages/guideDetails"
 	// 			}
 	// 		]
 	// 	}
-	// 	/*其他子包*/
 	// ],
 	"globalStyle": {
 		// "navigationBarTitleText": "盒子IM",

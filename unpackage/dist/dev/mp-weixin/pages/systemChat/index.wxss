@@ -1,0 +1,130 @@
+/* 水平间距 */
+/* 水平间距 */
+/**************************************************/
+/* 行为相关颜色 */
+/* 文字基本颜色 */
+/* 背景颜色 */
+/* 边框颜色 */
+/* 尺寸变量 */
+/* 文字尺寸 */
+/* 图片尺寸 */
+/* Border Radius */
+/* 水平间距 */
+/* 垂直间距 */
+/* 透明度 */
+/* 文章场景相关 */
+.system-message.data-v-ddbc6c3d {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.system-message .system-message-tip.data-v-ddbc6c3d {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40rpx;
+  text-align: center;
+  width: 80%;
+}
+.system-message .system-message-tip .tip-icon.data-v-ddbc6c3d {
+  width: 120rpx;
+  height: 120rpx;
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 40rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+  border: 1rpx solid #eee;
+}
+.system-message .system-message-tip .tip-icon .iconfont.data-v-ddbc6c3d {
+  font-size: 60rpx;
+  color: #999;
+}
+.system-message .system-message-tip .tip-title.data-v-ddbc6c3d {
+  font-size: 36rpx;
+  color: #333;
+  font-weight: 500;
+  margin-bottom: 20rpx;
+}
+.system-message .system-message-tip .tip-content.data-v-ddbc6c3d {
+  font-size: 28rpx;
+  color: #999;
+  line-height: 1.6;
+  margin-bottom: 50rpx;
+}
+.system-message .scroll-bar.data-v-ddbc6c3d {
+  flex: 1;
+  height: 100%;
+}
+.system-message .system-message-item.data-v-ddbc6c3d {
+  display: flex;
+  flex-direction: row;
+  padding: 20rpx 30rpx;
+  border-bottom: 1rpx solid #eee;
+  background-color: #fff;
+  position: relative;
+}
+.system-message .system-message-item .message-avatar.data-v-ddbc6c3d {
+  margin-right: 20rpx;
+}
+.system-message .system-message-item .message-avatar .avatar.data-v-ddbc6c3d {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+}
+.system-message .system-message-item .message-content.data-v-ddbc6c3d {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 5rpx 0;
+  margin-left: 10rpx;
+}
+.system-message .system-message-item .message-content .message-header.data-v-ddbc6c3d {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+.system-message .system-message-item .message-content .message-header .message-title.data-v-ddbc6c3d {
+  font-size: 32rpx;
+  color: #333;
+  font-weight: 500;
+}
+.system-message .system-message-item .message-content .message-header .message-time.data-v-ddbc6c3d {
+  font-size: 24rpx;
+  color: #999;
+}
+.system-message .system-message-item .message-content .message-body.data-v-ddbc6c3d {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+.system-message .system-message-item .message-content .message-body .message-text.data-v-ddbc6c3d {
+  font-size: 20rpx;
+  color: #666;
+  flex: 1;
+  lines: 1;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.system-message .system-message-item .message-content .message-body .unread-count.data-v-ddbc6c3d {
+  background-color: #007AFF;
+  color: white;
+  font-size: 20rpx;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

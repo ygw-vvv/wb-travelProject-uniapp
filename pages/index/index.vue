@@ -334,6 +334,25 @@ export default {
         },
         goToCategory(item) {
             console.log('跳转到', item.name);
+            let type = '';
+            switch (item.name) {
+                case '景点向导':
+                    type = '1';
+                    break;
+                case '美食向导':
+                    type = '2';
+                    break;
+                case '娱乐向导':
+                    type = '3';
+                    break;
+                default:
+                    type = 'other';
+            }
+
+            // 使用正确的路径格式
+            uni.navigateTo({
+                url: `/pages/guide/pages/guideDetails?title=${item.name}&type=${type}`
+            });
         }
     }
 }
@@ -468,10 +487,14 @@ export default {
     background: #F9F9F9;
     border-radius: 16rpx;
 }
-
+.notification-left-img{
+    height: 86rpx;
+    border-right: 2px solid #DDDDDD;
+    padding: 0 20rpx;
+}
 .notification-icon-img {
-    width: 100rpx;
-    height: 100rpx;
+    width: 93rpx;
+    height: 93rpx;
 }
 
 .notification-text {
@@ -479,6 +502,7 @@ export default {
     color: #333;
     margin-left: 20rpx;
     display: -webkit-box;
+    line-height: 42rpx;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
@@ -569,8 +593,8 @@ export default {
 }
 
 .item-avatar {
-    width: 100rpx;
-    height: 100rpx;
+    width: 208rpx;
+    height: 171rpx;
     border-radius: 10rpx;
     overflow: hidden;
     margin-right: 20rpx;

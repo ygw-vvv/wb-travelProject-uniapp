@@ -95,6 +95,16 @@ const _sfc_main = {
       if (!this.hasMore || this.loading)
         return;
       this.loadMockData();
+    },
+    navigateToDetail(item) {
+      common_vendor.index.navigateTo({
+        url: "/pages/guide/guideHomepage?wizardName=" + item.wizardName
+      });
+    },
+    navigateToOrder(item) {
+      common_vendor.index.navigateTo({
+        url: "/pages/guide/appointment?wizardName=" + item.wizardName
+      });
     }
   }
 };
@@ -113,7 +123,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         a: item.avatar,
         b: common_vendor.t(item.wizardName),
         c: common_vendor.t(item.price),
-        d: index
+        d: common_vendor.o(($event) => $options.navigateToOrder(item), index),
+        e: index,
+        f: common_vendor.o(($event) => $options.navigateToDetail(item), index)
       };
     }),
     c: $data.loading

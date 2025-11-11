@@ -110,15 +110,21 @@
     background: #F9F9F9;
     border-radius: 16rpx;
 }
+.notification-left-img{
+    height: 86rpx;
+    border-right: 2px solid #DDDDDD;
+    padding: 0 20rpx;
+}
 .notification-icon-img {
-    width: 100rpx;
-    height: 100rpx;
+    width: 93rpx;
+    height: 93rpx;
 }
 .notification-text {
     font-size: 24rpx;
     color: #333;
     margin-left: 20rpx;
     display: -webkit-box;
+    line-height: 42rpx;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
@@ -196,8 +202,8 @@
     border-bottom: none;
 }
 .item-avatar {
-    width: 100rpx;
-    height: 100rpx;
+    width: 208rpx;
+    height: 171rpx;
     border-radius: 10rpx;
     overflow: hidden;
     margin-right: 20rpx;

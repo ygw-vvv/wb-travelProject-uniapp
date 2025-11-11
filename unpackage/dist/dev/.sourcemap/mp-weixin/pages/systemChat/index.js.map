@@ -1,0 +1,1 @@
+{"version":3,"file":"index.js","sources":["D:/VsCode/HBuilderX/plugins/uniapp-cli-vite/uniPage:/cGFnZXMvc3lzdGVtQ2hhdC9pbmRleC52dWU"],"sourcesContent":["import MiniProgramPage from 'C:/Users/Administrator/Desktop/旅游/im-uniapp/pages/systemChat/index.vue'\nwx.createPage(MiniProgramPage)"],"names":["MiniProgramPage"],"mappings":";;AACA,GAAG,WAAWA,MAAe,eAAA;"}

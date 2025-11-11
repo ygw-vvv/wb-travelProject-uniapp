@@ -1,0 +1,196 @@
+
+.appointment-page.data-v-9cb47b4a {
+    background-color: #fff;
+    padding: 20rpx;
+}
+.fixed-title.data-v-9cb47b4a {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 180rpx;
+    line-height: 80rpx;
+    text-align: center;
+    font-size: 40rpx;
+    font-weight: bold;
+    color: #333;
+    background-color: #fff;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.back-btn.data-v-9cb47b4a {
+    position: absolute;
+    left: 10rpx;
+    top: 130rpx;
+    transform: translateY(-50%);
+    width: 80rpx;
+    height: 80rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.back-icon.data-v-9cb47b4a {
+    width: 18rpx;
+    height: 31rpx;
+}
+.title.data-v-9cb47b4a {
+    margin-top: 90rpx;
+}
+.user-info.data-v-9cb47b4a {
+    display: flex;
+    align-items: center;
+    margin-bottom: 40rpx;
+    padding: 20rpx;
+    background-color: white;
+    border-radius: 12rpx;
+    margin-top: 180rpx;
+}
+.avatar.data-v-9cb47b4a {
+    width: 80rpx;
+    height: 80rpx;
+    border-radius: 50%;
+    margin-right: 20rpx;
+}
+.user-details.data-v-9cb47b4a {
+    flex: 1;
+}
+.name.data-v-9cb47b4a {
+    font-size: 32rpx;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 10rpx;
+}
+.tags.data-v-9cb47b4a {
+    display: flex;
+    gap: 10rpx;
+}
+.tag.data-v-9cb47b4a {
+    font-size: 24rpx;
+    color: #666;
+    background-color: #eee;
+    padding: 4rpx 12rpx;
+    border-radius: 12rpx;
+}
+.form-item.data-v-9cb47b4a {
+    margin-bottom: 30rpx;
+    background-color: white;
+    padding: 20rpx;
+    border-radius: 12rpx;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.label.data-v-9cb47b4a {
+    font-size: 28rpx;
+    color: #333;
+}
+.input.data-v-9cb47b4a {
+    font-size: 28rpx;
+    color: #666;
+    border: none;
+    outline: none;
+    flex: 1;
+    padding: 0;
+    margin-left: 20rpx;
+    text-align: right;
+}
+.value.data-v-9cb47b4a {
+    font-size: 28rpx;
+    color: #333;
+    margin-left: 20rpx;
+}
+.duration-control.data-v-9cb47b4a {
+    display: flex;
+    align-items: center;
+    gap: 20rpx;
+}
+.btn-minus.data-v-9cb47b4a,
+.btn-plus.data-v-9cb47b4a {
+    width: 40rpx;
+    height: 40rpx;
+    background-color: #eee;
+    border: none;
+    border-radius: 50%;
+    font-size: 28rpx;
+    color: #333;
+}
+.reduce-icon.data-v-9cb47b4a {
+    width: 35rpx;
+    height: 35rpx;
+}
+.plus-icon.data-v-9cb47b4a {
+    width: 35rpx;
+    height: 35rpx;
+}
+.duration-text.data-v-9cb47b4a {
+    font-size: 28rpx;
+    color: #333;
+}
+.project-selector.data-v-9cb47b4a {
+    display: inline-block !important;
+}
+.project-grid.data-v-9cb47b4a {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20rpx;
+    margin-top: 20rpx;
+}
+.project-btn.data-v-9cb47b4a {
+    width: 155rpx;
+    border: 1rpx solid #ddd;
+    border-radius: 8rpx;
+    font-size: 20rpx;
+    color: #333;
+    background-color: white;
+}
+.project-btn.active.data-v-9cb47b4a {
+    background-color: #333;
+    color: white;
+    border-color: #333;
+}
+.total-section.data-v-9cb47b4a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 40rpx;
+    padding: 20rpx;
+    background-color: white;
+    border-radius: 12rpx;
+}
+.total-price.data-v-9cb47b4a {
+    font-size: 36rpx;
+    color: #e64340;
+    font-weight: bold;
+}
+.pay-btn.data-v-9cb47b4a {
+    width: 200rpx;
+    height: 80rpx;
+    background-color: #333;
+    color: white;
+    font-size: 32rpx;
+    border-radius: 40rpx;
+    line-height: 80rpx;
+    border: none;
+    text-align: center;
+}
+.insurance.data-v-9cb47b4a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10rpx;
+}
+.desc.data-v-9cb47b4a {
+    font-size: 24rpx;
+    color: #e64340;
+    margin-left: 10rpx;
+}
+.location-input.data-v-9cb47b4a {
+    font-size: 28rpx;
+    color: #666;
+    flex: 1;
+    padding: 0;
+    margin-left: 20rpx;
+    text-align: right;
+}

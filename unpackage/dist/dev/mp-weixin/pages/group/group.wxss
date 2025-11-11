@@ -17,8 +17,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  height: 100%;
 }
-.group .group-tip.data-v-3945b5f1 {
+.group-tip.data-v-3945b5f1 {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -31,7 +32,7 @@
   width: 80%;
   max-width: 500rpx;
 }
-.group .group-tip .tip-icon.data-v-3945b5f1 {
+.group-tip .tip-icon.data-v-3945b5f1 {
   width: 120rpx;
   height: 120rpx;
   background: linear-gradient(135deg, #f8f9fa, #e9ecef);
@@ -41,31 +42,31 @@
   justify-content: center;
   margin-bottom: 40rpx;
   box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
-  border: 2rpx solid #f7f8fc;
+  border: 2rpx solid #eee;
 }
-.group .group-tip .tip-icon .iconfont.data-v-3945b5f1 {
+.group-tip .tip-icon .iconfont.data-v-3945b5f1 {
   font-size: 56rpx;
   color: #6c757d;
   opacity: 0.8;
 }
-.group .group-tip .tip-title.data-v-3945b5f1 {
-  font-size: 32rpx;
-  color: #000000;
+.group-tip .tip-title.data-v-3945b5f1 {
+  font-size: 36rpx;
+  color: #333;
   font-weight: 500;
   margin-bottom: 20rpx;
 }
-.group .group-tip .tip-content.data-v-3945b5f1 {
-  font-size: 26rpx;
-  color: #909399;
+.group-tip .tip-content.data-v-3945b5f1 {
+  font-size: 28rpx;
+  color: #999;
   line-height: 1.6;
   margin-bottom: 50rpx;
 }
-.group .group-items.data-v-3945b5f1 {
+.group-items.data-v-3945b5f1 {
   flex: 1;
   padding: 0;
   overflow: hidden;
   position: relative;
 }
-.group .group-items .scroll-bar.data-v-3945b5f1 {
+.group-items .scroll-bar.data-v-3945b5f1 {
   height: 100%;
 }

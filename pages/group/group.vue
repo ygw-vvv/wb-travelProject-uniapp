@@ -1,12 +1,8 @@
+<!-- pages/group/group.vue -->
 <template>
 	<view class="tab-page group">
-		<nav-bar add search @add="onCreateNewGroup" @search="showSearch = !showSearch">群聊</nav-bar>
-		<view class="nav-bar" v-if="showSearch">
-			<view class="nav-search">
-				<uni-search-bar v-model="searchText" cancelButton="none" radius="100"
-					placeholder="点击搜索群聊"></uni-search-bar>
-			</view>
-		</view>
+		<!-- 移除 nav-bar 因为已在父组件中统一处理 -->
+
 		<view class="group-tip" v-if="!hasGroups">
 			<view class="tip-icon">
 				<text class="iconfont icon-create-group"></text>
@@ -17,9 +13,8 @@
 		</view>
 		<view class="group-items" v-else>
 			<scroll-view class="scroll-bar" scroll-with-animation="true" scroll-y="true">
-				<view v-for="group in groupStore.groups" :key="group.id">
-					<group-item v-if="!group.quit && group.showGroupName.includes(searchText)"
-						:group="group"></group-item>
+				<view v-for="group in filteredGroups" :key="group.id">
+					<group-item v-if="!group.quit" :group="group"></group-item>
 				</view>
 			</scroll-view>
 		</view>
@@ -28,16 +23,18 @@
 
 <script>
 export default {
+	props: {
+		searchText: {
+			type: String,
+			default: ""
+		}
+	},
 	data() {
 		return {
-			showSearch: false,
-			searchText: ""
+			// 移除 showSearch，因为父组件已处理搜索状态
 		}
 	},
 	methods: {
-		onFocusSearch() {
-
-		},
 		onCreateNewGroup() {
 			uni.navigateTo({
 				url: "/pages/group/group-edit"
@@ -47,6 +44,12 @@ export default {
 	computed: {
 		hasGroups() {
 			return this.groupStore.groups.some((g) => !g.quit);
+		},
+		// 添加过滤后的群组列表
+		filteredGroups() {
+			return this.groupStore.groups.filter(group =>
+				!group.quit && group.showGroupName.includes(this.searchText)
+			);
 		}
 	}
 }
@@ -57,63 +60,64 @@ export default {
 	position: relative;
 	display: flex;
 	flex-direction: column;
+	height: 100%;
+}
 
-	.group-tip {
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		transform: translate(-50%, -50%);
+.group-tip {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 60rpx 40rpx;
+	text-align: center;
+	width: 80%;
+	max-width: 500rpx;
+
+	.tip-icon {
+		width: 120rpx;
+		height: 120rpx;
+		background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+		border-radius: 50%;
 		display: flex;
-		flex-direction: column;
 		align-items: center;
-		padding: 60rpx 40rpx;
-		text-align: center;
-		width: 80%;
-		max-width: 500rpx;
+		justify-content: center;
+		margin-bottom: 40rpx;
+		box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+		border: 2rpx solid #eee;
 
-		.tip-icon {
-			width: 120rpx;
-			height: 120rpx;
-			background: linear-gradient(135deg, #f8f9fa, #e9ecef);
-			border-radius: 50%;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			margin-bottom: 40rpx;
-			box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
-			border: 2rpx solid $im-bg-active;
-
-			.iconfont {
-				font-size: 56rpx;
-				color: #6c757d;
-				opacity: 0.8;
-			}
-		}
-
-		.tip-title {
-			font-size: $im-font-size-large;
-			color: $im-text-color;
-			font-weight: 500;
-			margin-bottom: 20rpx;
-		}
-
-		.tip-content {
-			font-size: $im-font-size-smaller;
-			color: $im-text-color-lighter;
-			line-height: 1.6;
-			margin-bottom: 50rpx;
+		.iconfont {
+			font-size: 56rpx;
+			color: #6c757d;
+			opacity: 0.8;
 		}
 	}
 
-	.group-items {
-		flex: 1;
-		padding: 0;
-		overflow: hidden;
-		position: relative;
+	.tip-title {
+		font-size: 36rpx;
+		color: #333;
+		font-weight: 500;
+		margin-bottom: 20rpx;
+	}
 
-		.scroll-bar {
-			height: 100%;
-		}
+	.tip-content {
+		font-size: 28rpx;
+		color: #999;
+		line-height: 1.6;
+		margin-bottom: 50rpx;
+	}
+}
+
+.group-items {
+	flex: 1;
+	padding: 0;
+	overflow: hidden;
+	position: relative;
+
+	.scroll-bar {
+		height: 100%;
 	}
 }
 </style>
