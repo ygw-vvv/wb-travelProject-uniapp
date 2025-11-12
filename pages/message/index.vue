@@ -24,7 +24,7 @@
                 <system-chat :search-text="searchText" />
                 
                 <!-- 客户消息 -->
-                <chat chat-type="customer" :search-text="searchText" />
+                <!-- <chat chat-type="customer" :search-text="searchText" /> -->
                 
                 <!-- 群聊消息 -->
                 <group :search-text="searchText" />
@@ -36,9 +36,9 @@
             </view>
 
             <!-- 客户消息 -->
-            <view v-show="activeTab === 2" class="tab-content">
+            <!-- <view v-show="activeTab === 2" class="tab-content">
                 <chat chat-type="customer" :search-text="searchText" />
-            </view>
+            </view> -->
 
             <!-- 群聊消息 -->
             <view v-show="activeTab === 3" class="tab-content">
@@ -67,7 +67,7 @@ export default {
             tabs: [
                 { name: '全部' },
                 { name: '系统消息' },
-                { name: '客户消息' },
+                // { name: '客户消息' },
                 { name: '群聊消息' }
             ]
         }

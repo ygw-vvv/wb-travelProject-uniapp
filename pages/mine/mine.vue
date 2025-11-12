@@ -24,19 +24,19 @@
 				<view class="wallet-btn">提现</view>
 			</view>
 			<view class="gridcontent">
-				<view class="griditem">
+				<view class="griditem" @click="onOrder()">
 					<image class="img" src="/static/image/mine/5.png" />
 					<view class="name">我的订单</view>
 				</view>
-				<view class="griditem">
+				<view class="griditem" @click="onHistory()">
 					<image class="img" src="/static/image/mine/6.png" />
 					<view class="name">历史订单</view>
 				</view>
-				<view class="griditem">
+				<view class="griditem" @click="onComplete()">
 					<image class="img" src="/static/image/mine/7.png" />
 					<view class="name">完成订单</view>
 				</view>
-				<view class="griditem">
+				<view class="griditem" @click="onUnpaid()">
 					<image class="img" src="/static/image/mine/8.png" />
 					<view class="name">未付款订单</view>
 				</view>
@@ -44,34 +44,50 @@
 		</view>
 		<view class="linkcontent">
 			<view class="linkitem">
-				<view style="display: flex;align-items: center;">
+				<view style="display: flex;align-items: center;" @click="onContact()">
 					<image class="img" src="/static/image/mine/1.png" />
 					<view class="name">联系客服</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 			<view class="linkitem">
-				<view style="display: flex;align-items: center;">
+				<view style="display: flex;align-items: center;" @click="onResetPwd()">
 					<image class="img" src="/static/image/mine/10.png" />
 					<view class="name">重置密码</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 			<view class="linkitem">
-				<view style="display: flex;align-items: center;">
+				<view style="display: flex;align-items: center;" @click="onBalance()">
 					<image class="img" src="/static/image/mine/2.png" />
 					<view class="name">余额充值</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
-			<view class="linkitem">
+			<view class="linkitem" @click="onRealName()">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/3.png" />
 					<view class="name">实名认证</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
-			<view class="linkitem">
+
+			<view class="linkitem" @click="onPersonalInfo()">
+				<view style="display: flex;align-items: center;">
+					<image class="img" src="/static/image/mine/12.png" />
+					<view class="name">个人资料</view>
+				</view>
+				<uni-icons class="arrow" type="right" size="16"></uni-icons>
+			</view>
+			<view class="linkitem" @click="onAlbum()">
+				<view style="display: flex;align-items: center;">
+					<image class="img" src="/static/image/mine/13.png" />
+					<view class="name">我的相册</view>
+				</view>
+				<uni-icons class="arrow" type="right" size="16"></uni-icons>
+			</view>
+
+			<view class="linkitem" @click="onBindBank()">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/9.png" />
 					<view class="name">提现银行卡绑定</view>
@@ -79,7 +95,7 @@
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 			<view class="linkitem">
-				<view style="display: flex;align-items: center;">
+				<view style="display: flex;align-items: center;" @click="onPrivacy()">
 					<image class="img" src="/static/image/mine/4.png" />
 					<view class="name">隐私政策及服务协议</view>
 				</view>
@@ -134,7 +150,77 @@ export default {
 					}
 				}
 			});
-		}
+		},
+		onOrder() {
+			uni.navigateTo({
+				url: "/order/pages/list/index"
+			})
+		},
+		onHistory() {
+			uni.navigateTo({
+				url: "/order/pages/history/index"
+			})
+		},
+		onComplete() {
+			uni.navigateTo({
+				url: "/order/pages/complete/index"
+			})
+		},
+		onUnpaid() {
+			uni.navigateTo({
+				url: "/order/pages/unpaid/index"
+			})
+		},
+		onRealName() {
+			uni.navigateTo({
+				url: "/individual/pages/realname/index"
+			})
+		},
+		onPersonalInfo() {
+			uni.navigateTo({
+				url: "/individual/pages/personal/index"
+			})
+		},
+		onBindBank() {
+			uni.navigateTo({
+				url: "/individual/pages/bindbank/index"
+			})
+		},
+		onContact() {
+			uni.showModal({ 
+				title: '提示',
+				content: '暂未开放',
+				showCancel: false,
+			});
+			// uni.navigateTo({
+			// 	url: "/pages/contact/index"
+			// })
+		},
+		onPrivacy() {
+			uni.showModal({ 
+				title: '提示',
+				content: '暂未开放',
+				showCancel: false,
+			});
+			// uni.navigateTo({
+			// 	url: "/pages/privacy/index"
+			// })
+		},
+		onBalance() {
+			uni.navigateTo({
+				url: "/individual/pages/balance/index"
+			})
+		},
+		onResetPwd() {
+			uni.navigateTo({
+				url: "/individual/pages/resetpwd/index"
+			})
+		},
+		onAlbum() {
+			uni.navigateTo({
+				url: "/individual/pages/album/index"
+			})
+		},
 	},
 	computed: {
 		userInfo() {
@@ -155,6 +241,7 @@ page {
 		background: #fff;
 		border-radius: 20rpx;
 		padding: 10rpx 40rpx;
+
 		.linkitem {
 			padding: 20rpx 0;
 			display: flex;

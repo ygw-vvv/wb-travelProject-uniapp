@@ -1,3 +1,4 @@
+
 {
 	"easycom": {
 		"autoscan": true,
@@ -64,7 +65,8 @@
 				"app-plus": {
 					// adjustPan窗体高度不变，但窗体上推、adjustResize屏幕高度=webview窗体高度+软键盘高度
 					"softinputMode": "adjustResize"
-				}
+				},
+				"navigationBarTitleText": "群聊消息"
 			}
 		},
 		{
@@ -118,18 +120,75 @@
 				"navigationStyle": "custom"
 			}
 		}
-
 	],
-	// "subPackages": [
-	// 	{
-	// 		"root": "guide",
-	// 		"pages": [
-	// 			{
-	// 				"path": "pages/guide/pages/guideDetails"
-	// 			}
-	// 		]
-	// 	}
-	// ],
+	"subPackages": [
+		{
+			"root": "order",
+			"pages": [
+				{
+					"path": "pages/list/index",
+					"style": {
+						"navigationBarTitleText": "我的订单"
+					}
+				},{
+					"path": "pages/history/index",
+					"style": {
+						"navigationBarTitleText": "历史订单"
+					}
+				},{
+					"path": "pages/complete/index",
+					"style": {
+						"navigationBarTitleText": "完成订单"
+					}
+				},{
+					"path": "pages/unpaid/index",
+					"style": {
+						"navigationBarTitleText": "未付款订单"
+					}
+				},{
+					"path": "pages/evaluate/index",
+					"style": {
+						"navigationBarTitleText": "评价订单"
+					}
+				}
+			]
+		},{
+			"root":"individual",
+			"pages": [
+				{
+					"path": "pages/bindbank/index",
+					"style": {
+						"navigationBarTitleText": "绑定银行卡"
+					}
+				},{
+					"path": "pages/personal/index",
+					"style": {
+						"navigationBarTitleText": "个人资料"
+					}
+				},{
+					"path": "pages/realname/index",
+					"style": {
+						"navigationBarTitleText": "实名认证"
+					}
+				},{
+					"path": "pages/resetpwd/index",
+					"style": {
+						"navigationBarTitleText": "重置密码"
+					}
+				},{
+					"path": "pages/balance/index",
+					"style": {
+						"navigationBarTitleText": "余额充值"
+					}
+				},{
+					"path": "pages/album/index",
+					"style": {
+						"navigationBarTitleText": "我的相册"
+					}
+				}
+			]
+		}
+	],
 	"globalStyle": {
 		// "navigationBarTitleText": "盒子IM",
 		// "navigationBarTextStyle": "black",

@@ -185,7 +185,8 @@ export default {
 	position: relative;
 	display: flex;
 	flex-direction: column;
-	min-height: 300rpx; /* 设置最小高度确保可见 */
+	min-height: 300rpx !important; /* 设置最小高度确保可见 */
+	top: 0;
 }
 
 .chat-tip {

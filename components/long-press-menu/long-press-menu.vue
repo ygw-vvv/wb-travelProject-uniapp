@@ -19,12 +19,14 @@ export default {
 		return {
 			isShowMenu: false,
 			isTouchMove: false,
-			style: ""
+			menuStyle: "",
+			menuTouch: null
 		}
 	},
 	props: {
 		items: {
-			type: Array
+			type: Array,
+			default: () => []
 		}
 	},
 	methods: {
@@ -33,9 +35,20 @@ export default {
 				// 屏幕移动时不弹出
 				return;
 			}
+
+			// 检查事件对象是否存在
+			if (!e) {
+				return;
+			}
+
 			uni.getSystemInfo({
 				success: (res) => {
-					let touches = e.touches[0];
+					// 安全地获取触摸信息
+					const touches = this.getTouchInfo(e);
+					if (!touches) {
+						return;
+					}
+
 					let style = "";
 					/* 因 非H5端不兼容 style 属性绑定 Object ，所以拼接字符 */
 					if (touches.clientY > (res.windowHeight / 2)) {
@@ -53,13 +66,26 @@ export default {
 					this.$nextTick(() => {
 						this.isShowMenu = true;
 					});
-					this.menuTouch = touches
+					this.menuTouch = touches;
 				}
 			})
 		},
 		onTouchMove(e) {
+			// 安全检查
+			if (!e) {
+				this.isTouchMove = true;
+				return;
+			}
+
 			this.isTouchMove = true;
-			let touches = e.touches[0];
+
+			// 安全地获取触摸信息
+			const touches = this.getTouchInfo(e);
+			if (!touches || !this.menuTouch) {
+				this.onClose();
+				return;
+			}
+
 			// 屏幕拖动大于50px时，取消菜单
 			if (Math.abs(touches.clientX - this.menuTouch.clientX) > 50 ||
 				Math.abs(touches.clientY - this.menuTouch.clientY) > 50) {
@@ -80,7 +106,35 @@ export default {
 			if (item.color) {
 				return `color:${item.color};`
 			}
-			return `color:#000;`;
+			return `color:#000;`
+		},
+		// 安全获取触摸信息的辅助方法
+		getTouchInfo(e) {
+			if (!e) {
+				return null;
+			}
+
+			// 尝试从不同属性获取触摸信息
+			let touches = null;
+			if (e.touches && e.touches.length > 0) {
+				touches = e.touches[0];
+			} else if (e.changedTouches && e.changedTouches.length > 0) {
+				touches = e.changedTouches[0];
+			}
+
+			// 如果还是没有获取到触摸信息，返回null
+			if (!touches) {
+				return null;
+			}
+
+			// 兼容不同平台的坐标属性
+			const clientX = touches.clientX !== undefined ? touches.clientX : (touches.x || 0);
+			const clientY = touches.clientY !== undefined ? touches.clientY : (touches.y || 0);
+
+			return {
+				clientX: clientX,
+				clientY: clientY
+			};
 		}
 	}
 }
