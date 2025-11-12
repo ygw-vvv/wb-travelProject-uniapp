@@ -111,7 +111,7 @@ export default {
             indicatorDots: [],
             bannerList: [],
             scrollLeft: 0,
-            categoryItemWidth: 120,
+            categoryItemWidth: 420,
             // 分类列表
             categoryList: [
                 {
@@ -161,63 +161,7 @@ export default {
                 {
                     name: '景点向导',
                     icon: '/static/icon/attraction.png'
-                },
-                {
-                    name: '景点向导',
-                    icon: '/static/icon/attraction.png'
-                },
-                {
-                    name: '景点向导',
-                    icon: '/static/icon/attraction.png'
-                },
-                {
-                    name: '景点向导',
-                    icon: '/static/icon/attraction.png'
-                },
-                {
-                    name: '景点向导',
-                    icon: '/static/icon/attraction.png'
-                },
-                {
-                    name: '景点向导',
-                    icon: '/static/icon/attraction.png'
-                },
-                {
-                    name: '景点向导',
-                    icon: '/static/icon/attraction.png'
-                },
-                {
-                    name: '景点向导',
-                    icon: '/static/icon/attraction.png'
-                },
-                {
-                    name: '景点向导',
-                    icon: '/static/icon/attraction.png'
-                },
-                {
-                    name: '景点向导',
-                    icon: '/static/icon/attraction.png'
-                },
-                {
-                    name: '景点向导',
-                    icon: '/static/icon/attraction.png'
-                },
-                {
-                    name: '景点向导',
-                    icon: '/static/icon/attraction.png'
-                },
-                {
-                    name: '景点向导',
-                    icon: '/static/icon/attraction.png'
-                },
-                {
-                    name: '景点向导',
-                    icon: '/static/icon/attraction.png'
-                },
-                {
-                    name: '景点向导',
-                    icon: '/static/icon/attraction.png'
-                },
+                }
             ],
             // Tab数据
             tabs: [
