@@ -34,7 +34,7 @@ export default {
 	props: {
 		chatType: {
 			type: String,
-			default: 'all' // all, system, customer
+			default: 'all' // all, system, private, group
 		},
 		searchText: {
 			type: String,
@@ -87,25 +87,32 @@ export default {
 			if (chat.delete) {
 				return false;
 			}
-			
-			// 根据 chatType 过滤消息
-			let typeMatch = false;
+
+			// 根据 chatType 过滤消息（使用现有chat.type: 'PRIVATE' | 'GROUP'）
+			let typeMatch = true;
 			switch(this.chatType) {
-				case 'system':
-					typeMatch = chat.isSystem === true;
+				case 'system': // 系统消息不在此页面展示
+					typeMatch = false;
 					break;
-				case 'customer':
-					typeMatch = !chat.isSystem && !chat.isGroup;
+				case 'private': // 仅展示私聊
+					typeMatch = chat.type === 'PRIVATE';
 					break;
+				case 'customer': // 兼容旧值，等同于private
+					typeMatch = chat.type === 'PRIVATE';
+					break;
+				case 'group': // 仅展示群聊
+					typeMatch = chat.type === 'GROUP';
+					break;
+				case 'all':
 				default:
-					typeMatch = true;
+					typeMatch = chat.type === 'PRIVATE' || chat.type === 'GROUP';
 			}
-			
+
 			// 根据搜索文本过滤
-			const searchMatch = !this.searchText || 
-				chat.showName.includes(this.searchText) || 
-				chat.lastMessage.includes(this.searchText);
-			
+			const searchMatch = !this.searchText ||
+				(chat.showName && chat.showName.includes(this.searchText)) ||
+				(chat.lastContent && chat.lastContent.includes(this.searchText));
+
 			return typeMatch && searchMatch;
 		},
 		getRealIndex(chat) {
@@ -132,14 +139,18 @@ export default {
 				if (chat.delete) {
 					return false;
 				}
-				
 				switch(this.chatType) {
 					case 'system':
-						return chat.isSystem === true;
-					case 'customer':
-						return !chat.isSystem && !chat.isGroup;
+						return false; // 系统消息独立页面展示
+					case 'private':
+						return chat.type === 'PRIVATE';
+					case 'customer': // 兼容旧值
+						return chat.type === 'PRIVATE';
+					case 'group':
+						return chat.type === 'GROUP';
+					case 'all':
 					default:
-						return true;
+						return chat.type === 'PRIVATE' || chat.type === 'GROUP';
 				}
 			});
 		},
@@ -150,13 +161,19 @@ export default {
 					// 根据类型计算未读数
 					switch(this.chatType) {
 						case 'system':
-							if (chat.isSystem) count += chat.unreadCount;
+							break; // 不在此页面统计系统消息
+						case 'private':
+							if (chat.type === 'PRIVATE') count += chat.unreadCount;
 							break;
-						case 'customer':
-							if (!chat.isSystem && !chat.isGroup) count += chat.unreadCount;
+						case 'customer': // 兼容旧值
+							if (chat.type === 'PRIVATE') count += chat.unreadCount;
 							break;
+						case 'group':
+							if (chat.type === 'GROUP') count += chat.unreadCount;
+							break;
+						case 'all':
 						default:
-							count += chat.unreadCount;
+							if (chat.type === 'PRIVATE' || chat.type === 'GROUP') count += chat.unreadCount;
 					}
 				}
 			})

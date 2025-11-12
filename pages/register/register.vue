@@ -158,7 +158,7 @@ export default {
 				getApp().init()
 				// 跳转到聊天页面   
 				uni.switchTab({
-					url: "/pages/chat/chat"
+					url: "/pages/index/index"
 				})
 			})
 			// 清理数据，防止缓存未失效

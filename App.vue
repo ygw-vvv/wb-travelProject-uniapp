@@ -390,8 +390,6 @@ export default {
 
 		},
 		loadFriendInfo(id, callback) {
-			console.log(this.friendStore);
-			
 			let friend = this.friendStore.findFriend(id);
 			if (!friend) {
 				console.log("未知用户:", id)
