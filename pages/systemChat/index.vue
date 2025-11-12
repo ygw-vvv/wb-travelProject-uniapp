@@ -111,6 +111,7 @@ export default {
     display: flex;
     flex-direction: column;
     height: 100%;
+    top: 0;
 
     .system-message-tip {
         position: absolute;

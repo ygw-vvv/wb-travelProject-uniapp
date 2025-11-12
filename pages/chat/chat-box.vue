@@ -1,26 +1,74 @@
 <template>
 	<view class="page chat-box" id="chatBox">
-		<nav-bar back more @more="onShowMore">{{ title }}</nav-bar>
+		<!-- <nav-bar back more @more="onShowMore">{{ title }}</nav-bar> -->
 		<view class="chat-main-box" :style="{ height: chatMainHeight + 'px' }">
 			<view class="chat-message" @click="switchChatTabBox('none')">
 				<scroll-view class="scroll-box" scroll-y="true" upper-threshold="200" @scrolltoupper="onScrollToTop"
 					@scroll="onScroll" :scroll-into-view="'chat-item-' + scrollMsgIdx" :scroll-top="scrollTop">
-					<view class="chat-main-card">
-						<!-- 订单资料 -->
-						<view class="chat-order-info">
-							<view class="chat-order-info-item">订单号：885533</view>
-							<view class="chat-order-info-item">订单金额：199</view>
-							<view class="chat-order-info-item">出发时间：2025/11/8</view>
-							<view class="chat-order-info-item">目的地：翠屏山</view>
+						<view class="chat-main-card">
+							<!-- 订单资料 -->
+							<view class="chat-order-info">
+								<view class="chat-order-info-item">订单号：885533</view>
+								<view class="chat-order-info-item">订单金额：199</view>
+								<view class="chat-order-info-item">出发时间：2025/11/8</view>
+								<view class="chat-order-info-item">目的地：翠屏山</view>
+							</view>
+
+							<!-- 联系电话 -->
+							<view class="chat-contact-phone">
+								<view class="chat-contact-phone-item" @click="copyPhone('13800000000')">客户电话</view>
+								<view class="chat-contact-phone-item" @click="copyPhone('13800000001')">向导电话</view>
+								<view class="chat-contact-phone-item" @click="copyPhone('13800000002')">客服电话</view>
+							</view>
 						</view>
-						<!-- 联系电话 -->
-						<view class="chat-contact-phone">
-							<view class="chat-contact-phone-item" @click="copyPhone('13800000000')">客户电话</view>
-							<view class="chat-contact-phone-item" @click="copyPhone('13800000001')">向导电话</view>
-							<view class="chat-contact-phone-item" @click="copyPhone('13800000002')">客服电话</view>
-						</view>
+
+
+					<!-- 打赏 -->
+					<view class="" style="position: relative;z-index: 101;">
+						<!-- <button class="button" type="primary" @click="toggle('center')">
+							<text class="button-text">打赏</text>
+						</button> -->
+
+						<!-- 打赏弹窗 -->
+						<uni-popup ref="popup" background-color="#fff" @change="change" borderRadius="20px">
+							<view class="popup-content"
+								:class="{ 'popup-height': type === 'left' || type === 'right' }">
+								<view class="popup-order">
+									<!-- 订单状态 -->
+									<view class="popup-order-status">订单未完成</view>
+									<!-- 关闭弹框 -->
+									<view class="popup-close" @close="dialogClose">
+										<image class="close-icon" src="/static/icon/close.png" />
+									</view>
+								</view>
+
+								<view class="popup-header">
+									<image :src="userHeadImage" class="user-avatar" />
+									<text class="user-name">{{ userName }}</text>
+									<view class="user-level">
+										<image class="level-icon" src="/static/icon/vip.png" />
+										<text>五级美食向导</text>
+									</view>
+								</view>
+								<view class="popup-body">
+									<view class="reward-options">
+										<view v-for="(amount, index) in rewardAmounts" :key="index"
+											class="reward-option" :class="{ active: selectedAmount === amount }"
+											@click="selectReward(amount)">
+											¥{{ amount }}
+										</view>
+									</view>
+								</view>
+								<view class="popup-footer">
+									<button class="btn-reward" @click="confirmReward()">打赏</button>
+								</view>
+							</view>
+						</uni-popup>
 					</view>
-					<view v-if="chat" class="chat-wrap" style="margin-top: 100px;">
+
+
+
+					<view v-if="chat" class="chat-wrap" style="margin-top: 130px;padding: 20rpx;">
 						<view v-for="(msgInfo, idx) in chat.messages" :key="idx">
 							<chat-message-item :ref="'message' + msgInfo.id" v-if="idx >= showMinIdx"
 								:headImage="headImage(msgInfo)" @call="onRtCall(msgInfo)" :showName="showName(msgInfo)"
@@ -98,6 +146,19 @@
 						<view class="tool-icon iconfont icon-receipt" :class="isReceipt ? 'active' : ''"></view>
 						<view class="tool-name">回执消息</view>
 					</view>
+					<view class="chat-tools-item" @click="switchReceipt()">
+						<view class="tool-icon iconfont icon-warning-circle-empty" :class="isReceipt ? 'active' : ''">
+						</view>
+						<view class="tool-name">一键报警</view>
+					</view>
+					<view class="chat-tools-item" @click="switchReceipt()">
+						<view class="tool-icon iconfont icon-receipt" :class="isReceipt ? 'active' : ''"></view>
+						<view class="tool-name">发送订单</view>
+					</view>
+					<view class="chat-tools-item" @click="switchReceipt()">
+						<view class="tool-icon iconfont icon-delete:before " :class="isReceipt ? 'active' : ''"></view>
+						<view class="tool-name">取消订单</view>
+					</view>
 					<!-- #ifndef MP-WEIXIN -->
 					<!-- 音视频不支持小程序 -->
 					<view v-if="chat.type == 'PRIVATE'" class="chat-tools-item" @click="onPriviteVideo()">
@@ -137,7 +198,6 @@
 </template>
 
 <script>
-import UNI_APP from '@/.env.js';
 
 export default {
 	data() {
@@ -168,10 +228,53 @@ export default {
 			isInBottom: true, // 滚动条是否在底部
 			newMessageSize: 0, // 滚动条不在底部时新的消息数量
 			scrollTop: 0, // 用于ios h5定位滚动条
-			scrollViewHeight: 0 // 滚动条总长度
+			scrollViewHeight: 0, // 滚动条总长度
+			userHeadImage: '/static/test/1.jpg', // 用户头像路径
+			userName: '王小二', // 用户昵称
+			rewardAmounts: [5, 10, 15, 100, 120], // 打赏金额选项
+			selectedAmount: 10, // 默认选中的金额
 		}
 	},
 	methods: {
+
+		// 关闭弹窗
+		dialogClose() {
+			this.toggle('none');
+		},
+		// 选择打赏金额
+		selectReward(amount) {
+			this.selectedAmount = amount;
+		},
+		// 确认打赏
+		confirmReward() {
+			if (this.selectedAmount > 0) {
+				// 发送打赏请求
+				this.$http({
+					url: `/reward/send`,
+					method: 'POST',
+					data: {
+						amount: this.selectedAmount,
+						userId: this.chat.targetId
+					}
+				}).then(() => {
+					uni.showToast({
+						title: '打赏成功！',
+						icon: 'success'
+					});
+					this.toggle('none'); // 关闭弹窗
+				}).catch(() => {
+					uni.showToast({
+						title: '打赏失败，请重试',
+						icon: 'none'
+					});
+				});
+			}
+		},
+		toggle(type) {
+			this.type = type
+			// open 方法传入参数 等同在 uni-popup 组件上绑定 type属性
+			this.$refs.popup.open(type)
+		},
 		onRecorderInput() {
 			this.showRecord = true;
 			this.switchChatTabBox('none');
@@ -1197,6 +1300,7 @@ export default {
 		display: flex;
 		flex-direction: column;
 		z-index: 2;
+		background: #fff;
 
 		.chat-message {
 			flex: 1;
@@ -1365,13 +1469,13 @@ export default {
 
 .chat-main-card {
 	position: fixed;
-	top: 120rpx;
+	top: 20rpx;
 	right: 0;
 	left: 0;
 	width: 688rpx;
 	height: 265rpx;
 	background: #FFFFFF;
-	box-shadow: 0rpx 0rpx 10rpx 0rpx rgba(17,17,17,0.19);
+	box-shadow: 0rpx 0rpx 10rpx 0rpx rgba(17, 17, 17, 0.19);
 	border-radius: 20rpx;
 	margin: 0 auto;
 	z-index: 100;
@@ -1392,14 +1496,16 @@ export default {
 	padding: 10rpx;
 	color: #333333;
 }
-.chat-contact-phone{
+
+.chat-contact-phone {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
 	justify-content: space-around;
 	margin-top: 40rpx;
 }
-.chat-contact-phone-item{
+
+.chat-contact-phone-item {
 	width: 160rpx;
 	height: 60rpx;
 	background: #333333;
@@ -1410,4 +1516,114 @@ export default {
 	text-align: center;
 }
 
+.popup-header {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	padding: 30rpx 0;
+}
+
+.user-avatar {
+	width: 126rpx;
+	height: 126rpx;
+	border-radius: 20rpx;
+	margin-bottom: 20rpx;
+}
+
+.user-name {
+	font-size: 30rpx;
+	color: #333;
+	margin-bottom: 10rpx;
+	font-weight: bold;
+}
+
+.user-level {
+	font-size: 20rpx;
+	color: #999;
+	background-color: #EAEAEA;
+	padding: 5rpx 15rpx;
+	border-radius: 15rpx;
+	display: flex;
+	align-items: center;
+}
+
+.level-icon {
+	width: 22rpx;
+	height: 22rpx;
+	margin-right: 10rpx;
+}
+
+.popup-content {
+	width: 472rpx;
+	height: 694rpx;
+}
+
+.popup-order {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.popup-order-status {
+	font-size: 28rpx;
+	background: #333;
+	border-radius: 35rpx 0rpx 35rpx 0rpx;
+	width: 220rpx;
+	height: 80rpx;
+	line-height: 80rpx;
+	color: #fff;
+	text-align: center;
+}
+
+.popup-close {
+	width: 40rpx;
+	height: 40rpx;
+	margin-right: 30rpx;
+}
+
+.close-icon {
+	width: 40rpx;
+	height: 40rpx;
+}
+
+.reward-options {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	align-items: center;
+	margin-left: 30rpx;
+}
+
+.reward-option {
+	width: 120rpx;
+	height: 60rpx;
+	line-height: 60rpx;
+	margin: 10rpx;
+	color: #333;
+	text-align: center;
+	border-radius: 30rpx;
+	gap: 15rpx;
+	border: 1px solid #333;
+	font-size: 28rpx;
+	font-weight: bold;
+}
+
+.btn-reward {
+	width: 240rpx;
+	height: 70rpx;
+	line-height: 70rpx;
+	margin-top: 40rpx;
+	color: #fff;
+	background-color: #333;
+	border-radius: 40rpx;
+}
+
+.reward-option.active {
+	background-color: #FDEEEF;
+	border-color: #F7BEC1;
+}
 </style>

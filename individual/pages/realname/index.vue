@@ -1,0 +1,222 @@
+<template>
+    <view class="realname-container">
+        <!-- 页面标题 -->
+        <view class="title">请上传身份证正面与反面</view>
+
+        <!-- 身份证人像面上传区域 -->
+        <view class="upload-area">
+            <image v-if="!frontImageUrl" class="bg-image" src="/individual/static/img/identitycard.png"
+                mode="aspectFill" />
+            <image-upload :on-success="handleFrontSuccess" :on-error="handleUploadError" sourceType="album" maxCount="1"
+                ref="frontImageUpload">
+                <view class="camera-wrapper">
+                    <image class="camera-icon" src="/individual/static/icon/camera.png" />
+                </view>
+                <text class="upload-text">请上传身份证人像面</text>
+            </image-upload>
+            <image v-if="frontImageUrl" class="preview-img" :src="frontImageUrl" mode="aspectFill"
+                @click="reuploadFront" />
+        </view>
+
+        <!-- 身份证国徽面上传区域 -->
+        <view class="upload-area">
+            <image v-if="!backImageUrl" class="bg-image" src="/individual/static/img/identificationcard.png"
+                mode="aspectFill" />
+
+            <image-upload :on-success="handleBackSuccess" :on-error="handleUploadError" sourceType="album" maxCount="1"
+                ref="backImageUpload">
+                <view class="camera-wrapper">
+                    <image class="camera-icon" src="/individual/static/icon/camera.png" />
+                </view>
+                <text class="upload-text">请上传身份证国徽面</text>
+            </image-upload>
+
+            <image v-if="backImageUrl" class="preview-img" :src="backImageUrl" mode="aspectFill"
+                @click="reuploadBack" />
+        </view>
+
+        <!-- 姓名输入框 -->
+        <view class="input-group">
+            <text class="label">姓名</text>
+            <input class="input" v-model="name" placeholder="请输入您的姓名" />
+        </view>
+
+        <!-- 身份证号输入框 -->
+        <view class="input-group">
+            <text class="label">身份证号</text>
+            <input class="input" v-model="idCard" placeholder="请输入您的身份证号码" maxlength="18" />
+        </view>
+
+        <!-- 下一步按钮 -->
+        <button class="next-btn" :disabled="!name || !idCard || !frontImageUrl || !backImageUrl">
+            下一步
+        </button>
+    </view>
+</template>
+
+<script>
+import imageUpload from '@/components/image-upload/image-upload.vue';
+
+export default {
+    components: {
+        imageUpload
+    },
+    data() {
+        return {
+            name: '',
+            idCard: '',
+            frontImageUrl: '', // 存储上传后的人像面图片 URL
+            backImageUrl: ''   // 存储上传后的国徽面图片 URL
+        };
+    },
+    methods: {
+        // 处理正面上传成功
+        handleFrontSuccess(file, res) {
+            this.frontImageUrl = res.data.originUrl;
+            console.log('正面上传成功:', res.data.originUrl);
+        },
+
+        // 处理反面上传成功
+        handleBackSuccess(file, res) {
+            this.backImageUrl = res.data.originUrl;
+            console.log('反面上传成功:', res.data.originUrl);
+        },
+
+        // 上传失败处理
+        handleUploadError(file, err) {
+            uni.showToast({
+                icon: 'none',
+                title: '上传失败，请重试'
+            });
+        },
+
+        // 重新上传正面图片
+        reuploadFront() {
+            // 清除已上传的图片
+            this.frontImageUrl = '';
+            // 调用子组件的上传方法
+            this.$nextTick(() => {
+                if (this.$refs.frontImageUpload) {
+                    this.$refs.frontImageUpload.selectAndUpload();
+                }
+            });
+        },
+
+        // 重新上传反面图片
+        reuploadBack() {
+            this.backImageUrl = '';
+            this.$nextTick(() => {
+                if (this.$refs.backImageUpload) {
+                    this.$refs.backImageUpload.selectAndUpload();
+                }
+            });
+        }
+    }
+};
+</script>
+
+<style scoped>
+.realname-container {
+    padding: 30rpx;
+    background-color: #f5f5f5;
+    min-height: 100vh;
+}
+
+.title {
+    font-size: 40rpx;
+    font-weight: bold;
+    margin-bottom: 60rpx;
+    text-align: center;
+}
+
+.input-group {
+    margin-bottom: 40rpx;
+}
+
+.label {
+    display: block;
+    font-size: 32rpx;
+    color: #333;
+    margin-bottom: 10rpx;
+}
+
+.input {
+    width: 100%;
+    height: 80rpx;
+    border: 1px solid #ccc;
+    border-radius: 10rpx;
+    padding: 0 20rpx;
+    font-size: 32rpx;
+    box-sizing: border-box;
+}
+
+.upload-area {
+    position: relative;
+    width: 100%;
+    height: 300rpx;
+    margin-bottom: 40rpx;
+    border: 2rpx dashed #ccc;
+    border-radius: 10rpx;
+    overflow: hidden;
+}
+
+.bg-image {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0.3;
+}
+
+.camera-wrapper {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80rpx;
+    height: 80rpx;
+    background: #606060;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0rpx 0rpx 21rpx 0rpx rgba(17, 17, 17, 0.44);
+}
+
+.camera-icon {
+    width: 80rpx;
+    height: 80rpx;
+}
+
+.upload-text {
+    position: absolute;
+    bottom: 30rpx;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #666;
+    font-size: 32rpx;
+    text-align: center;
+}
+
+.preview-img {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    opacity: 1;
+}
+
+.next-btn {
+    width: 588rpx;
+    height: 80rpx;
+    background-color: #333;
+    color: white;
+    font-size: 32rpx;
+    border-radius: 40rpx;
+    border: 1px solid #999;
+    margin-top: 40rpx;
+}
+</style>

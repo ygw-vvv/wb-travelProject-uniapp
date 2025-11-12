@@ -67,6 +67,11 @@ export default {
 			})
 		},
 		uploadImage(file) {
+			// 显示加载提示
+			uni.showLoading({
+				title: '上传中...'
+			});
+
 			let action = `/image/upload?isPermanent=${this.isPermanent}&thumbSize=${this.thumbSize}`
 			uni.uploadFile({
 				url: UNI_APP.BASE_URL + action,
@@ -90,6 +95,9 @@ export default {
 				fail: (err) => {
 					console.log(err);
 					this.onError && this.onError(file, err);
+				},
+				complete: () => {
+					uni.hideLoading();
 				}
 			})
 		}

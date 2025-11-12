@@ -27,7 +27,8 @@
 
             <!-- 分类导航 -->
             <view class="category-nav">
-                <scroll-view class="category-scroll-container" scroll-x="true" @scroll="onCategoryScroll">
+                <scroll-view class="category-scroll-container" scroll-x="true" @scroll="onCategoryScroll"
+                    :scroll-left="scrollLeft">
                     <view class="category-grid">
                         <view class="category-row" v-for="(row, rowIndex) in categoryRows" :key="rowIndex">
                             <view class="category-item" v-for="(item, index) in row" :key="index"
@@ -109,6 +110,8 @@ export default {
             showIndicator: false,
             indicatorDots: [],
             bannerList: [],
+            scrollLeft: 0,
+            categoryItemWidth: 120,
             // 分类列表
             categoryList: [
                 {
@@ -294,6 +297,9 @@ export default {
         this.initIndicator();
         this.getBanner();
         this.getRecommend();
+        this.$nextTick(() => {
+            this.calculateCategoryWidth();
+        });
     },
     methods: {
         getBanner() {
@@ -319,19 +325,33 @@ export default {
         },
         onCategoryScroll(e) {
             const scrollLeft = e.detail.scrollLeft;
-            this.currentIndex = Math.round(scrollLeft / 100);
+            this.currentIndex = Math.round(scrollLeft / (this.categoryItemWidth * 5));
         },
         initIndicator() {
             const dotCount = Math.ceil(this.categoryList.length / 5);
             this.indicatorDots = Array(dotCount).fill(0);
             this.showIndicator = dotCount > 1;
         },
+
+        // 修复指示器点击功能
         scrollToIndicator(index) {
             this.currentIndex = index;
-        },
-        switchTab(index) {
+            this.scrollLeft = index * this.categoryItemWidth * 5;
+        }, switchTab(index) {
             this.activeTab = index;
         },
+        calculateCategoryWidth() {
+            const query = uni.createSelectorQuery();
+            query.select('.category-item').boundingClientRect();
+            query.exec((res) => {
+                if (res[0]) {
+                    // 获取实际宽度并考虑margin
+                    this.categoryItemWidth = res[0].width + 20;
+                }
+            });
+        },
+
+
         goToCategory(item) {
             console.log('跳转到', item.name);
             let type = '';
@@ -487,11 +507,13 @@ export default {
     background: #F9F9F9;
     border-radius: 16rpx;
 }
-.notification-left-img{
+
+.notification-left-img {
     height: 86rpx;
     border-right: 2px solid #DDDDDD;
     padding: 0 20rpx;
 }
+
 .notification-icon-img {
     width: 93rpx;
     height: 93rpx;
@@ -554,22 +576,10 @@ export default {
 }
 
 .tab-item.active {
-    color: #ff6b81;
+    color: #333;
     font-weight: bold;
     font-size: 32rpx;
     position: relative;
-}
-
-.tab-item.active::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 80rpx;
-    height: 4rpx;
-    background-color: #ff6b81;
-    border-radius: 2rpx;
 }
 
 .content-scroll-container {
