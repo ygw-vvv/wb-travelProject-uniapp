@@ -1,1 +1,0 @@
-<view class="switch-bar data-v-6d6dc2d1"><text class="title data-v-6d6dc2d1">{{a}}</text><switch class="switch data-v-6d6dc2d1" checked="{{b}}" color="#18bc37" bindchange="{{c}}"></switch></view>

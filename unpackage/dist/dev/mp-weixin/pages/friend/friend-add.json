@@ -1,8 +1,0 @@
-{
-  "usingComponents": {
-    "nav-bar": "../../components/nav-bar/nav-bar",
-    "uni-search-bar": "../../uni_modules/uni-search-bar/components/uni-search-bar/uni-search-bar",
-    "head-image": "../../components/head-image/head-image",
-    "uni-tag": "../../uni_modules/uni-tag/components/uni-tag/uni-tag"
-  }
-}

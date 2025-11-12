@@ -1,7 +1,0 @@
-{
-  "usingComponents": {
-    "loading": "../../components/loading/loading",
-    "chat-item": "../../components/chat-item/chat-item",
-    "long-press-menu": "../../components/long-press-menu/long-press-menu"
-  }
-}

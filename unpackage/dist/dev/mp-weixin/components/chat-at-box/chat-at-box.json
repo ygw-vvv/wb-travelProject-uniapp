@@ -1,9 +1,0 @@
-{
-  "component": true,
-  "usingComponents": {
-    "head-image": "../head-image/head-image",
-    "uni-search-bar": "../../uni_modules/uni-search-bar/components/uni-search-bar/uni-search-bar",
-    "virtual-scroller": "../virtual-scroller/virtual-scroller",
-    "uni-popup": "../../uni_modules/uni-popup/components/uni-popup/uni-popup"
-  }
-}

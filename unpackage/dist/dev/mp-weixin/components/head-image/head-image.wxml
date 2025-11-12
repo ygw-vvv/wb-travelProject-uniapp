@@ -1,1 +1,0 @@
-<view class="head-image none-pointer-events data-v-aff6adc6" bindtap="{{h}}" title="{{i}}"><image wx:if="{{a}}" class="avatar-image data-v-aff6adc6" src="{{b}}" style="{{c}}" lazy-load="true" mode="aspectFill"/><view wx:if="{{d}}" class="avatar-text data-v-aff6adc6" style="{{f}}">{{e}}</view><view wx:if="{{g}}" class="online data-v-aff6adc6" title="用户当前在线"></view></view>

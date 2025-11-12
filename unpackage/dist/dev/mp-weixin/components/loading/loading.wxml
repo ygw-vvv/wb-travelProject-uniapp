@@ -1,1 +1,0 @@
-<view class="loading-box data-v-d980cb9a" style="{{b}}"><view class="rotate iconfont icon-loading data-v-d980cb9a" style="{{a}}"></view><slot></slot></view>

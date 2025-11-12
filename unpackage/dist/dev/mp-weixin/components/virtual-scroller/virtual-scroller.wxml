@@ -1,1 +1,0 @@
-<scroll-view scroll-y="true" style="{{'height:' + b}}" upper-threshold="200" bindscrolltolower="{{c}}" scroll-with-animation="true"><view wx:for="{{a}}" wx:for-item="item" wx:key="c"><slot name="{{item.a}}"></slot><slot></slot></view></scroll-view>

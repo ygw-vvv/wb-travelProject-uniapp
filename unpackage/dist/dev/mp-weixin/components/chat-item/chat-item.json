@@ -1,7 +1,0 @@
-{
-  "component": true,
-  "usingComponents": {
-    "head-image": "../head-image/head-image",
-    "uni-badge": "../../uni_modules/uni-badge/components/uni-badge/uni-badge"
-  }
-}

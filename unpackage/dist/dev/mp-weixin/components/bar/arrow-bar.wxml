@@ -1,1 +1,0 @@
-<view class="arrow-bar data-v-b22ddecd"><text class="{{['icon', 'iconfont', 'data-v-b22ddecd', a]}}" style="{{'color:' + b}}"></text><text class="title data-v-b22ddecd">{{c}}</text><uni-icons wx:if="{{d}}" class="arrow data-v-b22ddecd" u-i="b22ddecd-0" bind:__l="__l" u-p="{{d}}"></uni-icons></view>
