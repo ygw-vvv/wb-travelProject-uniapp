@@ -43,9 +43,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     b: common_vendor.t($props.friend.nickName),
     c: $props.friend.onlineWeb,
-    d: common_assets._imports_0$2,
+    d: common_assets._imports_0$3,
     e: $props.friend.onlineApp,
-    f: common_assets._imports_1$1,
+    f: common_assets._imports_1$2,
     g: common_vendor.o(($event) => $options.showFriendInfo())
   };
 }

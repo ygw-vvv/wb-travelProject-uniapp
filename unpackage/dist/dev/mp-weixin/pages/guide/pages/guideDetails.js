@@ -77,7 +77,7 @@ const _sfc_main = {
 };
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
-    a: common_assets._imports_0$1,
+    a: common_assets._imports_0$2,
     b: common_vendor.o((...args) => $options.navigateBack && $options.navigateBack(...args)),
     c: common_vendor.t($data.pageTitle),
     d: common_vendor.f($data.guideList, (item, index, i0) => {

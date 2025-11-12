@@ -1,13 +1,28 @@
 <template>
 	<view class="page chat-box" id="chatBox">
 		<nav-bar back more @more="onShowMore">{{ title }}</nav-bar>
-		<view class="chat-main-box" :style="{height: chatMainHeight+'px'}">
+		<view class="chat-main-box" :style="{ height: chatMainHeight + 'px' }">
 			<view class="chat-message" @click="switchChatTabBox('none')">
 				<scroll-view class="scroll-box" scroll-y="true" upper-threshold="200" @scrolltoupper="onScrollToTop"
 					@scroll="onScroll" :scroll-into-view="'chat-item-' + scrollMsgIdx" :scroll-top="scrollTop">
-					<view v-if="chat" class="chat-wrap">
+					<view class="chat-main-card">
+						<!-- 订单资料 -->
+						<view class="chat-order-info">
+							<view class="chat-order-info-item">订单号：885533</view>
+							<view class="chat-order-info-item">订单金额：199</view>
+							<view class="chat-order-info-item">出发时间：2025/11/8</view>
+							<view class="chat-order-info-item">目的地：翠屏山</view>
+						</view>
+						<!-- 联系电话 -->
+						<view class="chat-contact-phone">
+							<view class="chat-contact-phone-item" @click="copyPhone('13800000000')">客户电话</view>
+							<view class="chat-contact-phone-item" @click="copyPhone('13800000001')">向导电话</view>
+							<view class="chat-contact-phone-item" @click="copyPhone('13800000002')">客服电话</view>
+						</view>
+					</view>
+					<view v-if="chat" class="chat-wrap" style="margin-top: 100px;">
 						<view v-for="(msgInfo, idx) in chat.messages" :key="idx">
-							<chat-message-item :ref="'message'+msgInfo.id" v-if="idx >= showMinIdx"
+							<chat-message-item :ref="'message' + msgInfo.id" v-if="idx >= showMinIdx"
 								:headImage="headImage(msgInfo)" @call="onRtCall(msgInfo)" :showName="showName(msgInfo)"
 								@resend="onResendMessage" @recall="onRecallMessage" @delete="onDeleteMessage"
 								@copy="onCopyMessage" @longPressHead="onLongPressHead(msgInfo)"
@@ -18,9 +33,10 @@
 					</view>
 				</scroll-view>
 				<view v-if="!isInBottom" class="scroll-to-bottom" @click="onClickToBottom">
-					{{ newMessageSize > 0 ?  newMessageSize+'条新消息' :'回到底部'}}
+					{{ newMessageSize > 0 ? newMessageSize + '条新消息' : '回到底部' }}
 				</view>
 			</view>
+
 			<view v-if="atUserIds.length > 0" class="chat-at-bar" @click="openAtBox()">
 				<view class="iconfont icon-at">&nbsp;</view>
 				<scroll-view v-if="atUserIds.length > 0" class="chat-at-scroll-box" scroll-x="true" scroll-left="120">
@@ -50,7 +66,7 @@
 			</view>
 		</view>
 		<view class="chat-tab-bar">
-			<scroll-view v-if="chatTabBox == 'tools'" class="chat-tools" :style="{height: keyboardHeight+'px'}">
+			<scroll-view v-if="chatTabBox == 'tools'" class="chat-tools" :style="{ height: keyboardHeight + 'px' }">
 				<view class="chat-tools-list">
 					<view class="chat-tools-item">
 						<file-upload ref="fileUpload" :onBefore="onUploadFileBefore" :onSuccess="onUploadFileSuccess"
@@ -77,7 +93,7 @@
 						<view class="tool-icon iconfont icon-microphone"></view>
 						<view class="tool-name">语音消息</view>
 					</view>
-					<view v-if="chat.type == 'GROUP' && memberSize<=500" class="chat-tools-item"
+					<view v-if="chat.type == 'GROUP' && memberSize <= 500" class="chat-tools-item"
 						@click="switchReceipt()">
 						<view class="tool-icon iconfont icon-receipt" :class="isReceipt ? 'active' : ''"></view>
 						<view class="tool-name">回执消息</view>
@@ -100,7 +116,7 @@
 				</view>
 			</scroll-view>
 			<scroll-view v-if="chatTabBox === 'emo'" class="chat-emotion" scroll-y="true"
-				:style="{height: keyboardHeight+'px'}">
+				:style="{ height: keyboardHeight + 'px' }">
 				<view class="emotion-item-list">
 					<image class="emotion-item emoji-large" :title="emoText" :src="$emo.textToPath(emoText)"
 						v-for="(emoText, i) in $emo.emoTextList" :key="i" @click="selectEmoji(emoText)" mode="aspectFit"
@@ -296,7 +312,7 @@ export default {
 						if (op.insert.image) {
 							// emo表情
 							sendText += `#${op.attributes.alt};`
-						} else(
+						} else (
 							// 文字
 							sendText += op.insert
 						)
@@ -746,7 +762,7 @@ export default {
 				this.$http({
 					url: url,
 					method: 'PUT'
-				}).then(() => {})
+				}).then(() => { })
 			}
 			this.chatStore.resetUnreadCount(this.chat)
 		},
@@ -974,7 +990,22 @@ export default {
 		generateId() {
 			// 生成临时id 
 			return String(new Date().getTime()) + String(Math.floor(Math.random() * 1000));
-		}
+		},
+		copyPhone(phone) {
+			uni.makePhoneCall({
+				phoneNumber: phone,
+				success: function () {
+					uni.showToast({
+						title: '拨打电话成功！'
+					});
+				},
+				fail: function () {
+					uni.showToast({
+						title: '拨打电话失败！'
+					});
+				}
+			});
+		},
 	},
 	computed: {
 		mine() {
@@ -1044,7 +1075,7 @@ export default {
 		}
 	},
 	watch: {
-		messageSize: function(newSize, oldSize) {
+		messageSize: function (newSize, oldSize) {
 			// 接收到新消息
 			if (newSize > oldSize && oldSize > 0) {
 				let lastMessage = this.chat.messages[newSize - 1];
@@ -1330,4 +1361,53 @@ export default {
 
 	}
 }
+
+
+.chat-main-card {
+	position: fixed;
+	top: 120rpx;
+	right: 0;
+	left: 0;
+	width: 688rpx;
+	height: 265rpx;
+	background: #FFFFFF;
+	box-shadow: 0rpx 0rpx 10rpx 0rpx rgba(17,17,17,0.19);
+	border-radius: 20rpx;
+	margin: 0 auto;
+	z-index: 100;
+}
+
+
+.chat-order-info {
+	display: flex;
+	flex-direction: row;
+	justify-content: center;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.chat-order-info-item {
+	width: 300rpx;
+	font-size: 28rpx;
+	padding: 10rpx;
+	color: #333333;
+}
+.chat-contact-phone{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-around;
+	margin-top: 40rpx;
+}
+.chat-contact-phone-item{
+	width: 160rpx;
+	height: 60rpx;
+	background: #333333;
+	border-radius: 30rpx;
+	// padding: 10rpx;
+	color: #fff;
+	line-height: 60rpx;
+	text-align: center;
+}
+
 </style>

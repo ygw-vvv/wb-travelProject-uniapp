@@ -1,5 +1,6 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
+const common_assets = require("../../common/assets.js");
 const _sfc_main = {
   data() {
     return {};
@@ -43,61 +44,64 @@ const _sfc_main = {
   }
 };
 if (!Array) {
-  const _easycom_nav_bar2 = common_vendor.resolveComponent("nav-bar");
   const _easycom_head_image2 = common_vendor.resolveComponent("head-image");
   const _easycom_uni_icons2 = common_vendor.resolveComponent("uni-icons");
-  const _easycom_uni_card2 = common_vendor.resolveComponent("uni-card");
-  const _component_arrow_bar = common_vendor.resolveComponent("arrow-bar");
-  const _component_bar_group = common_vendor.resolveComponent("bar-group");
   const _component_btn_bar = common_vendor.resolveComponent("btn-bar");
-  (_easycom_nav_bar2 + _easycom_head_image2 + _easycom_uni_icons2 + _easycom_uni_card2 + _component_arrow_bar + _component_bar_group + _component_btn_bar)();
+  const _component_bar_group = common_vendor.resolveComponent("bar-group");
+  (_easycom_head_image2 + _easycom_uni_icons2 + _component_btn_bar + _component_bar_group)();
 }
-const _easycom_nav_bar = () => "../../components/nav-bar/nav-bar.js";
 const _easycom_head_image = () => "../../components/head-image/head-image.js";
 const _easycom_uni_icons = () => "../../uni_modules/uni-icons/components/uni-icons/uni-icons.js";
-const _easycom_uni_card = () => "../../uni_modules/uni-card/components/uni-card/uni-card.js";
 if (!Math) {
-  (_easycom_nav_bar + _easycom_head_image + _easycom_uni_icons + _easycom_uni_card)();
+  (_easycom_head_image + _easycom_uni_icons)();
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
     a: common_vendor.p({
       name: $options.userInfo.nickName,
       url: $options.userInfo.headImage,
-      size: 160
+      size: 120
     }),
     b: common_vendor.t($options.userInfo.nickName),
-    c: $options.userInfo.sex == 0,
-    d: $options.userInfo.sex == 1,
-    e: common_vendor.t($options.userInfo.userName),
-    f: common_vendor.t($options.userInfo.signature),
-    g: common_vendor.p({
+    c: common_vendor.t($options.userInfo.userName),
+    d: common_vendor.o(($event) => $options.onModifyInfo()),
+    e: common_vendor.t($options.userInfo.balance),
+    f: common_assets._imports_0$1,
+    g: common_assets._imports_1,
+    h: common_assets._imports_2,
+    i: common_assets._imports_3,
+    j: common_assets._imports_4,
+    k: common_vendor.p({
       type: "right",
       size: "16"
     }),
-    h: common_vendor.o(($event) => $options.onModifyInfo()),
-    i: common_vendor.p({
-      ["is-shadow"]: false,
-      ["is-full"]: true,
-      border: false
-    }),
-    j: common_vendor.o(($event) => $options.onModifyPassword()),
-    k: common_vendor.p({
-      title: "修改密码",
-      icon: "icon-modify-pwd"
-    }),
-    l: common_vendor.o(($event) => $options.onSettle()),
+    l: common_assets._imports_5,
     m: common_vendor.p({
-      title: "入驻",
-      icon: "icon-settle"
+      type: "right",
+      size: "16"
     }),
-    n: common_vendor.o(($event) => $options.onCoupon()),
+    n: common_assets._imports_6,
     o: common_vendor.p({
-      title: "优惠券",
-      icon: "icon-coupon"
+      type: "right",
+      size: "16"
     }),
-    p: common_vendor.o(($event) => $options.onQuit()),
+    p: common_assets._imports_7,
     q: common_vendor.p({
+      type: "right",
+      size: "16"
+    }),
+    r: common_assets._imports_8,
+    s: common_vendor.p({
+      type: "right",
+      size: "16"
+    }),
+    t: common_assets._imports_9,
+    v: common_vendor.p({
+      type: "right",
+      size: "16"
+    }),
+    w: common_vendor.o(($event) => $options.onQuit()),
+    x: common_vendor.p({
       title: "退出登录",
       type: "danger"
     })

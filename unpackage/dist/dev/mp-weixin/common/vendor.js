@@ -2756,7 +2756,7 @@ function createAppAPI(render, hydrate) {
       _container: null,
       _context: context,
       _instance: null,
-      version,
+      version: version$1,
       get config() {
         return context.config;
       },
@@ -4477,7 +4477,7 @@ const computed = (getterOrOptions, debugOptions) => {
   }
   return c2;
 };
-const version = "3.4.21";
+const version$1 = "3.4.21";
 const warn = warn$1;
 function unwrapper(target) {
   return unref(target);
@@ -5183,7 +5183,7 @@ function createVueApp(rootComponent, rootProps = null) {
     );
     app._instance = instance.$;
     {
-      devtoolsInitApp(app, version);
+      devtoolsInitApp(app, version$1);
     }
     instance.$app = app;
     instance.$createComponent = createComponent2;
@@ -7428,7 +7428,7 @@ function isConsoleWritable() {
 function initRuntimeSocketService() {
   const hosts = "192.168.1.114,127.0.0.1";
   const port = "8090";
-  const id = "mp-weixin_yThlhA";
+  const id = "mp-weixin_HFaTTB";
   const lazy = typeof swan !== "undefined";
   let restoreError = lazy ? () => {
   } : initOnError();
@@ -33425,6 +33425,88 @@ var OutputFormat;
   toneSandhi: true,
   segmentit: 2,
   format: OutputFormat.AllSegment
+});
+const version = "3";
+{
+  index.__f__("log", "at node_modules/uview-plus/libs/config/config.js:5", `
+ %c uview-plus V${version} %c https://ijry.github.io/uview-plus/ 
+
+`, "color: #ffffff; background: #3c9cff; padding:5px 0;", "color: #3c9cff;background: #ffffff; padding:5px 0;");
+}
+const config = {
+  v: version,
+  version,
+  // 主题名称
+  type: [
+    "primary",
+    "success",
+    "info",
+    "error",
+    "warning"
+  ],
+  // 颜色部分，本来可以通过scss的:export导出供js使用，但是奈何nvue不支持
+  color: {
+    "u-primary": "#2979ff",
+    "u-warning": "#ff9900",
+    "u-success": "#19be6b",
+    "u-error": "#fa3534",
+    "u-info": "#909399",
+    "u-main-color": "#303133",
+    "u-content-color": "#606266",
+    "u-tips-color": "#909399",
+    "u-light-color": "#c0c4cc",
+    "up-primary": "#2979ff",
+    "up-warning": "#ff9900",
+    "up-success": "#19be6b",
+    "up-error": "#fa3534",
+    "up-info": "#909399",
+    "up-main-color": "#303133",
+    "up-content-color": "#606266",
+    "up-tips-color": "#909399",
+    "up-light-color": "#c0c4cc"
+  },
+  // 字体图标地址
+  iconUrl: "https://at.alicdn.com/t/font_2225171_8kdcwk4po24.ttf",
+  // 自定义图标
+  customIcon: {
+    family: "",
+    url: ""
+  },
+  customIcons: {},
+  // 自定义图标与unicode对应关系
+  // 默认单位，可以通过配置为rpx，那么在用于传入组件大小参数为数值时，就默认为rpx
+  unit: "px",
+  // 拦截器
+  interceptor: {
+    navbarLeftClick: null
+  },
+  // 只加载一次字体
+  loadFontOnce: false
+};
+const {
+  color
+} = config;
+({
+  // icon组件
+  icon: {
+    name: "",
+    color: color["u-content-color"],
+    size: "16px",
+    bold: false,
+    index: "",
+    hoverClass: "",
+    customPrefix: "uicon",
+    label: "",
+    labelPos: "right",
+    labelSize: "15px",
+    labelColor: color["u-content-color"],
+    space: "3px",
+    imgMode: "",
+    width: "",
+    height: "",
+    top: 0,
+    stop: false
+  }
 });
 exports._export_sfc = _export_sfc;
 exports.createPinia = createPinia;

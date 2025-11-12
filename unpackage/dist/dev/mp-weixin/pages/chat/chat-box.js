@@ -743,13 +743,28 @@ const _sfc_main = {
             resolve(res);
           },
           fail: (err) => {
-            common_vendor.index.__f__("error", "at pages/chat/chat-box.vue:969", "获取图片信息失败", err);
+            common_vendor.index.__f__("error", "at pages/chat/chat-box.vue:985", "获取图片信息失败", err);
           }
         });
       });
     },
     generateId() {
       return String((/* @__PURE__ */ new Date()).getTime()) + String(Math.floor(Math.random() * 1e3));
+    },
+    copyPhone(phone) {
+      common_vendor.index.makePhoneCall({
+        phoneNumber: phone,
+        success: function() {
+          common_vendor.index.showToast({
+            title: "拨打电话成功！"
+          });
+        },
+        fail: function() {
+          common_vendor.index.showToast({
+            title: "拨打电话失败！"
+          });
+        }
+      });
     }
   },
   computed: {
@@ -903,9 +918,12 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       back: true,
       more: true
     }),
-    d: $data.chat
+    d: common_vendor.o(($event) => $options.copyPhone("13800000000")),
+    e: common_vendor.o(($event) => $options.copyPhone("13800000001")),
+    f: common_vendor.o(($event) => $options.copyPhone("13800000002")),
+    g: $data.chat
   }, $data.chat ? {
-    e: common_vendor.f($data.chat.messages, (msgInfo, idx, i0) => {
+    h: common_vendor.f($data.chat.messages, (msgInfo, idx, i0) => {
       return common_vendor.e({
         a: idx >= $data.showMinIdx
       }, idx >= $data.showMinIdx ? {
@@ -935,21 +953,21 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       });
     })
   } : {}, {
-    f: common_vendor.o((...args) => $options.onScrollToTop && $options.onScrollToTop(...args)),
-    g: common_vendor.o((...args) => $options.onScroll && $options.onScroll(...args)),
-    h: "chat-item-" + $data.scrollMsgIdx,
-    i: $data.scrollTop,
-    j: !$data.isInBottom
+    i: common_vendor.o((...args) => $options.onScrollToTop && $options.onScrollToTop(...args)),
+    j: common_vendor.o((...args) => $options.onScroll && $options.onScroll(...args)),
+    k: "chat-item-" + $data.scrollMsgIdx,
+    l: $data.scrollTop,
+    m: !$data.isInBottom
   }, !$data.isInBottom ? {
-    k: common_vendor.t($data.newMessageSize > 0 ? $data.newMessageSize + "条新消息" : "回到底部"),
-    l: common_vendor.o((...args) => $options.onClickToBottom && $options.onClickToBottom(...args))
+    n: common_vendor.t($data.newMessageSize > 0 ? $data.newMessageSize + "条新消息" : "回到底部"),
+    o: common_vendor.o((...args) => $options.onClickToBottom && $options.onClickToBottom(...args))
   } : {}, {
-    m: common_vendor.o(($event) => $options.switchChatTabBox("none")),
-    n: $data.atUserIds.length > 0
+    p: common_vendor.o(($event) => $options.switchChatTabBox("none")),
+    q: $data.atUserIds.length > 0
   }, $data.atUserIds.length > 0 ? common_vendor.e({
-    o: $data.atUserIds.length > 0
+    r: $data.atUserIds.length > 0
   }, $data.atUserIds.length > 0 ? {
-    p: common_vendor.f($options.atUserItems, (m, k0, i0) => {
+    s: common_vendor.f($options.atUserItems, (m, k0, i0) => {
       return {
         a: "65794607-2-" + i0,
         b: common_vendor.p({
@@ -961,71 +979,71 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       };
     })
   } : {}, {
-    q: common_vendor.o(($event) => $options.openAtBox())
+    t: common_vendor.o(($event) => $options.openAtBox())
   }) : {}, {
-    r: !$data.showRecord
+    v: !$data.showRecord
   }, !$data.showRecord ? {
-    s: common_vendor.o(($event) => $options.onRecorderInput())
+    w: common_vendor.o(($event) => $options.onRecorderInput())
   } : {
-    t: common_vendor.o(($event) => $options.onKeyboardInput())
+    x: common_vendor.o(($event) => $options.onKeyboardInput())
   }, {
-    v: $data.showRecord
+    y: $data.showRecord
   }, $data.showRecord ? {
-    w: common_vendor.o($options.onSendRecord)
+    z: common_vendor.o($options.onSendRecord)
   } : {
-    x: $data.isReceipt ? "[回执消息]" : "",
-    y: $data.isReadOnly,
-    z: common_vendor.o((...args) => $options.onEditorFocus && $options.onEditorFocus(...args)),
-    A: common_vendor.o((...args) => $options.onEditorBlur && $options.onEditorBlur(...args)),
-    B: common_vendor.o((...args) => $options.onEditorReady && $options.onEditorReady(...args)),
-    C: common_vendor.o((...args) => $options.onTextInput && $options.onTextInput(...args))
+    A: $data.isReceipt ? "[回执消息]" : "",
+    B: $data.isReadOnly,
+    C: common_vendor.o((...args) => $options.onEditorFocus && $options.onEditorFocus(...args)),
+    D: common_vendor.o((...args) => $options.onEditorBlur && $options.onEditorBlur(...args)),
+    E: common_vendor.o((...args) => $options.onEditorReady && $options.onEditorReady(...args)),
+    F: common_vendor.o((...args) => $options.onTextInput && $options.onTextInput(...args))
   }, {
-    D: $data.chat && $data.chat.type == "GROUP"
+    G: $data.chat && $data.chat.type == "GROUP"
   }, $data.chat && $data.chat.type == "GROUP" ? {
-    E: common_vendor.o(($event) => $options.openAtBox())
+    H: common_vendor.o(($event) => $options.openAtBox())
   } : {}, {
-    F: common_vendor.o(($event) => $options.onShowEmoChatTab()),
-    G: $data.isEmpty
+    I: common_vendor.o(($event) => $options.onShowEmoChatTab()),
+    J: $data.isEmpty
   }, $data.isEmpty ? {
-    H: common_vendor.o(($event) => $options.onShowToolsChatTab())
+    K: common_vendor.o(($event) => $options.onShowToolsChatTab())
   } : {}, {
-    I: !$data.isEmpty || $data.atUserIds.length
+    L: !$data.isEmpty || $data.atUserIds.length
   }, !$data.isEmpty || $data.atUserIds.length ? {
-    J: common_vendor.o(($event) => $options.sendTextMessage())
+    M: common_vendor.o(($event) => $options.sendTextMessage())
   } : {}, {
-    K: $data.chatMainHeight + "px",
-    L: $data.chatTabBox == "tools"
+    N: $data.chatMainHeight + "px",
+    O: $data.chatTabBox == "tools"
   }, $data.chatTabBox == "tools" ? common_vendor.e({
-    M: common_vendor.sr("fileUpload", "65794607-4"),
-    N: common_vendor.p({
+    P: common_vendor.sr("fileUpload", "65794607-4"),
+    Q: common_vendor.p({
       onBefore: $options.onUploadFileBefore,
       onSuccess: $options.onUploadFileSuccess,
       onError: $options.onUploadFileFail
     }),
-    O: common_vendor.p({
+    R: common_vendor.p({
       maxCount: 9,
       sourceType: "album",
       onBefore: $options.onUploadImageBefore,
       onSuccess: $options.onUploadImageSuccess,
       onError: $options.onUploadImageFail
     }),
-    P: common_vendor.p({
+    S: common_vendor.p({
       sourceType: "camera",
       onBefore: $options.onUploadImageBefore,
       onSuccess: $options.onUploadImageSuccess,
       onError: $options.onUploadImageFail
     }),
-    Q: common_vendor.o(($event) => $options.onRecorderInput()),
-    R: $data.chat.type == "GROUP" && $options.memberSize <= 500
+    T: common_vendor.o(($event) => $options.onRecorderInput()),
+    U: $data.chat.type == "GROUP" && $options.memberSize <= 500
   }, $data.chat.type == "GROUP" && $options.memberSize <= 500 ? {
-    S: common_vendor.n($data.isReceipt ? "active" : ""),
-    T: common_vendor.o(($event) => $options.switchReceipt())
+    V: common_vendor.n($data.isReceipt ? "active" : ""),
+    W: common_vendor.o(($event) => $options.switchReceipt())
   } : {}, {
-    U: $data.keyboardHeight + "px"
+    X: $data.keyboardHeight + "px"
   }) : {}, {
-    V: $data.chatTabBox === "emo"
+    Y: $data.chatTabBox === "emo"
   }, $data.chatTabBox === "emo" ? {
-    W: common_vendor.f(_ctx.$emo.emoTextList, (emoText, i, i0) => {
+    Z: common_vendor.f(_ctx.$emo.emoTextList, (emoText, i, i0) => {
       return {
         a: emoText,
         b: _ctx.$emo.textToPath(emoText),
@@ -1033,11 +1051,11 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         d: common_vendor.o(($event) => $options.selectEmoji(emoText), i)
       };
     }),
-    X: $data.keyboardHeight + "px"
+    aa: $data.keyboardHeight + "px"
   } : {}, {
-    Y: common_vendor.sr("atBox", "65794607-7"),
-    Z: common_vendor.o($options.onAtComplete),
-    aa: common_vendor.p({
+    ab: common_vendor.sr("atBox", "65794607-7"),
+    ac: common_vendor.o($options.onAtComplete),
+    ad: common_vendor.p({
       ownerId: $data.group.ownerId,
       members: $data.groupMembers
     })
