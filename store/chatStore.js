@@ -154,6 +154,7 @@ export default defineStore('chatStore', {
 		insertMessage(msgInfo, chatInfo) {
 			// 获取对方id或群id
 			let type = chatInfo.type;
+			msgInfo.sendTime = Number(msgInfo.sendTime);
 			// 记录消息的最大id
 			if (msgInfo.id && type == "PRIVATE" && msgInfo.id > this.privateMsgMaxId) {
 				this.privateMsgMaxId = msgInfo.id;
@@ -429,7 +430,7 @@ export default defineStore('chatStore', {
 				groupMsgMaxId: this.groupMsgMaxId,
 				chatKeys: chatKeys
 			}
-			uni.setStorageSync(key, chatsData)
+			// uni.setStorageSync(key, chatsData)
 			// 清理已删除的会话
 			this.chats = this.chats.filter(chat => !chat.delete)
 		},
