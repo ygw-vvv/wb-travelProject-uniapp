@@ -19,7 +19,8 @@ export default {
 		return {
 			isShowMenu: false,
 			isTouchMove: false,
-			style: ""
+			style: "",
+			menuTouch: {}
 		}
 	},
 	props: {
