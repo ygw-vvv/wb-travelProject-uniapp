@@ -229,7 +229,7 @@ export default {
 			newMessageSize: 0, // 滚动条不在底部时新的消息数量
 			scrollTop: 0, // 用于ios h5定位滚动条
 			scrollViewHeight: 0, // 滚动条总长度
-			userHeadImage: '/static/test/1.jpg', // 用户头像路径
+			userHeadImage: '#', // 用户头像路径
 			userName: '王小二', // 用户昵称
 			rewardAmounts: [5, 10, 15, 100, 120], // 打赏金额选项
 			selectedAmount: 10, // 默认选中的金额

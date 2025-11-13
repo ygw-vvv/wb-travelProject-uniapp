@@ -59,37 +59,37 @@ export default {
         // 使用模拟数据
         this.guideList = [
             {
-                avatar: '/static/test/1.jpg',
+                avatar: '#',
                 wizardName: '王小二',
                 description: '我是一名具有丰富导游经验的专业导游，熟悉各种旅游景点和旅游线...',
                 id: 1
             },
             {
-                avatar: '/static/test/2.jpg',
+                avatar: '#',
                 wizardName: '王小二',
                 description: '我是一名具有丰富导游经验的专业导游，熟悉各种旅游景点和旅游线...',
                 id: 2
             },
             {
-                avatar: '/static/test/3.jpg',
+                avatar: '#',
                 wizardName: '王小二',
                 description: '我是一名具有丰富导游经验的专业导游，熟悉各种旅游景点和旅游线...',
                 id: 3
             },
             {
-                avatar: '/static/test/4.jpg',
+                avatar: '#',
                 wizardName: '王小二',
                 description: '我是一名具有丰富导游经验的专业导游，熟悉各种旅游景点和旅游线...',
                 id: 4
             },
             {
-                avatar: '/static/test/5.jpg',
+                avatar: '#',
                 wizardName: '王小二',
                 description: '我是一名具有丰富导游经验的专业导游，熟悉各种旅游景点和旅游线...',
                 id: 5
             },
             {
-                avatar: '/static/test/1.jpg',
+                avatar: '#',
                 wizardName: '王小二',
                 description: '我是一名具有丰富导游经验的专业导游，熟悉各种旅游景点和旅游线...',
                 id: 6

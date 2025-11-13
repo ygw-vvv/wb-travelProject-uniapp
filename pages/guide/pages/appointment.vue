@@ -101,7 +101,7 @@ export default {
 		return {
 			mapSelectorVisible: false,
 			userInfo: {
-				avatar: '/static/test/1.jpg',
+				avatar: '#',
 				name: '王小二',
 				level: '五级美食向导',
 				age: 30,

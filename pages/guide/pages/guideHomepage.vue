@@ -96,9 +96,9 @@
 			return {
 				// 轮播图数据
 				swiperImages: [
-					'/static/test/1.jpg',
-					'/static/test/2.jpg',
-					'/static/test/3.jpg'
+					'#',
+					'#',
+					'#'
 				],
 
 				// 向导信息
