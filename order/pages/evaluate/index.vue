@@ -1,33 +1,42 @@
 <template>
-    <view class="evaluate-page">
-        <!-- 页面标题 -->
-        <view class="evaluate-header">
-            <text class="evaluate-title">和美食向导王小二同行感觉怎么样？</text>
-            <view class="evaluate-info">
-                <text>出发时间：2025/11/8</text>
-                <text>目的地：翠屏山</text>
+    <view class="order-page">
+        <!-- Tab栏 -->
+        <view class="tab-bar">
+            <view class="tab-item" v-for="(tab, index) in tabs" :key="index" :class="{ active: activeTab === index }"
+                @click="switchTab(index)">
+                {{ tab.name }}
             </view>
         </view>
 
-        <!-- 星级评分 -->
-        <view class="star-rating">
-            <view class="star-item" v-for="(star, index) in stars" :key="index" @click="selectStar(index)">
-                <image
-                    :src="star.selected ? '/order/static/ing/pentagram.png' : '/order/static/ing/pentagram_active.png'"
-                    class="star-icon" mode="aspectFit"></image>
+        <!-- 订单列表 -->
+        <scroll-view class="order-list" scroll-y>
+            <view v-for="(order, index) in filteredOrderList" :key="index" class="order-item">
+                <view class="order-header">
+                    <text class="order-title">订单编号：{{ order.orderCode || '暂无' }}</text>
+                    <text class="order-status" :class="getStatusClass(order.status)">
+                        {{ order.status }}
+                    </text>
+                </view>
+                <view class="order-info">
+                    <text class="info-label">订单日期：</text>
+                    <text class="info-value">{{ order.date }}</text>
+                </view>
+                <view class="order-info">
+                    <text class="info-label">订单金额：</text>
+                    <text class="info-value">¥{{ order.amount }}</text>
+                </view>
+
+                <view class="order-info">
+                    <text class="info-label">目的地：</text>
+                    <text class="info-value">{{ order.destination }}</text>
+                </view>
             </view>
-        </view>
 
-        <!-- 评论输入框 -->
-        <view class="comment-box">
-            <textarea v-model="comment" placeholder="请您对本次向导留言..." class="comment-input" maxlength="200" />
-            <text class="comment-count">{{ comment.length }}/200</text>
-        </view>
-
-        <!-- 提交按钮 -->
-        <button class="submit-btn" @click="submitEvaluation" :disabled="!selectedStar || !comment.trim()">
-            提交
-        </button>
+            <!-- 空状态 -->
+            <view v-if="filteredOrderList.length === 0" class="empty-state">
+                <text class="empty-text">暂无订单</text>
+            </view>
+        </scroll-view>
     </view>
 </template>
 
@@ -35,160 +44,198 @@
 export default {
     data() {
         return {
-            stars: Array(5).fill(null).map(() => ({ selected: false })),
-            selectedStar: null,
-            comment: '',
-            orderId: '885533', // 假设订单ID
-            guideId: '123456', // 假设向导ID
+            activeTab: 0,
+            tabs: [
+                { name: '全部', status: 0 },
+                { name: '待评价', status: 1 },
+                { name: '已评价', status: 2 }
+            ],
+            orderList: [
+                {
+                    orderCode: "12345678",
+                    destination: '目的地名称1',
+                    date: '2025/11/07',
+                    amount: 199,
+                    status: '待评价'
+                },
+                {
+                    orderCode: "12345680",
+                    destination: '目的地名称3',
+                    date: '2025/10/28',
+                    amount: 399,
+                    status: '已评价'
+                }
+            ]
+        }
+    },
+    computed: {
+        filteredOrderList() {
+            if (this.activeTab === 0) {
+                // 全部订单
+                return this.orderList;
+            } else {
+                // 根据tab筛选订单
+                const statusMap = {
+                    1: '待评价',
+                    2: '已评价'
+                };
+
+                if (this.activeTab === 1) {
+                    return this.orderList.filter(order => order.status === '待评价');
+                } else if (this.activeTab === 2) {
+                    return this.orderList.filter(order => order.status === '已评价');
+                }
+
+                return [];
+            }
         }
     },
     methods: {
-        selectStar(index) {
-            // 点击哪个星星就点亮它和它前面的所有星星
-            const newStars = [];
-            for (let i = 0; i < this.stars.length; i++) {
-                newStars.push({
-                    selected: i <= index
-                });
-            }
-            this.stars = newStars;
-            this.selectedStar = index + 1;
+        switchTab(index) {
+            this.activeTab = index;
         },
-        submitEvaluation() {
-            if (!this.selectedStar) {
-                uni.showToast({
-                    title: '请选择评分',
-                    icon: 'none'
-                });
-                return;
+        getStatusClass(status) {
+            switch (status) {
+                case '待评价':
+                    return 'status-pending-eval';
+                case '已评价':
+                    return 'status-evaluated';
+                default:
+                    return '';
             }
-
-            if (!this.comment.trim()) {
-                uni.showToast({
-                    title: '请输入评价内容',
-                    icon: 'none'
-                });
-                return;
-            }
-
-            // 发送评价请求
-            this.$http({
-                url: `/order/evaluate`,
-                method: 'POST',
-                data: {
-                    orderId: this.orderId,
-                    guideId: this.guideId,
-                    rating: this.selectedStar,
-                    comment: this.comment
-                }
-            }).then(() => {
-                uni.showToast({
-                    title: '评价成功',
-                    icon: 'success'
-                });
-                // 跳转回上一页或首页
-                setTimeout(() => {
-                    uni.navigateBack();
-                }, 1500);
-            }).catch(() => {
-                uni.showToast({
-                    title: '评价失败，请重试',
-                    icon: 'none'
-                });
-            });
         }
     }
 }
 </script>
 
 <style>
-.evaluate-page {
-    padding: 30rpx;
+.order-page {
     background-color: #f8f8f8;
     min-height: 100vh;
 }
 
-.evaluate-header {
-    margin-bottom: 40rpx;
-    text-align: center;
-}
-
-.evaluate-title {
-    font-size: 36rpx;
-    color: #333;
-    margin-bottom: 10rpx;
-}
-
-.evaluate-info {
-    font-size: 28rpx;
-    color: #999;
+.tab-bar {
     display: flex;
-    justify-content: space-between;
-}
-
-.star-rating {
-    display: flex;
-    justify-content: center;
-    margin: 40rpx 0;
-}
-
-.star-item {
-    margin: 0 10rpx;
-    width: 81rpx;
-    height: 77rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
-
-.star-icon {
-    width: 81rpx;
-    height: 77rpx;
-}
-
-.comment-box {
     background-color: #fff;
-    border-radius: 16rpx;
+    border-bottom: 1rpx solid #eee;
+    padding: 20rpx 20rpx;
+}
+
+.tab-item {
+    flex: 1;
+    text-align: center;
+    font-size: 28rpx;
+    color: #666;
+    margin: 0 10rpx;
+    border-radius: 40rpx;
+    line-height: 60rpx;
+    width: 120rpx;
+    height: 60rpx;
+}
+
+.tab-item.active {
+    color: #fff;
+    font-weight: bold;
+    width: 120rpx;
+    height: 60rpx;
+    background: #333333;
+    border-radius: 40rpx;
+    line-height: 60rpx;
+    margin: 0 auto;
+}
+
+.order-list {
+    min-height: calc(100vh - 120rpx);
+}
+
+.order-item {
+    background-color: white;
+    margin: 20rpx;
     padding: 30rpx;
-    margin-bottom: 60rpx;
+    border-radius: 20rpx;
     position: relative;
 }
 
-.comment-input {
-    width: 100%;
-    height: 200rpx;
-    font-size: 28rpx;
-    line-height: 40rpx;
-    color: #333;
-    border: none;
-    outline: none;
-    resize: none;
-    background-color: transparent;
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20rpx;
 }
 
-.comment-count {
-    position: absolute;
-    right: 30rpx;
-    bottom: 30rpx;
-    font-size: 24rpx;
-    color: #999;
-}
-
-.submit-btn {
-    width: 100%;
-    height: 80rpx;
-    background-color: #333;
-    color: #fff;
+.order-title {
     font-size: 32rpx;
-    border-radius: 40rpx;
-    margin-top: 20rpx;
-    border: none;
-    box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+    color: #333;
+    font-weight: bold;
+    font-family: Microsoft YaHei;
 }
 
-.submit-btn:disabled {
-    background-color: #999;
-    opacity: 0.7;
+.order-status {
+    padding: 8rpx 16rpx;
+    border-radius: 12rpx;
+    font-size: 24rpx;
+    border-radius: 0rpx 20rpx 0rpx 20rpx;
+    text-align: center;
+    line-height: 60rpx;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 150rpx;
+    height: 60rpx;
+}
+
+.status-unpaid {
+    background-color: #EB545E;
+    color: #fff;
+}
+
+.status-processing {
+    background-color: #14AD79;
+    color: #fff;
+}
+
+.status-completed {
+    background-color: #EEEEEE;
+    color: #333333;
+}
+
+.status-cancelled {
+    background-color: #EEEEEE;
+    color: #333333;
+}
+
+.status-pending-eval {
+    background-color: #EB545E;
+    color: #fff;
+}
+
+.status-evaluated {
+    background-color: #EEEEEE;
+    color: #333;
+}
+
+.order-info {
+    display: flex;
+    margin-bottom: 10rpx;
+}
+
+.info-label {
+    color: #999;
+    font-size: 26rpx;
+}
+
+.info-value {
+    color: #333;
+    font-size: 26rpx;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 100rpx 0;
+}
+
+.empty-text {
+    color: #999;
+    font-size: 28rpx;
 }
 </style>

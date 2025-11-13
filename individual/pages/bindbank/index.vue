@@ -120,9 +120,9 @@ export default {
 }
 
 .get-verification-btn {
-    width: 188rpx;
+    /* width: 188rpx; */
     height: 70rpx;
-    line-height: 70rpx;
+    line-height: 67rpx;
     background-color: #333;
     color: white;
     border-radius: 35rpx;

@@ -16,7 +16,7 @@
 		<view class="user-info">
 			<image :src="userInfo.avatar" class="avatar"></image>
 			<view class="user-details">
-				<text class="name">{{ userInfo.name }}</text>
+				<text class="name">{{ userInfo.wizardName }}</text>
 				<view class="tags">
 					<text class="tag">{{ userInfo.level }}</text>
 					<text class="tag">{{ userInfo.age }}岁</text>
@@ -63,12 +63,12 @@
 		<view class="form-item project-selector">
 			<text class="label">项目选择</text>
 			<view class="project-grid">
-				<block v-for="(item, index) in projects" :key="index">
-					<button class="project-btn" :class="{ active: selectedProject === index }"
+				<view v-for="(item, index) in projects" :key="index">
+					<view class="project-btn" :class="{ active: selectedProject === index }"
 						@click="selectProject(index)">
 						{{ item }}
-					</button>
-				</block>
+					</view>
+				</view>
 			</view>
 		</view>
 
@@ -96,315 +96,329 @@
 </template>
 
 <script>
-	export default {
-		data() {
-			return {
-				mapSelectorVisible: false,
-				userInfo: {
-					avatar: '/static/test/1.jpg',
-					name: '王小二',
-					level: '五级美食向导',
-					age: 30,
-					height: 168,
-					weight: 60
-				},
-				destination: '',
-				phone: '14725883699',
-				selectedDate: '', // 当前选择的日期
-				minDate: '', // 最小可选日期（今天）
-				maxDate: '2030-12-31', // 最大可选日期
-				duration: 1,
-				projects: ['景点', '景点', '景点', '景点', '景点', '景点', '景点', '景点', '景点', '景点'],
-				selectedProject: 0,
-				fee: 258,
-				insurancePrice: 258,
-				isInsuranceSelected: true,
-				guideId: '',
-				userphone: ''
-			}
-		},
-		computed: {
-			totalPrice() {
-				return this.fee + (this.isInsuranceSelected ? this.insurancePrice : 0);
-			}
-		},
-		onLoad(option) {
-			this.guideId = option.guideId;
-			this.guidedataGet();
-			this.userphone = this.userStore.userInfo.phone
-
-		},
-		mounted() {
-			const now = new Date();
-			this.minDate = now.toISOString().split('T')[0];
-		},
-		methods: {
-			decreaseDuration() {
-				if (this.duration > 1) {
-					this.duration--;
-				}
+export default {
+	data() {
+		return {
+			mapSelectorVisible: false,
+			userInfo: {
+				avatar: '/static/test/1.jpg',
+				name: '王小二',
+				level: '五级美食向导',
+				age: 30,
+				height: 168,
+				weight: 60
 			},
-			increaseDuration() {
-				this.duration++;
-			},
-			onDateChange(e) {
-				console.log(e.detail.date);
-				this.selectedDate = e.detail.date;
-			},
-			selectProject(index) {
-				this.selectedProject = index;
-			},
-			// 打开地图选择器
-			showMapSelector() {
-				wx.chooseLocation({
-					success: (res) => {
-						console.log(res);
-						this.destination = res.name;
-					},
-				})
-			},
-
-			navigateBack() {
-				uni.navigateBack({
-					delta: 1
-				})
-			},
-			guidedataGet() { //向导详情查询
-				this.$http({
-					url: "/guide/" + this.guideId,
-					method: "GET",
-				}).then((res) => {
-					this.userInfo = res
-					console.log(this.userInfo, "8888888888")
-				})
-			},
+			destination: '',
+			phone: '14725883699',
+			selectedDate: '', // 当前选择的日期
+			minDate: '', // 最小可选日期（今天）
+			maxDate: '2030-12-31', // 最大可选日期
+			duration: 1,
+			projects: ['哈哈哈哈哈哈哈哈哈哈哈', '景点', '景点', '景点', '景点', '景点', '景点', '景点', '景点', '景点'],
+			selectedProject: 0,
+			fee: 258,
+			insurancePrice: 258,
+			isInsuranceSelected: true,
+			guideId: '',
+			userphone: ''
 		}
+	},
+	computed: {
+		totalPrice() {
+			return this.fee + (this.isInsuranceSelected ? this.insurancePrice : 0);
+		}
+	},
+	onLoad(option) {
+		this.guideId = option.guideId;
+		this.guidedataGet();
+		this.userphone = this.userStore.userInfo.phone
+
+	},
+	mounted() {
+		const now = new Date();
+		this.minDate = now.toISOString().split('T')[0];
+	},
+	methods: {
+		decreaseDuration() {
+			if (this.duration > 1) {
+				this.duration--;
+			}
+		},
+		increaseDuration() {
+			this.duration++;
+		},
+		onDateChange(e) {
+			console.log(e.detail.date);
+			this.selectedDate = e.detail.date;
+		},
+		selectProject(index) {
+			this.selectedProject = index;
+		},
+		// 打开地图选择器
+		showMapSelector() {
+			wx.chooseLocation({
+				success: (res) => {
+					console.log(res);
+					this.destination = res.name;
+				},
+			})
+		},
+
+		navigateBack() {
+			uni.navigateBack({
+				delta: 1
+			})
+		},
+		guidedataGet() { //向导详情查询
+			this.$http({
+				url: "/guide/" + this.guideId,
+				method: "GET",
+			}).then((res) => {
+				this.userInfo = res
+				console.log(this.userInfo, "8888888888")
+			})
+		},
 	}
+}
 </script>
 
 <style scoped>
-	.appointment-page {
-		background-color: #fff;
-		padding: 20rpx;
-	}
+.appointment-page {
+	background-color: #fff;
+	padding: 20rpx;
+}
 
-	.fixed-title {
-		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		height: 180rpx;
-		line-height: 80rpx;
-		text-align: center;
-		font-size: 40rpx;
-		font-weight: bold;
-		color: #333;
-		background-color: #fff;
-		z-index: 999;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
+.fixed-title {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 180rpx;
+	line-height: 80rpx;
+	text-align: center;
+	font-size: 40rpx;
+	font-weight: bold;
+	color: #333;
+	background-color: #fff;
+	z-index: 999;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
 
-	.back-btn {
-		position: absolute;
-		left: 10rpx;
-		top: 130rpx;
-		transform: translateY(-50%);
-		width: 80rpx;
-		height: 80rpx;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
+.back-btn {
+	position: absolute;
+	left: 10rpx;
+	top: 130rpx;
+	transform: translateY(-50%);
+	width: 80rpx;
+	height: 80rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
 
-	.back-icon {
-		width: 18rpx;
-		height: 31rpx;
-	}
+.back-icon {
+	width: 18rpx;
+	height: 31rpx;
+}
 
-	.title {
-		margin-top: 90rpx;
-	}
+.title {
+	margin-top: 90rpx;
+}
 
-	.user-info {
-		display: flex;
-		align-items: center;
-		margin-bottom: 40rpx;
-		padding: 20rpx;
-		background-color: white;
-		border-radius: 12rpx;
-		margin-top: 180rpx;
-	}
+.user-info {
+	display: flex;
+	align-items: center;
+	margin-bottom: 40rpx;
+	padding: 20rpx;
+	background-color: white;
+	border-radius: 12rpx;
+	margin-top: 180rpx;
+}
 
-	.avatar {
-		width: 80rpx;
-		height: 80rpx;
-		border-radius: 50%;
-		margin-right: 20rpx;
-	}
+.avatar {
+	width: 80rpx;
+	height: 80rpx;
+	border-radius: 50%;
+	margin-right: 20rpx;
+}
 
-	.user-details {
-		flex: 1;
-	}
+.user-details {
+	flex: 1;
+}
 
-	.name {
-		font-size: 32rpx;
-		font-weight: bold;
-		color: #333;
-		margin-bottom: 10rpx;
-	}
+.name {
+	font-size: 32rpx;
+	font-weight: bold;
+	color: #333;
+	margin-bottom: 10rpx;
+}
 
-	.tags {
-		display: flex;
-		gap: 10rpx;
-	}
+.tags {
+	display: flex;
+	gap: 10rpx;
+}
 
-	.tag {
-		font-size: 24rpx;
-		color: #666;
-		background-color: #eee;
-		padding: 4rpx 12rpx;
-		border-radius: 12rpx;
-	}
+.tag {
+	font-size: 24rpx;
+	color: #666;
+	background-color: #eee;
+	padding: 4rpx 12rpx;
+	border-radius: 12rpx;
+}
 
-	.form-item {
-		margin-bottom: 30rpx;
-		background-color: white;
-		padding: 20rpx;
-		border-radius: 12rpx;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-	}
+.form-item {
+	margin-bottom: 30rpx;
+	background-color: white;
+	padding: 20rpx;
+	border-radius: 12rpx;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
 
-	.label {
-		font-size: 28rpx;
-		color: #333;
-	}
+.label {
+	font-size: 28rpx;
+	color: #333;
+}
 
-	.input {
-		font-size: 28rpx;
-		color: #666;
-		border: none;
-		outline: none;
-		flex: 1;
-		padding: 0;
-		margin-left: 20rpx;
-		text-align: right;
-	}
+.input {
+	font-size: 28rpx;
+	color: #666;
+	border: none;
+	outline: none;
+	flex: 1;
+	padding: 0;
+	margin-left: 20rpx;
+	text-align: right;
+}
 
-	.value {
-		font-size: 28rpx;
-		color: #333;
-		margin-left: 20rpx;
-	}
+.value {
+	font-size: 28rpx;
+	color: #333;
+	margin-left: 20rpx;
+}
 
-	.duration-control {
-		display: flex;
-		align-items: center;
-		gap: 20rpx;
-	}
+.duration-control {
+	display: flex;
+	align-items: center;
+	gap: 20rpx;
+}
 
-	.btn-minus,
-	.btn-plus {
-		width: 40rpx;
-		height: 40rpx;
-		background-color: #eee;
-		border: none;
-		border-radius: 50%;
-		font-size: 28rpx;
-		color: #333;
-	}
+.btn-minus,
+.btn-plus {
+	width: 40rpx;
+	height: 40rpx;
+	background-color: #eee;
+	border: none;
+	border-radius: 50%;
+	font-size: 28rpx;
+	color: #333;
+}
 
-	.reduce-icon {
-		width: 35rpx;
-		height: 35rpx;
-	}
+.reduce-icon {
+	width: 35rpx;
+	height: 35rpx;
+}
 
-	.plus-icon {
-		width: 35rpx;
-		height: 35rpx;
-	}
+.plus-icon {
+	width: 35rpx;
+	height: 35rpx;
+}
 
-	.duration-text {
-		font-size: 28rpx;
-		color: #333;
-	}
+.duration-text {
+	font-size: 28rpx;
+	color: #333;
+}
 
-	.project-selector {
-		display: inline-block !important;
-	}
+.project-selector {
+	display: inline-block !important;
+}
 
-	.project-grid {
-		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: 20rpx;
-		margin-top: 20rpx;
-	}
+.project-grid {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 20rpx;
+	margin-top: 20rpx;
+}
 
-	.project-btn {
-		width: 155rpx;
-		border: 1rpx solid #ddd;
-		border-radius: 8rpx;
-		font-size: 20rpx;
-		color: #333;
-		background-color: white;
-	}
+.project-btn {
+	/* width: 155rpx; */
+	border: 1rpx solid #ddd;
+	border-radius: 8rpx;
+	font-size: 20rpx;
+	color: #333;
+	background-color: white;
+	padding: 20rpx;
+	font-size: 28rpx;
+}
 
-	.project-btn.active {
-		background-color: #333;
-		color: white;
-		border-color: #333;
-	}
+.project-btn.active {
+	background-color: #333;
+	color: white;
+	border-color: #333;
+}
 
-	.total-section {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-top: 40rpx;
-		padding: 20rpx;
-		background-color: white;
-		border-radius: 12rpx;
-	}
+.total-section {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-top: 40rpx;
+	padding: 20rpx;
+	background-color: white;
+	border-radius: 12rpx;
+}
 
-	.total-price {
-		font-size: 36rpx;
-		color: #e64340;
-		font-weight: bold;
-	}
+.total-price {
+	font-size: 36rpx;
+	color: #E12727;
+	font-weight: bold;
+}
 
-	.pay-btn {
-		width: 200rpx;
-		height: 80rpx;
-		background-color: #333;
-		color: white;
-		font-size: 32rpx;
-		border-radius: 40rpx;
-		line-height: 80rpx;
-		border: none;
-		text-align: center;
-	}
+.price {
+	color: #E12727;
+}
 
-	.insurance {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-top: 10rpx;
-	}
+.pay-btn {
+	width: 200rpx;
+	height: 80rpx;
+	background-color: #333;
+	color: white;
+	font-size: 32rpx;
+	border-radius: 40rpx;
+	line-height: 80rpx;
+	border: none;
+	text-align: center;
+}
 
-	.desc {
-		font-size: 24rpx;
-		color: #e64340;
-		margin-left: 10rpx;
-	}
+.insurance {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-top: 10rpx;
+}
 
-	.location-input {
-		font-size: 28rpx;
-		color: #666;
-		flex: 1;
-		padding: 0;
-		margin-left: 20rpx;
-		text-align: right;
-	}
+.desc {
+	font-size: 24rpx;
+	color: #E2B661;
+	margin-left: 10rpx;
+}
+
+.location-input {
+	font-size: 28rpx;
+	color: #666;
+	flex: 1;
+	padding: 0;
+	margin-left: 20rpx;
+	text-align: right;
+}
+:deep .uni-date-x{
+	justify-content: flex-end;
+}
+
+:deep .uni-date__x-input{
+	flex: none;
+}
 </style>

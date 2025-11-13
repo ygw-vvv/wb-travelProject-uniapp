@@ -1,4 +1,3 @@
-
 {
 	"easycom": {
 		"autoscan": true,
@@ -130,60 +129,76 @@
 					"style": {
 						"navigationBarTitleText": "我的订单"
 					}
-				},{
-					"path": "pages/history/index",
+				},
+				{
+					"path": "pages/list/detailed",
 					"style": {
-						"navigationBarTitleText": "历史订单"
+						"navigationBarTitleText": "订单详情"
 					}
-				},{
-					"path": "pages/complete/index",
-					"style": {
-						"navigationBarTitleText": "完成订单"
-					}
-				},{
-					"path": "pages/unpaid/index",
-					"style": {
-						"navigationBarTitleText": "未付款订单"
-					}
-				},{
+				},
+				{
 					"path": "pages/evaluate/index",
+					"style": {
+						"navigationBarTitleText": "我的评价"
+					}
+				},
+				{
+					"path": "pages/evaluate/detailed",
 					"style": {
 						"navigationBarTitleText": "评价订单"
 					}
 				}
 			]
-		},{
-			"root":"individual",
+		},
+		{
+			"root": "individual",
 			"pages": [
 				{
 					"path": "pages/bindbank/index",
 					"style": {
 						"navigationBarTitleText": "绑定银行卡"
 					}
-				},{
+				},
+				{
 					"path": "pages/personal/index",
 					"style": {
 						"navigationBarTitleText": "个人资料"
 					}
-				},{
+				},
+				{
 					"path": "pages/realname/index",
 					"style": {
 						"navigationBarTitleText": "实名认证"
 					}
-				},{
+				},
+				{
 					"path": "pages/resetpwd/index",
 					"style": {
 						"navigationBarTitleText": "重置密码"
 					}
-				},{
+				},
+				{
 					"path": "pages/balance/index",
 					"style": {
 						"navigationBarTitleText": "余额充值"
 					}
-				},{
+				},
+				{
 					"path": "pages/album/index",
 					"style": {
 						"navigationBarTitleText": "我的相册"
+					}
+				},
+				{
+					"path": "pages/withdraw/index",
+					"style": {
+						"navigationBarTitleText": "提现"
+					}
+				},
+				{
+					"path": "pages/wallet/index",
+					"style": {
+						"navigationBarTitleText": "钱包"
 					}
 				}
 			]

@@ -9,36 +9,75 @@
 							{{ userInfo.nickName }}
 						</text>
 					</view>
-					<view class="info-text">
-						<text class="label-text">用户名:</text>
-						<text class="content-text"> {{ userInfo.userName }} </text>
+
+					<view class="info-identity">
+						<view class="identity-guide" v-if="true">
+							<image class="" src="/static/icon/vip.png" />
+							<text>五级美食向导</text>
+						</view>
+						<view class="identity-user" v-else>
+							<text class="tag-text">普通用户</text>
+						</view>
 					</view>
 				</view>
 			</view>
-			<view class="wallet-content">
-				<view class="wallet-item">
+
+
+			<view class="wallet-content2" v-if="true">
+				<view class="wallet-item buttom" @click="onWallet(1)">
+					<view>钱包余额</view>
+					<view style="margin-top: 15rpx;"><text style="font-weight: bold;font-size: 32rpx;">{{
+						userInfo.balance || '12312312312' }}</text>元</view>
+				</view>
+
+				<view class="wallet-item" @click="onWallet(2)">
+					<view>赏金余额</view>
+					<view style="margin-top: 15rpx;"><text style="font-weight: bold;font-size: 32rpx;">{{
+						userInfo.balance || '12312312312' }}</text>元</view>
+				</view>
+
+			</view>
+			<view class="wallet-content" v-else>
+				<view class="wallet-item" @click="onWallet()">
 					<view>账户余额</view>
 					<view style="margin-top: 15rpx;"><text style="font-weight: bold;font-size: 32rpx;">{{
-						userInfo.balance }}</text>元</view>
+						userInfo.balance || '12312312312' }}</text>元</view>
 				</view>
 				<view class="wallet-btn">提现</view>
 			</view>
-			<view class="gridcontent">
-				<view class="griditem" @click="onOrder()">
-					<image class="img" src="/static/image/mine/5.png" />
-					<view class="name">我的订单</view>
+
+
+
+
+			<view class="gridcontent-box">
+				<view class="gridcontent-title">
+					<view class="title-info">我的订单</view>
+					<view class="title-item" @click="onOrder(0)">
+						<text class="title-text">全部</text>
+						<image class="title-icon" src="/static/icon/right.png" />
+					</view>
 				</view>
-				<view class="griditem" @click="onHistory()">
-					<image class="img" src="/static/image/mine/6.png" />
-					<view class="name">历史订单</view>
-				</view>
-				<view class="griditem" @click="onComplete()">
-					<image class="img" src="/static/image/mine/7.png" />
-					<view class="name">完成订单</view>
-				</view>
-				<view class="griditem" @click="onUnpaid()">
-					<image class="img" src="/static/image/mine/8.png" />
-					<view class="name">未付款订单</view>
+				<view class="gridcontent">
+					<view class="griditem" @click="onOrder(1)">
+						<image class="img" src="/static/image/mine/14.png" />
+						<view class="name">未付款</view>
+					</view>
+					<view class="griditem" @click="onOrder(2)">
+						<image class="img" src="/static/image/mine/6.png" />
+						<view class="name">进行中</view>
+					</view>
+					<view class="griditem" @click="onOrder(3)">
+						<image class="img" src="/static/image/mine/7.png" />
+						<view class="name">已完成</view>
+					</view>
+					<view class="griditem" @click="onOrder(4)">
+						<image class="img" src="/static/image/mine/8.png" />
+						<view class="name">已取消</view>
+					</view>
+					<view class="griditem" @click="onevaluate()">
+						<image class="img" src="/static/image/mine/15.png" />
+						<view class="name">待评价</view>
+					</view>
 				</view>
 			</view>
 		</view>
@@ -121,6 +160,11 @@ export default {
 		return {}
 	},
 	methods: {
+		onWallet() {
+			uni.navigateTo({
+				url: "/individual/pages/wallet/index"
+			})
+		},
 		onModifyInfo() {
 			uni.navigateTo({
 				url: "/pages/mine/mine-edit"
@@ -151,24 +195,14 @@ export default {
 				}
 			});
 		},
-		onOrder() {
+		onOrder(status) {
 			uni.navigateTo({
-				url: "/order/pages/list/index"
+				url: "/order/pages/list/index?status=" + status
 			})
 		},
-		onHistory() {
+		onevaluate() {
 			uni.navigateTo({
-				url: "/order/pages/history/index"
-			})
-		},
-		onComplete() {
-			uni.navigateTo({
-				url: "/order/pages/complete/index"
-			})
-		},
-		onUnpaid() {
-			uni.navigateTo({
-				url: "/order/pages/unpaid/index"
+				url: "/order/pages/evaluate/index"
 			})
 		},
 		onRealName() {
@@ -187,7 +221,7 @@ export default {
 			})
 		},
 		onContact() {
-			uni.showModal({ 
+			uni.showModal({
 				title: '提示',
 				content: '暂未开放',
 				showCancel: false,
@@ -197,7 +231,7 @@ export default {
 			// })
 		},
 		onPrivacy() {
-			uni.showModal({ 
+			uni.showModal({
 				title: '提示',
 				content: '暂未开放',
 				showCancel: false,
@@ -265,13 +299,45 @@ page {
 
 	padding: 0 20rpx;
 
+	.gridcontent-box {
+		display: flex;
+		flex-direction: column;
+		background: #fff;
+		border-radius: 20rpx;
+	}
+
+	.gridcontent-title {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 20rpx 50rpx 0;
+	}
+
+	.title-info {
+		font-size: 26rpx;
+		color: #333333;
+		font-weight: bold;
+	}
+
+	.title-text {
+		font-size: 26rpx;
+		color: #999999;
+		font-weight: bold;
+		margin-right: 15rpx;
+	}
+
+	.title-icon {
+		width: 10rpx;
+		height: 18rpx;
+	}
+
 	.gridcontent {
-		padding: 40rpx 30rpx;
+		padding: 40rpx 20rpx;
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
+		grid-template-columns: repeat(5, 1fr);
 		grid-gap: 20rpx;
 		border-radius: 20rpx;
-		background: #fff;
+
 
 		.griditem {
 			display: flex;
@@ -290,7 +356,7 @@ page {
 			margin-top: 15rpx;
 			font-size: 26rpx;
 			color: #333333;
-			font-weight: 400;
+			font-weight: 500;
 			text-align: center;
 		}
 	}
@@ -385,4 +451,61 @@ page {
 	}
 
 }
+
+
+.info-identity {
+	width: 194rpx;
+	height: 40rpx;
+	font-size: 22rpx;
+	background-color: rgba(0, 0, 0, 0.2);
+	border-radius: 30rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #333333;
+	padding: 5rpx 10rpx;
+}
+
+
+.identity-guide {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+}
+
+.identity-guide image {
+	width: 24rpx;
+	height: 24rpx;
+	margin-right: 10rpx;
+}
+
+
+.wallet-content2 {
+		margin-top: 40rpx;
+		background: linear-gradient(180deg, #ECEDEA, #f9f8f8);
+		border-radius: 20rpx;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 30rpx;
+
+		.wallet-item {
+			font-size: 24rpx;
+			color: #333333;
+			flex: 1;
+			text-align: center;
+		}
+		.buttom{
+			border-right:2px solid #e9e9e9;
+		}
+
+		.wallet-btn {
+			// width: 143rpx;
+			padding: 15rpx 30rpx;
+			background: #333333;
+			border-radius: 35rpx;
+			font-size: 30rpx;
+			color: #fff;
+		}
+	}
 </style>

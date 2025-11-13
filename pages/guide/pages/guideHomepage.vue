@@ -25,7 +25,7 @@
 			<view class="guide-header">
 				<image :src="guide.avatar" mode="aspectFill" class="avatar"></image>
 				<view class="" style="display: flex; flex-direction: column;">
-					<view class="guide-name">{{ guide.name }}</view>
+					<view class="guide-name">{{ guide.wizardName }}</view>
 					<view class="guide-tags">
 						<text class="tag">已认证</text>
 						<text class="tag">五级美食向导</text>
@@ -72,11 +72,13 @@
 
 			<!-- 我的相册 -->
 			<view class="photo-album">
-				<view class="info-title">我的相册</view>
-				<scroll-view class="album-grid" scroll-x="true" show-scrollbar="false">
-					<image v-for="(photo, index) in guide.img" :key="index" :src="photo" mode="aspectFill"
+				<view class="info-title">相册</view>
+				<scroll-view class="album-grid" scroll-x="true" show-scrollbar="false" v-if="guide.photos.length > 0">
+					<image v-for="(photo, index) in guide.photos" :key="index" :src="photo" mode="aspectFill"
 						class="album-photo" @click="previewPhoto(index)"></image>
 				</scroll-view>
+
+				<view class="no-photo" v-else>暂未上传相册照片</view>
 			</view>
 
 			<!-- 立即下单按钮 -->
@@ -116,7 +118,7 @@
 		},
 		onLoad(option) {
 			console.log(option, "ddddddddddddddd")
-			this.guideId = option.guideId;
+			this.guideId = option.guideId || option.id;
 			this.guidedataGet();
 		},
 		methods: {
@@ -147,7 +149,7 @@
 					method: "GET",
 				}).then((res) => {
 					this.guide = res
-					this.guide.photos = res.img;
+					this.guide.photos = res.img.split(",");
 					console.log(this.guide.photos, "6666666666666")
 				})
 			},
