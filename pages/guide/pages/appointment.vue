@@ -35,14 +35,14 @@
 		<!-- 联系电话 -->
 		<view class="form-item">
 			<text class="label">联系电话</text>
-			<text class="value">{{ userphone }}</text>
+			<text class="value">{{ phone }}</text>
 		</view>
 
 		<!-- 预约时长 -->
 		<view class="form-item">
 			<text class="label">预约时长</text>
 			<view class="duration-control">
-				<view class="btn-minus" @click="decreaseDuration">
+				<view class="btn-minus" @click="decreaseDuration" :class="{ disabled: duration <= minDuration }">
 					<image src="/static/icon/reduce.png" mode="aspectFill" class="reduce-icon"></image>
 				</view>
 				<text class="duration-text">{{ duration }}小时</text>
@@ -65,8 +65,8 @@
 			<view class="project-grid">
 				<view v-for="(item, index) in projects" :key="index">
 					<view class="project-btn" :class="{ active: selectedProject === index }"
-						@click="selectProject(index)">
-						{{ item }}
+						@click="selectProject(item, index)">
+						{{ item.serviceName }}
 					</view>
 				</view>
 			</view>
@@ -90,12 +90,85 @@
 		<!-- 总价与支付按钮 -->
 		<view class="total-section">
 			<text class="total-price">¥{{ totalPrice }}</text>
-			<view class="pay-btn">去支付</view>
+			<view class="pay-btn" @click="onPay">去支付</view>
 		</view>
+
+		<!-- 支付方式选择弹窗 -->
+		<uni-popup ref="payMethodPopup" type="bottom">
+			<view class="pay-method-popup">
+				<view class="popup-header">
+					<text class="header-title">选择支付方式</text>
+					<view class="close-btn" @click="closePayMethodPopup">
+						<image src="/static/icon/close.png" mode="aspectFill" class="close-icon"></image>
+					</view>
+				</view>
+
+				<view class="balance-info">
+					<text>当前账户余额：¥{{ userBalance }}</text>
+				</view>
+
+				<view class="pay-method-list">
+					<view class="pay-method-item" :class="{ active: selectedPayMethod === 'balance' }"
+						@click="selectPayMethod('balance')">
+						<view class="method-info">
+							<image src="/static/icon/balance.png" mode="aspectFill" class="method-icon"></image>
+							<view class="method-text">
+								<text class="method-name">余额支付</text>
+								<text class="method-desc">可用余额 ¥{{ userBalance }}</text>
+							</view>
+						</view>
+						<view class="radio" :class="{ checked: selectedPayMethod === 'balance' }"></view>
+					</view>
+
+					<view class="pay-method-item" :class="{ active: selectedPayMethod === 'wechat' }"
+						@click="selectPayMethod('wechat')">
+						<view class="method-info">
+							<image src="/static/icon/wechat-pay.png" mode="aspectFill" class="method-icon"></image>
+							<view class="method-text">
+								<text class="method-name">微信支付</text>
+								<text class="method-desc">微信钱包支付</text>
+							</view>
+						</view>
+						<view class="radio" :class="{ checked: selectedPayMethod === 'wechat' }"></view>
+					</view>
+				</view>
+
+				<view class="popup-footer">
+					<button class="confirm-btn" @click="confirmPayMethod">确定</button>
+				</view>
+			</view>
+		</uni-popup>
+
+		<!-- 密码输入弹窗 -->
+		<uni-popup ref="passwordPopup" type="center">
+			<view class="password-popup">
+				<view class="popup-header">
+					<text class="header-title">输入支付密码</text>
+					<view class="close-btn" @click="closePasswordPopup">
+						<image src="/static/icon/close.png" mode="aspectFill" class="close-icon"></image>
+					</view>
+				</view>
+
+				<view class="amount-info">
+					<text class="amount-label">支付金额：</text>
+					<text class="amount-value">¥{{ totalPrice }}</text>
+				</view>
+
+				<view class="password-input-container">
+					<input type="password" v-model="payPassword" :focus="isPasswordFocus" placeholder="请输入支付密码"
+						class="password-input" @confirm="confirmPayPassword" />
+				</view>
+
+				<view class="popup-footer">
+					<button class="confirm-btn" @click="confirmPayPassword">确定</button>
+				</view>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 
 <script>
+
 export default {
 	data() {
 		return {
@@ -113,25 +186,31 @@ export default {
 			selectedDate: '', // 当前选择的日期
 			minDate: '', // 最小可选日期（今天）
 			maxDate: '2030-12-31', // 最大可选日期
-			duration: 1,
+			duration: '',
 			projects: ['哈哈哈哈哈哈哈哈哈哈哈', '景点', '景点', '景点', '景点', '景点', '景点', '景点', '景点', '景点'],
 			selectedProject: 0,
 			fee: 258,
 			insurancePrice: 258,
 			isInsuranceSelected: true,
 			guideId: '',
-			userphone: ''
-		}
-	},
-	computed: {
-		totalPrice() {
-			return this.fee + (this.isInsuranceSelected ? this.insurancePrice : 0);
+			minDuration: '',
+			destLat: '',
+			destLng: '',
+			totalPrice: '',
+			serviceId: '',
+			userBalance: 0, // 用户账户余额
+			selectedPayMethod: '', // 选中的支付方式 balance | wechat
+			payPassword: '', // 支付密码
+			isPasswordFocus: false, // 密码输入框是否聚焦
+			orderId: '', // 订单ID
 		}
 	},
 	onLoad(option) {
 		this.guideId = option.guideId;
 		this.guidedataGet();
-		this.userphone = this.userStore.userInfo.phone
+		this.phone = this.userStore.userInfo.phone
+		this.getServiceList();
+		this.getCurrentLocation()
 
 	},
 	mounted() {
@@ -139,20 +218,82 @@ export default {
 		this.minDate = now.toISOString().split('T')[0];
 	},
 	methods: {
+		// 获取当前位置信息
+		getCurrentLocation() {
+			wx.getLocation({
+				type: 'wgs84',
+				success: (res) => {
+					console.log(res)
+					this.destLat = res.latitude
+					this.destLng = res.longitude
+					// 调用逆解析地址接口
+					this.$http({
+						url: "/system/geocoder",
+						method: "GET",
+						data: {
+							lat: this.destLat,
+							lng: this.destLng,
+						}
+					}).then(res => {
+						console.log(res, '逆解析地址')
+						this.destination = res.result.address
+					})
+					this.getPrice(this.destLat, this.destLng, this.duration);
+				},
+			})
+		},
+		// 获取向导服务项目
+		getServiceList() {
+			// 调用
+			this.$http({
+				url: "/service/selectlist",
+				method: "GET",
+			}).then(res => {
+				console.log(res, '服务项目')
+				this.projects = res;
+				this.duration = this.projects[0].serviceTime
+				this.minDuration = this.projects[0].serviceTime
+				this.serviceId = this.projects[0].serviceId
+			})
+		},
+		// 根据目的地经纬度与预约时长，计算车费、保险费、服务费及总计
+		getPrice(destLat, destLng, appointmentHours) {
+			this.$http({
+				url: "/order/preorder/price",
+				method: "POST",
+				data: {
+					guideId: this.guideId, // 向导ID
+					destLat: destLat, // 目的地纬度
+					destLng: destLng, // 目的地经度
+					appointmentHours: appointmentHours,// 预约时长
+				}
+			}).then(res => {
+				console.log(res)
+				this.fee = res.taxiFeeStr
+				this.insurancePrice = res.insuranceFeeStr
+				this.totalPrice = res.totalFeeStr
+			})
+		},
+
 		decreaseDuration() {
-			if (this.duration > 1) {
+			if (this.duration > this.minDuration) {
 				this.duration--;
+				this.getPrice(this.destLat, this.destLng, this.duration);
 			}
 		},
 		increaseDuration() {
 			this.duration++;
+			this.getPrice(this.destLat, this.destLng, this.duration);
 		},
 		onDateChange(e) {
 			console.log(e.detail.date);
 			this.selectedDate = e.detail.date;
 		},
-		selectProject(index) {
+		selectProject(item, index) {
 			this.selectedProject = index;
+			this.duration = item.serviceTime
+			this.serviceId = item.serviceId
+			console.log(item)
 		},
 		// 打开地图选择器
 		showMapSelector() {
@@ -160,6 +301,9 @@ export default {
 				success: (res) => {
 					console.log(res);
 					this.destination = res.name;
+					this.destLat = res.latitude
+					this.destLng = res.longitude
+					this.getPrice(this.destLat, this.destLng, this.duration);
 				},
 			})
 		},
@@ -178,10 +322,223 @@ export default {
 				console.log(this.userInfo, "8888888888")
 			})
 		},
+
+		// 获取用户余额
+		getUserBalance() {
+			this.userBalance = this.userStore.userInfo.balance || 0;
+		},
+
+		// 选择支付方式
+		selectPayMethod(method) {
+			this.selectedPayMethod = method;
+		},
+
+		// 确认支付方式
+		confirmPayMethod() {
+			console.log(this.orderId, 'orderId')
+			if (!this.selectedPayMethod) {
+				uni.showToast({
+					title: '请选择支付方式',
+					icon: 'none'
+				});
+				return;
+			}
+
+			this.closePayMethodPopup();
+
+			// 根据选择的支付方式进行处理
+			if (this.selectedPayMethod === 'balance') {
+				if (this.userBalance < this.totalPrice) {
+					uni.showToast({
+						title: '余额不足，请选择其他支付方式',
+						icon: 'none'
+					});
+					setTimeout(() => {
+						this.showPayMethodSelector(this.orderId);
+					}, 500);
+					return;
+				}
+				this.showPasswordPopup();
+			} else if (this.selectedPayMethod === 'wechat') {
+				// 微信支付
+				this.wechatPay();
+			}
+		},
+
+		// 关闭支付方式选择弹窗
+		closePayMethodPopup() {
+			this.$refs.payMethodPopup.close();
+			this.selectedPayMethod = '';
+		},
+
+		// 显示密码输入弹窗
+		showPasswordPopup() {
+			this.payPassword = '';
+			this.isPasswordFocus = true;
+			this.$refs.passwordPopup.open();
+		},
+
+		// 关闭密码输入弹窗
+		closePasswordPopup() {
+			this.$refs.passwordPopup.close();
+			this.payPassword = '';
+			this.isPasswordFocus = false;
+		},
+
+		// 确认支付密码
+		confirmPayPassword() {
+			if (!this.payPassword) {
+				uni.showToast({
+					title: '请输入支付密码',
+					icon: 'none'
+				});
+				return;
+			}
+
+			// 调用余额支付接口
+			this.balancePay();
+		},
+
+		// 余额支付
+		balancePay() {
+			uni.showLoading({
+				title: '支付中...'
+			});
+
+			this.$http({
+				url: "/order/pay/balance",
+				method: "POST",
+				data: {
+					orderId: this.orderId,
+					password: this.payPassword
+				}
+			}).then(res => {
+				uni.hideLoading();
+				if (res.success) {
+					// 支付成功
+					this.closePasswordPopup();
+					uni.showToast({
+						title: '支付成功',
+						icon: 'success'
+					});
+				} else {
+					uni.showToast({
+						title: res.message || '支付失败',
+						icon: 'none'
+					});
+				}
+			}).catch(err => {
+				uni.hideLoading();
+				uni.showToast({
+					title: '支付失败',
+					icon: 'none'
+				});
+				console.error('支付失败:', err);
+			});
+		},
+
+		// 微信支付
+		wechatPay() {
+			uni.showLoading({
+				title: '正在调起微信支付...'
+			});
+
+			this.$http({
+				url: "/order/pay/wechat",
+				method: "POST",
+				data: {
+					orderId: this.orderId
+				}
+			}).then(res => {
+				if (res.success && res.payment) {
+					// 调起微信支付
+					uni.requestPayment({
+						provider: 'wxpay',
+						timeStamp: res.payment.timeStamp,
+						nonceStr: res.payment.nonceStr,
+						package: res.payment.package,
+						signType: res.payment.signType,
+						paySign: res.payment.paySign,
+						success: (res) => {
+							uni.hideLoading();
+							uni.showToast({
+								title: '支付成功',
+								icon: 'success'
+							});
+						},
+						fail: (err) => {
+							uni.hideLoading();
+							console.error('微信支付失败:', err);
+							uni.showToast({
+								title: '支付取消或失败',
+								icon: 'none'
+							});
+						}
+					});
+				} else {
+					uni.hideLoading();
+					uni.showToast({
+						title: res.message || '获取支付参数失败',
+						icon: 'none'
+					});
+				}
+			}).catch(err => {
+				uni.hideLoading();
+				uni.showToast({
+					title: '发起支付失败',
+					icon: 'none'
+				});
+				console.error('发起微信支付失败:', err);
+			});
+		},
+
+		// 打开选择支付方式弹窗
+		showPayMethodSelector(orderId) {
+			this.orderId = orderId;
+			// 获取用户余额
+			this.getUserBalance();
+			// 显示支付方式选择弹窗
+			this.$refs.payMethodPopup.open();
+		},
+
+		// 支付
+		onPay() {
+			// 创建订单
+			this.$http({
+				url: "/order/create",
+				method: "POST",
+				data: {
+					guideId: this.guideId, // 向导ID
+					phone: this.phone, // 客户联系电话
+					destination: this.destination, // 目的地
+					scheduledDate: this.selectedDate,// 预约日期
+					appointmentHours: this.duration,// 预约时长
+					serviceId: this.serviceId,// 服务项目ID
+					destLat: this.destLat, // 目的地纬度
+					destLng: this.destLng, // 目的地经度
+				}
+			}).then(res => {
+				console.log(res)
+				if (res) {
+					// 创建订单成功，打开支付方式选择弹窗
+					this.showPayMethodSelector(res.orderId);
+				} else {
+					uni.showToast({
+						title: res.message || '创建订单失败',
+						icon: 'none'
+					});
+				}
+			}).catch(err => {
+				uni.showToast({
+					title: '创建订单失败',
+					icon: 'none'
+				});
+				console.error('创建订单失败:', err);
+			});
+		}
 	}
 }
 </script>
-
 <style scoped>
 .appointment-page {
 	background-color: #fff;
@@ -315,6 +672,9 @@ export default {
 	border-radius: 50%;
 	font-size: 28rpx;
 	color: #333;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
 
 .reduce-icon {
@@ -414,11 +774,214 @@ export default {
 	margin-left: 20rpx;
 	text-align: right;
 }
-:deep .uni-date-x{
+
+:deep .uni-date-x {
 	justify-content: flex-end;
 }
 
-:deep .uni-date__x-input{
+:deep .uni-date__x-input {
 	flex: none;
+}
+
+.btn-minus,
+.btn-plus {
+	width: 40rpx;
+	height: 40rpx;
+	background-color: #eee;
+	border: none;
+	border-radius: 50%;
+	font-size: 28rpx;
+	color: #333;
+}
+
+.btn-minus.disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.reduce-icon {
+	width: 35rpx;
+	height: 35rpx;
+}
+
+.plus-icon {
+	width: 35rpx;
+	height: 35rpx;
+}
+
+/* 支付方式弹窗样式 */
+.pay-method-popup {
+	padding: 20rpx;
+	border-radius: 20rpx 20rpx 0 0;
+	background-color: #fff;
+}
+
+.popup-header {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 20rpx 0;
+	position: relative;
+}
+
+.header-title {
+	font-size: 32rpx;
+	font-weight: bold;
+	color: #333;
+}
+
+.close-btn {
+	position: absolute;
+	right: 20rpx;
+	width: 40rpx;
+	height: 40rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.close-icon {
+	width: 28rpx;
+	height: 28rpx;
+}
+
+.balance-info {
+	padding: 20rpx;
+	background-color: #f8f8f8;
+	border-radius: 12rpx;
+	margin: 20rpx 0;
+	text-align: center;
+	color: #666;
+	font-size: 28rpx;
+}
+
+.pay-method-list {
+	margin: 20rpx 0;
+}
+
+.pay-method-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 30rpx 20rpx;
+	border-bottom: 1rpx solid #eee;
+}
+
+.pay-method-item:last-child {
+	border-bottom: none;
+}
+
+.pay-method-item.active {
+	background-color: #f8f8f8;
+}
+
+.method-info {
+	display: flex;
+	align-items: center;
+}
+
+.method-icon {
+	width: 50rpx;
+	height: 50rpx;
+	margin-right: 20rpx;
+}
+
+.method-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.method-name {
+	font-size: 30rpx;
+	color: #333;
+	margin-bottom: 10rpx;
+}
+
+.method-desc {
+	font-size: 24rpx;
+	color: #999;
+}
+
+.radio {
+	width: 36rpx;
+	height: 36rpx;
+	border: 2rpx solid #ddd;
+	border-radius: 50%;
+	position: relative;
+}
+
+.radio.checked {
+	border-color: #333;
+	background-color: #333;
+}
+
+.radio.checked::after {
+	content: '';
+	position: absolute;
+	width: 16rpx;
+	height: 16rpx;
+	background-color: #fff;
+	border-radius: 50%;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+}
+
+.popup-footer {
+	padding: 20rpx 0;
+	margin-top: 20rpx;
+}
+
+.confirm-btn {
+	width: 100%;
+	height: 80rpx;
+	background-color: #333;
+	color: white;
+	font-size: 32rpx;
+	border-radius: 40rpx;
+	border: none;
+	line-height: 80rpx;
+}
+
+/* 密码输入弹窗样式 */
+.password-popup {
+	width: 80vw;
+	background-color: #fff;
+	border-radius: 20rpx;
+	padding: 20rpx;
+}
+
+.amount-info {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 30rpx 0;
+}
+
+.amount-label {
+	font-size: 28rpx;
+	color: #666;
+}
+
+.amount-value {
+	font-size: 36rpx;
+	color: #E12727;
+	font-weight: bold;
+	margin-left: 10rpx;
+}
+
+.password-input-container {
+	padding: 20rpx 0;
+	margin: 20rpx 0;
+}
+
+.password-input {
+	width: 100%;
+	height: 80rpx;
+	border: 1rpx solid #ddd;
+	border-radius: 12rpx;
+	padding: 0 20rpx;
+	font-size: 28rpx;
+	text-align: center;
 }
 </style>

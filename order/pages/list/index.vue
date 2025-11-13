@@ -9,31 +9,43 @@
     </view>
 
     <!-- 订单列表 -->
-    <scroll-view class="order-list" scroll-y>
-      <view v-for="(order, index) in filteredOrderList" :key="index" class="order-item" @click="navigateToDetail(order)">
+    <scroll-view class="order-list" scroll-y @scrolltolower="onReachBottom" :refresher-enabled="true"
+      :refresher-triggered="refreshing" @refresherrefresh="onPullDownRefresh">
+      <view v-for="(order, index) in filteredOrderList" :key="index" class="order-item"
+        @click="navigateToDetail(order)">
         <view class="order-header">
-          <text class="order-title">订单编号：{{ order.orderCode || '暂无' }}</text>
+          <text class="order-title">订单编号：{{ order.orderNo || '暂无' }}</text>
           <text class="order-status" :class="getStatusClass(order.status)">
-            {{ order.status }}
+            {{ getStatusName(order.status) }}
           </text>
         </view>
         <view class="order-info">
           <text class="info-label">订单日期：</text>
-          <text class="info-value">{{ order.date }}</text>
+          <text class="info-value">{{ formatOrderTime(order.createTime) }}</text>
         </view>
         <view class="order-info">
           <text class="info-label">订单金额：</text>
-          <text class="info-value">¥{{ order.amount }}</text>
+          <text class="info-value">¥{{ order.price }}</text>
         </view>
 
         <view class="order-info">
           <text class="info-label">目的地：</text>
-          <text class="info-value">{{ order.destination }}</text>
+          <text class="info-value">{{ order.destination || '暂无' }}</text>
         </view>
       </view>
 
+      <!-- 加载更多提示 -->
+      <view class="loading-more" v-if="hasMore && filteredOrderList.length > 0">
+        <text>加载中...</text>
+      </view>
+
+      <!-- 没有更多数据 -->
+      <view class="no-more" v-if="!hasMore && filteredOrderList.length > 0">
+        <text>没有更多数据了</text>
+      </view>
+
       <!-- 空状态 -->
-      <view v-if="filteredOrderList.length === 0" class="empty-state">
+      <view v-if="filteredOrderList.length === 0 && !loading" class="empty-state">
         <text class="empty-text">暂无订单</text>
       </view>
     </scroll-view>
@@ -41,95 +53,152 @@
 </template>
 
 <script>
+// 引入时间格式化工具
+import { formatDateTime, toTimeText } from '@/common/date.js';
+
 export default {
   data() {
     return {
       activeTab: 0,
       tabs: [
-        { name: '全部', status: 0 },
-        { name: '未付款', status: 1 },
+        { name: '全部', status: null },
+        { name: '未付款', status: 0 },
         { name: '进行中', status: 2 },
         { name: '已完成', status: 3 },
         { name: '已取消', status: 4 }
       ],
-      orderList: [
-        {
-          orderCode: "12345678",
-          destination: '目的地名称1',
-          date: '2025/11/07',
-          amount: 199,
-          status: '未付款'
-        },
-        {
-          orderCode: "12345679",
-          destination: '目的地名称2',
-          date: '2025/11/05',
-          amount: 299,
-          status: '进行中'
-        },
-        {
-          orderCode: "12345680",
-          destination: '目的地名称3',
-          date: '2025/10/28',
-          amount: 399,
-          status: '已完成'
-        },
-        {
-          orderCode: "12345681",
-          destination: '目的地名称4',
-          date: '2025/10/25',
-          amount: 499,
-          status: '已取消'
-        }
-      ]
+      orderList: [],
+      refreshing: false, // 下拉刷新状态
+      loading: false,    // 加载状态
+      hasMore: true,     // 是否还有更多数据
+      pageNum: 1,        // 当前页码
+      pageSize: 10       // 每页条数
     }
   },
   computed: {
     filteredOrderList() {
-      if (this.activeTab === 0) {
-        // 全部订单
-        return this.orderList;
-      } else {
-        // 根据tab筛选订单
-        const statusMap = {
-          1: '未付款',
-          2: '进行中',
-          3: '已完成',
-          4: '已取消'
-        };
-        const status = statusMap[this.activeTab];
-        return this.orderList.filter(order => order.status === status);
-      }
+      return this.orderList;
     }
   },
   onLoad(option) {
-    // 接收上个页面传入的状态参数
     if (option.status !== undefined) {
       this.activeTab = parseInt(option.status);
     }
+    this.loadData();
   },
   methods: {
+    // 获取我的订单
+    loadData(refresh = false) {
+      if (!refresh && !this.hasMore) return;
+
+      if (refresh) {
+        this.pageNum = 1;
+        this.orderList = [];
+        this.hasMore = true;
+      }
+
+      this.loading = true;
+
+      // 获取当前tab对应的状态值
+      const currentTab = this.tabs[this.activeTab];
+      const statusValue = currentTab ? currentTab.status : null;
+      let filter = {
+        pageNum: this.pageNum,
+        pageSize: this.pageSize,
+      }
+      if (statusValue !== null) {
+        filter.status = statusValue;
+      }
+      this.$http({
+        url: '/order/my/list',
+        method: 'GET',
+        data: filter
+      }).then(res => {
+        if (res.length > 0) {
+          if (refresh) {
+            this.orderList = res;
+          } else {
+            this.orderList = this.orderList.concat(res);
+          }
+
+          this.hasMore = res.length === this.pageSize;
+          this.pageNum++;
+        } else {
+          this.hasMore = false;
+        }
+
+        this.loading = false;
+        this.refreshing = false;
+      }).catch(() => {
+        this.loading = false;
+        this.refreshing = false;
+      });
+    },
+
+    // 下拉刷新
+    onPullDownRefresh() {
+      this.refreshing = true;
+      this.loadData(true);
+    },
+
+    // 上拉加载更多
+    onReachBottom() {
+      if (!this.loading && this.hasMore) {
+        this.loadData();
+      }
+    },
+
+    // 切换tab
     switchTab(index) {
       this.activeTab = index;
+      this.loadData(true);
     },
+
     navigateToDetail(order) {
       uni.navigateTo({
         url: '/order/pages/list/detailed?orderCode=' + order.orderCode
       });
     },
+
     getStatusClass(status) {
       switch (status) {
-        case '未付款':
+        case 0:
           return 'status-unpaid';
-        case '进行中':
+        case 2:
           return 'status-processing';
-        case '已完成':
+        case 3:
           return 'status-completed';
-        case '已取消':
+        case 4:
           return 'status-cancelled';
         default:
           return '';
       }
+    },
+
+    getStatusName(status) {
+      switch (status) {
+        case 0:
+          return '未付款';
+        case 2:
+          return '进行中';
+        case 3:
+          return '已完成';
+        case 4:
+          return '已取消';
+        default:
+          return '';
+      }
+    },
+
+    // 格式化订单时间
+    formatOrderTime(time) {
+      if (!time) return '暂无';
+      return formatDateTime(time);
+    },
+
+    formatHumanizedTime(time) {
+      if (!time) return '暂无';
+      return toTimeText(time);
     }
   }
 }
@@ -146,6 +215,9 @@ export default {
   background-color: #fff;
   border-bottom: 1rpx solid #eee;
   padding: 20rpx 0;
+  position: sticky;
+  top: 0;
+  z-index: 99;
 }
 
 .tab-item {
@@ -254,5 +326,13 @@ export default {
 .empty-text {
   color: #999;
   font-size: 28rpx;
+}
+
+.loading-more,
+.no-more {
+  text-align: center;
+  padding: 20rpx 0;
+  color: #999;
+  font-size: 26rpx;
 }
 </style>
