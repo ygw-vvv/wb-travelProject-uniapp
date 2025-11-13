@@ -41,46 +41,11 @@ export default {
     },
     data() {
         return {
-            // 模拟系统消息数据
-            messages: [
-                {
-                    id: 1,
-                    title: "账号安全小助手",
-                    content: "新设备登录提醒",
-                    time: "10:30",
-                    avatar: "/static/avatar/system.png",
-                    unreadCount: 2,
-                    showName: "账号安全小助手"
-                },
-                {
-                    id: 2,
-                    title: "系统通知",
-                    content: "系统将于今晚00:00-02:00进行维护",
-                    time: "昨天",
-                    avatar: "/static/avatar/system.png",
-                    unreadCount: 0,
-                    showName: "系统通知"
-                },
-                {
-                    id: 3,
-                    title: "新功能上线",
-                    content: "我们新增了群聊功能，快来体验吧！",
-                    time: "前天",
-                    avatar: "/static/avatar/system.png",
-                    unreadCount: 0,
-                    showName: "新功能上线"
-                },
-                {
-                    id: 4,
-                    title: "安全提醒",
-                    content: "请定期修改密码，保障账户安全",
-                    time: "05-15",
-                    avatar: "/static/avatar/system.png",
-                    unreadCount: 0,
-                    showName: "安全提醒"
-                }
-            ]
+            messages: []
         }
+    },
+    mounted() {
+        this.loadSystemMessages();
     },
     computed: {
         // 过滤系统消息
@@ -95,6 +60,43 @@ export default {
         }
     },
     methods: {
+        async loadSystemMessages() {
+            try {
+                const page = 1;
+                const size = 50;
+                const res = await this.$http({
+                    url: `/message/system/history?page=${page}&size=${size}`,
+                    method: 'GET'
+                });
+                // 后端返回MyBatis-Plus Page结构：records、total等
+                const list = Array.isArray(res.records) ? res.records : (Array.isArray(res) ? res : []);
+                this.messages = list.map(item => ({
+                    id: item.id,
+                    title: '系统通知',
+                    content: item.content,
+                    time: this.formatTime(item.sendTime),
+                    avatar: '/static/avatar/system.png',
+                    unreadCount: 0,
+                    showName: '系统通知'
+                }));
+            } catch (e) {
+                console.error('加载系统消息失败', e);
+                this.messages = [];
+            }
+        },
+        formatTime(ts) {
+            try {
+                const date = typeof ts === 'number' ? new Date(ts) : new Date(ts || Date.now());
+                const y = date.getFullYear();
+                const m = String(date.getMonth() + 1).padStart(2, '0');
+                const d = String(date.getDate()).padStart(2, '0');
+                const hh = String(date.getHours()).padStart(2, '0');
+                const mm = String(date.getMinutes()).padStart(2, '0');
+                return `${y}-${m}-${d} ${hh}:${mm}`;
+            } catch (_) {
+                return '';
+            }
+        },
         removeMessage(messageIndex) {
             this.messages.splice(messageIndex, 1);
         },

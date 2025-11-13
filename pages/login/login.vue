@@ -93,7 +93,7 @@ export default {
 				getApp().$vm.init()
 				// 跳转到聊天页面   
 				uni.switchTab({
-					url: "/pages/chat/chat"
+					url: "/pages/index/index"
 				})
 			}).catch((e) => {
 				console.log("登录失败：", e);
