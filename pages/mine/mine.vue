@@ -89,6 +89,22 @@
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
+
+			<view class="linkitem">
+				<view style="display: flex;align-items: center;" @click="onGuide()">
+					<image class="img" src="/static/icon/guide.png" />
+					<view class="name">向导入驻</view>
+				</view>
+				<uni-icons class="arrow" type="right" size="16"></uni-icons>
+			</view>
+
+			<view class="linkitem">
+				<view style="display: flex;align-items: center;" @click="onCoupon()">
+					<image class="img" src="/static/icon/coupon.png" />
+					<view class="name">优惠券</view>
+				</view>
+				<uni-icons class="arrow" type="right" size="16"></uni-icons>
+			</view>
 			<view class="linkitem">
 				<view style="display: flex;align-items: center;" @click="onResetPwd()">
 					<image class="img" src="/static/image/mine/10.png" />
@@ -141,6 +157,18 @@
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 		</view>
+
+		<!-- 实名认证提示框 -->
+		<uni-popup type="center" ref="realNamePopup" @confirm="onRealNameConfirm" background-color="#fff">
+			<view class="popup-content">
+				<view class="popup-title">温馨提示</view>
+				<view class="popup-main">
+					<view class="uni-popup-text">您还没有进行实名认证，暂不能入驻向导</view>
+					<view class="uni-popup-button" @click="onRealName()">去认证</view>
+				</view>
+			</view>
+		</uni-popup>
+
 		<!-- <bar-group :border="false">
 			<arrow-bar title="修改密码" icon="icon-modify-pwd" @tap="onModifyPassword()"></arrow-bar>
 			<arrow-bar title="入驻" icon="icon-settle" @tap="onSettle()"></arrow-bar>
@@ -157,7 +185,9 @@ import icon from 'uview-plus/components/u-icon/icon';
 
 export default {
 	data() {
-		return {}
+		return {
+			showRealNamePopup: false,
+		}
 	},
 	methods: {
 		onWallet() {
@@ -195,6 +225,20 @@ export default {
 				}
 			});
 		},
+
+		onGuide() {
+			if (true) {
+				console.log('未实名认证')
+				this.$refs.realNamePopup.open();
+				return;
+			} else {
+				uni.navigateTo({
+					url: "/pages/mine/guide"
+				})
+			}
+
+		},
+
 		onOrder(status) {
 			uni.navigateTo({
 				url: "/order/pages/list/index?status=" + status
@@ -226,9 +270,6 @@ export default {
 				content: '暂未开放',
 				showCancel: false,
 			});
-			// uni.navigateTo({
-			// 	url: "/pages/contact/index"
-			// })
 		},
 		onPrivacy() {
 			uni.showModal({
@@ -236,9 +277,6 @@ export default {
 				content: '暂未开放',
 				showCancel: false,
 			});
-			// uni.navigateTo({
-			// 	url: "/pages/privacy/index"
-			// })
 		},
 		onBalance() {
 			uni.navigateTo({
@@ -481,31 +519,70 @@ page {
 
 
 .wallet-content2 {
-		margin-top: 40rpx;
-		background: linear-gradient(180deg, #ECEDEA, #f9f8f8);
-		border-radius: 20rpx;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: 30rpx;
+	margin-top: 40rpx;
+	background: linear-gradient(180deg, #ECEDEA, #f9f8f8);
+	border-radius: 20rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 30rpx;
 
-		.wallet-item {
-			font-size: 24rpx;
-			color: #333333;
-			flex: 1;
-			text-align: center;
-		}
-		.buttom{
-			border-right:2px solid #e9e9e9;
-		}
-
-		.wallet-btn {
-			// width: 143rpx;
-			padding: 15rpx 30rpx;
-			background: #333333;
-			border-radius: 35rpx;
-			font-size: 30rpx;
-			color: #fff;
-		}
+	.wallet-item {
+		font-size: 24rpx;
+		color: #333333;
+		flex: 1;
+		text-align: center;
 	}
+
+	.buttom {
+		border-right: 2px solid #e9e9e9;
+	}
+
+	.wallet-btn {
+		// width: 143rpx;
+		padding: 15rpx 30rpx;
+		background: #333333;
+		border-radius: 35rpx;
+		font-size: 30rpx;
+		color: #fff;
+	}
+}
+
+.popup-content {
+	width: 472rpx;
+	height: 347rpx;
+	border-radius: 30rpx;
+	padding: 20rpx 50rpx;
+	display: flex;
+	flex-direction: column;
+}
+
+.popup-title {
+	font-size: 30rpx;
+	color: #333333;
+	font-weight: bold;
+	text-align: center;
+	margin-top: 30rpx;
+}
+
+.popup-main {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	margin-top: 30rpx;
+	font-size: 28rpx;
+}
+
+.uni-popup-button{
+	width: 197rpx;
+	height: 70rpx;
+	background: #333333;
+	border-radius: 35rpx;
+	text-align: center;
+	line-height: 70rpx;
+	font-size: 30rpx;
+	color: #fff;
+	margin-top: 60rpx;
+}
 </style>

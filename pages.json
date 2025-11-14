@@ -124,6 +124,12 @@
 			"style": {
 				"navigationStyle": "custom"
 			}
+		},
+		{
+			"path": "pages/mine/guide",
+			"style": {
+				"navigationBarTitleText": "向导入驻"
+			}
 		}
 	],
 	"subPackages": [
