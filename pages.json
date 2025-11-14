@@ -147,7 +147,9 @@
 				{
 					"path": "pages/evaluate/index",
 					"style": {
-						"navigationBarTitleText": "我的评价"
+						"navigationBarTitleText": "我的评价",
+						"onReachBottomDistance": 150,
+						"enablePullDownRefresh": true
 					}
 				},
 				{

@@ -9,17 +9,18 @@
         </view>
 
         <!-- 订单列表 -->
-        <scroll-view class="order-list" scroll-y>
+        <scroll-view class="order-list" scroll-y @scrolltolower="onReachBottom" :refresher-enabled="true"
+            :refresher-triggered="refreshing" @refresherrefresh="onPullDownRefresh">
             <view v-for="(order, index) in filteredOrderList" :key="index" class="order-item">
                 <view class="order-header">
-                    <text class="order-title">订单编号：{{ order.orderCode || '暂无' }}</text>
+                    <text class="order-title">订单编号：{{ order.sn || '暂无' }}</text>
                     <text class="order-status" :class="getStatusClass(order.status)">
                         {{ order.status }}
                     </text>
                 </view>
                 <view class="order-info">
                     <text class="info-label">订单日期：</text>
-                    <text class="info-value">{{ order.date }}</text>
+                    <text class="info-value">{{ formatTime(order.createTime) }}</text>
                 </view>
                 <view class="order-info">
                     <text class="info-label">订单金额：</text>
@@ -32,8 +33,15 @@
                 </view>
             </view>
 
+            <!-- 加载更多提示 -->
+            <view class="loading-more" v-if="filteredOrderList.length > 0">
+                <text v-if="loadingMore">正在加载更多...</text>
+                <text v-else-if="noMoreData">没有更多数据了</text>
+                <text v-else>上拉加载更多</text>
+            </view>
+
             <!-- 空状态 -->
-            <view v-if="filteredOrderList.length === 0" class="empty-state">
+            <view v-if="filteredOrderList.length === 0 && !loadingMore" class="empty-state">
                 <text class="empty-text">暂无订单</text>
             </view>
         </scroll-view>
@@ -41,6 +49,7 @@
 </template>
 
 <script>
+import { formatDateTime } from '@/common/date.js'
 export default {
     data() {
         return {
@@ -50,22 +59,13 @@ export default {
                 { name: '待评价', status: 1 },
                 { name: '已评价', status: 2 }
             ],
-            orderList: [
-                {
-                    orderCode: "12345678",
-                    destination: '目的地名称1',
-                    date: '2025/11/07',
-                    amount: 199,
-                    status: '待评价'
-                },
-                {
-                    orderCode: "12345680",
-                    destination: '目的地名称3',
-                    date: '2025/10/28',
-                    amount: 399,
-                    status: '已评价'
-                }
-            ]
+            orderList: [],
+            pageNum: 1,
+            pageSize: 10,
+            total: 0,
+            refreshing: false, // 下拉刷新状态
+            loadingMore: false, // 上拉加载状态
+            noMoreData: false // 是否没有更多数据
         }
     },
     computed: {
@@ -75,11 +75,6 @@ export default {
                 return this.orderList;
             } else {
                 // 根据tab筛选订单
-                const statusMap = {
-                    1: '待评价',
-                    2: '已评价'
-                };
-
                 if (this.activeTab === 1) {
                     return this.orderList.filter(order => order.status === '待评价');
                 } else if (this.activeTab === 2) {
@@ -90,9 +85,101 @@ export default {
             }
         }
     },
+    onLoad(options) {
+        this.getEvaluateList()
+    },
     methods: {
+
+        formatTime(time) {
+            if (!time) return '暂无';
+            return formatDateTime(time);
+        },
+
+        // 查询当前用户历史评价
+        getEvaluateList(isRefresh = false) {
+            const currentPage = isRefresh ? 1 : this.pageNum;
+
+            // 设置加载状态
+            if (isRefresh) {
+                this.refreshing = true;
+            } else {
+                this.loadingMore = true;
+            }
+
+            this.$http({
+                url: '/tripEvaluation/myListEva',
+                method: 'POST',
+                data: {
+                    pageNum: currentPage,
+                    pageSize: this.pageSize,
+                    status: this.activeTab
+                }
+            }).then(res => {
+                if (isRefresh) {
+                    this.refreshing = false;
+                } else {
+                    this.loadingMore = false;
+                }
+
+                if (res && res.code === 200) {
+                    // 刷新时清空原数据
+                    if (isRefresh) {
+                        this.orderList = res.rows || [];
+                        this.noMoreData = false;
+                    } else {
+                        // 加载更多时追加数据
+                        this.orderList = [...this.orderList, ...(res.rows || [])];
+                    }
+
+                    this.total = res.total || 0;
+                    this.pageNum = currentPage;
+
+                    // 判断是否还有更多数据
+                    if (this.orderList.length >= this.total) {
+                        this.noMoreData = true;
+                    }
+                } else {
+                    uni.showToast({
+                        title: res.message || '查询评价失败',
+                        icon: 'none'
+                    });
+                }
+            }).catch(err => {
+                if (isRefresh) {
+                    this.refreshing = false;
+                } else {
+                    this.loadingMore = false;
+                }
+                uni.showToast({
+                    title: '网络请求异常',
+                    icon: 'none'
+                });
+            })
+        },
+
+        // 下拉刷新
+        onPullDownRefresh() {
+            this.getEvaluateList(true);
+        },
+
+        // 上拉加载更多
+        onReachBottom() {
+            // 如果没有更多数据或正在加载，则不执行
+            if (this.noMoreData || this.loadingMore) {
+                return;
+            }
+
+            // 增加页码并加载更多数据
+            this.pageNum++;
+            this.getEvaluateList();
+        },
+
         switchTab(index) {
             this.activeTab = index;
+            // 切换tab时重新加载数据
+            this.pageNum = 1;
+            this.noMoreData = false;
+            this.getEvaluateList(true);
         },
         getStatusClass(status) {
             switch (status) {
@@ -237,5 +324,12 @@ export default {
 .empty-text {
     color: #999;
     font-size: 28rpx;
+}
+
+.loading-more {
+    text-align: center;
+    padding: 20rpx;
+    color: #999;
+    font-size: 26rpx;
 }
 </style>

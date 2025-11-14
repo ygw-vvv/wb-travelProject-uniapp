@@ -50,9 +50,32 @@ export default {
 			fee: 253,
 			insurancePrice: 60,
 			projects: ['景点', '景点', '景点', '景点', '景点', '景点'],
+			orderId: ''
 		};
 	},
+	onLoad(options) {
+		this.orderId = options.orderId;
+		this.getOrderDetail();
+	},
 	methods: {
+		// 获取订单详情
+		getOrderDetail() {
+			this.$http({
+				url: '/order/' + this.orderId,
+				method: 'GET',
+			}).then(res => { 
+				console.log(res);
+				if (res) {
+							
+				} else {
+					uni.showToast({
+						title: res.message || '获取订单详情失败',
+						icon: 'none'
+					});
+				}
+			});
+		},
+
 		navigateBack() {
 			uni.navigateBack({
 				delta: 1

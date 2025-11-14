@@ -104,32 +104,32 @@
 				</view>
 
 				<view class="balance-info">
-					<text>当前账户余额：¥{{ userBalance }}</text>
+					<text>当前账户余额：¥{{ userBalance / 100 }}</text>
 				</view>
 
 				<view class="pay-method-list">
-					<view class="pay-method-item" :class="{ active: selectedPayMethod === 'balance' }"
-						@click="selectPayMethod('balance')">
+					<view class="pay-method-item" :class="{ active: selectedPayMethod == '3' }"
+						@click="selectPayMethod('3')">
 						<view class="method-info">
-							<image src="/static/icon/balance.png" mode="aspectFill" class="method-icon"></image>
+							<image src="/static/icon/pay.png" mode="aspectFill" class="method-icon"></image>
 							<view class="method-text">
 								<text class="method-name">余额支付</text>
 								<text class="method-desc">可用余额 ¥{{ userBalance }}</text>
 							</view>
 						</view>
-						<view class="radio" :class="{ checked: selectedPayMethod === 'balance' }"></view>
+						<view class="radio" :class="{ checked: selectedPayMethod == '3' }"></view>
 					</view>
 
-					<view class="pay-method-item" :class="{ active: selectedPayMethod === 'wechat' }"
-						@click="selectPayMethod('wechat')">
+					<view class="pay-method-item" :class="{ active: selectedPayMethod == '2' }"
+						@click="selectPayMethod('2')">
 						<view class="method-info">
-							<image src="/static/icon/wechat-pay.png" mode="aspectFill" class="method-icon"></image>
+							<image src="/static/icon/pay-wechat.png" mode="aspectFill" class="method-icon"></image>
 							<view class="method-text">
 								<text class="method-name">微信支付</text>
 								<text class="method-desc">微信钱包支付</text>
 							</view>
 						</view>
-						<view class="radio" :class="{ checked: selectedPayMethod === 'wechat' }"></view>
+						<view class="radio" :class="{ checked: selectedPayMethod === '2' }"></view>
 					</view>
 				</view>
 
@@ -202,6 +202,7 @@ export default {
 			selectedPayMethod: '', // 选中的支付方式 balance | wechat
 			payPassword: '', // 支付密码
 			isPasswordFocus: false, // 密码输入框是否聚焦
+			orderOn: '', // 订单编号
 			orderId: '', // 订单ID
 		}
 	},
@@ -335,7 +336,7 @@ export default {
 
 		// 确认支付方式
 		confirmPayMethod() {
-			console.log(this.orderId, 'orderId')
+			console.log(this.selectedPayMethod, '支付方式')
 			if (!this.selectedPayMethod) {
 				uni.showToast({
 					title: '请选择支付方式',
@@ -344,22 +345,18 @@ export default {
 				return;
 			}
 
-			this.closePayMethodPopup();
-
 			// 根据选择的支付方式进行处理
-			if (this.selectedPayMethod === 'balance') {
+			if (this.selectedPayMethod === '3') {
+				console.log(this.orderOn, 'orderOn')
 				if (this.userBalance < this.totalPrice) {
 					uni.showToast({
 						title: '余额不足，请选择其他支付方式',
 						icon: 'none'
 					});
-					setTimeout(() => {
-						this.showPayMethodSelector(this.orderId);
-					}, 500);
 					return;
 				}
 				this.showPasswordPopup();
-			} else if (this.selectedPayMethod === 'wechat') {
+			} else if (this.selectedPayMethod === '2') {
 				// 微信支付
 				this.wechatPay();
 			}
@@ -406,11 +403,12 @@ export default {
 			});
 
 			this.$http({
-				url: "/order/pay/balance",
+				url: "/order/pay",
 				method: "POST",
 				data: {
-					orderId: this.orderId,
-					password: this.payPassword
+					orderOn: this.orderOn,
+					password: this.payPassword,
+					payType: this.selectedPayMethod
 				}
 			}).then(res => {
 				uni.hideLoading();
@@ -420,6 +418,15 @@ export default {
 					uni.showToast({
 						title: '支付成功',
 						icon: 'success'
+					});
+					uni.navigateTo({
+						url: '/order/pages/list/detailed?orderId=' + this.orderId,
+						success: function (res) {
+							console.log(res, '跳转成功')
+						},
+						fail: function (res) {
+							console.log(res, '跳转失败')
+						}
 					});
 				} else {
 					uni.showToast({
@@ -444,57 +451,41 @@ export default {
 			});
 
 			this.$http({
-				url: "/order/pay/wechat",
+				url: "/order/pay",
 				method: "POST",
 				data: {
-					orderId: this.orderId
+					orderOn: this.orderOn,
+					payType: this.selectedPayMethod
 				}
 			}).then(res => {
-				if (res.success && res.payment) {
-					// 调起微信支付
-					uni.requestPayment({
-						provider: 'wxpay',
-						timeStamp: res.payment.timeStamp,
-						nonceStr: res.payment.nonceStr,
-						package: res.payment.package,
-						signType: res.payment.signType,
-						paySign: res.payment.paySign,
-						success: (res) => {
-							uni.hideLoading();
-							uni.showToast({
-								title: '支付成功',
-								icon: 'success'
-							});
-						},
-						fail: (err) => {
-							uni.hideLoading();
-							console.error('微信支付失败:', err);
-							uni.showToast({
-								title: '支付取消或失败',
-								icon: 'none'
-							});
-						}
-					});
-				} else {
-					uni.hideLoading();
-					uni.showToast({
-						title: res.message || '获取支付参数失败',
-						icon: 'none'
-					});
-				}
-			}).catch(err => {
 				uni.hideLoading();
-				uni.showToast({
-					title: '发起支付失败',
-					icon: 'none'
-				});
-				console.error('发起微信支付失败:', err);
-			});
+				console.log(res, '微信支付')
+				if (res) {
+					const p = res.jsapiParams;
+					if (!p) {
+						console.log('微信支付失败');
+						return;
+					}
+					// 调用微信支付接口
+					uni.requestPayment({
+						timeStamp: p.timeStamp,
+						nonceStr: p.nonceStr,
+						package: p.package,
+						signType: p.signType,
+						paySign: p.paySign,
+
+						success: (res) => {
+							console.log(res, '微信支付成功')
+							uni.showLoading({ title: '支付成功' }); 
+						},
+					})
+				}
+			})
 		},
 
 		// 打开选择支付方式弹窗
-		showPayMethodSelector(orderId) {
-			this.orderId = orderId;
+		showPayMethodSelector(orderOn) {
+			this.orderOn = orderOn;
 			// 获取用户余额
 			this.getUserBalance();
 			// 显示支付方式选择弹窗
@@ -521,7 +512,8 @@ export default {
 				console.log(res)
 				if (res) {
 					// 创建订单成功，打开支付方式选择弹窗
-					this.showPayMethodSelector(res.orderId);
+					this.showPayMethodSelector(res.orderNo);
+					this.orderId = res.orderNo;
 				} else {
 					uni.showToast({
 						title: res.message || '创建订单失败',
@@ -976,7 +968,7 @@ export default {
 }
 
 .password-input {
-	width: 100%;
+	width: 550rpx;
 	height: 80rpx;
 	border: 1rpx solid #ddd;
 	border-radius: 12rpx;

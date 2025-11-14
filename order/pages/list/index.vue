@@ -35,17 +35,17 @@
       </view>
 
       <!-- 加载更多提示 -->
-      <view class="loading-more" v-if="hasMore && filteredOrderList.length > 0">
+      <view class="loading-more" v-if="loading && filteredOrderList.length > 0">
         <text>加载中...</text>
       </view>
 
       <!-- 没有更多数据 -->
-      <view class="no-more" v-if="!hasMore && filteredOrderList.length > 0">
+      <view class="no-more" v-if="!hasMore && !loading && filteredOrderList.length > 0">
         <text>没有更多数据了</text>
       </view>
 
       <!-- 空状态 -->
-      <view v-if="filteredOrderList.length === 0 && !loading" class="empty-state">
+      <view v-if="filteredOrderList.length === 0 && !loading && !refreshing" class="empty-state">
         <text class="empty-text">暂无订单</text>
       </view>
     </scroll-view>
@@ -89,47 +89,51 @@ export default {
   methods: {
     // 获取我的订单
     loadData(refresh = false) {
-      if (!refresh && !this.hasMore) return;
-
-      if (refresh) {
-        this.pageNum = 1;
-        this.orderList = [];
-        this.hasMore = true;
-      }
+      if (this.loading || (!refresh && !this.hasMore)) return;
 
       this.loading = true;
 
       // 获取当前tab对应的状态值
       const currentTab = this.tabs[this.activeTab];
       const statusValue = currentTab ? currentTab.status : null;
+
       let filter = {
-        pageNum: this.pageNum,
+        pageNum: refresh ? 1 : this.pageNum,
         pageSize: this.pageSize,
       }
+
       if (statusValue !== null) {
         filter.status = statusValue;
       }
+
       this.$http({
         url: '/order/my/list',
         method: 'GET',
         data: filter
       }).then(res => {
-        if (res.length > 0) {
+        if (res && res.length >= 0) {
           if (refresh) {
-            this.orderList = res;
+            // 下拉刷新时替换数据
+            this.orderList = [...res];
+            this.pageNum = 2; // 下一次加载从第2页开始
           } else {
+            // 上拉加载时追加数据
             this.orderList = this.orderList.concat(res);
+            this.pageNum++;
           }
 
           this.hasMore = res.length === this.pageSize;
-          this.pageNum++;
         } else {
+          if (refresh) {
+            this.orderList = [];
+          }
           this.hasMore = false;
         }
 
         this.loading = false;
         this.refreshing = false;
       }).catch(() => {
+        // 请求失败时也要重置状态
         this.loading = false;
         this.refreshing = false;
       });
@@ -151,6 +155,8 @@ export default {
     // 切换tab
     switchTab(index) {
       this.activeTab = index;
+      this.pageNum = 1;
+      this.hasMore = true;
       this.loadData(true);
     },
 
