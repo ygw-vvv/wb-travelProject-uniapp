@@ -28,7 +28,7 @@
         </view>
 
         <!-- 提现列表 -->
-        <scroll-view class="list" scroll-y="true" @scrolltolower="loadMore">
+        <scroll-view  style="height: calc(100vh - 400rpx);" :scroll-y="true" @scrolltolower="loadMore">
             <view v-if="filteredList.length === 0" class="empty">暂无记录</view>
             <view v-for="item in filteredList" :key="item.id" class="list-item">
                 <view class="left">
@@ -81,9 +81,6 @@ export default {
     },
     computed: {
         filteredList() {
-            if (this.currentTab === 'all') return this.list;
-            if (this.currentTab === 'recharge') return this.list.filter(i => i.type === 'recharge');
-            if (this.currentTab === 'withdraw') return this.list.filter(i => i.type === 'withdraw');
             return this.list;
         }
     },
@@ -108,7 +105,6 @@ export default {
             const total = (res && typeof res.total === 'number') ? res.total : 0;
             const mapped = rows.map(t => {
                 const typeKey = this.mapTypeKey(t.type);
-                if (typeKey === 'other') return null;
                 return {
                     id: t.id,
                     title: this.mapTitle(typeKey),
@@ -270,7 +266,7 @@ export default {
 }
 
 .list {
-    min-height: 400rpx;
+    height: calc(100vh - 360rpx);
 }
 
 .list-item {

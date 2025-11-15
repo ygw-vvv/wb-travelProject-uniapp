@@ -27,13 +27,11 @@
 
             <!-- 分类导航 -->
             <view class="category-nav">
-                <scroll-view class="category-scroll-container" scroll-x="true" @scroll="onCategoryScroll"
-                    :scroll-left="scrollLeft" :scroll-with-animation="true">
-                    <view class="category-grid">
-                        <view class="category-page" v-for="(page, pageIndex) in categoryPages" :key="pageIndex">
+                <swiper class="category-swiper" :indicator-dots="true" :autoplay="false" :circular="false" :current="currentPage" @change="onCategoryChange">
+                    <swiper-item v-for="(page, pageIndex) in categoryPages" :key="pageIndex">
+                        <view class="category-grid">
                             <view class="category-row" v-for="(row, rowIndex) in page" :key="rowIndex">
-                                <view class="category-item" v-for="(item, index) in row" :key="index"
-                                    @click="goToCategory(item)">
+                                <view class="category-item" v-for="(item, index) in row" :key="index" @click="goToCategory(item)">
                                     <view class="category-icon">
                                         <image :src="item.icon" class="icon-img" mode="aspectFit"></image>
                                     </view>
@@ -41,13 +39,8 @@
                                 </view>
                             </view>
                         </view>
-                    </view>
-                </scroll-view>
-                <!-- 指示器 -->
-                <view class="indicator-dots" v-if="showIndicator">
-                    <view class="indicator-dot" :class="{ 'active': currentPage === index }"
-                        v-for="(dot, index) in indicatorDots" :key="index" @click="scrollToPage(index)"></view>
-                </view>
+                    </swiper-item>
+                </swiper>
             </view>
 
             <!-- 通知栏 -->
@@ -91,7 +84,7 @@
                                 </view>
                                 <view class="item-tags">
                                     <view class="tag-item">
-                                        {{ item.wizardType}}
+                                        {{ item.wizardTypeName}}
                                     </view>
                                 </view>
                             </view>
@@ -109,132 +102,11 @@ export default {
         return {
             searchText: '',
             currentPage: 0,
-            showIndicator: false,
-            indicatorDots: [],
             bannerList: [],
-            scrollLeft: 0,
             windowWidth: 375, // 默认值
+            categoryPages: [],
             // 分类列表
-            categoryList: [
-                {
-                    name: '景点向导',
-                    icon: '/static/icon/entertainment.png'
-                },
-                {
-                    name: '娱乐向导',
-                    icon: '/static/icon/attraction.png'
-                },
-                {
-                    name: '美食向导',
-                    icon: '/static/icon/delicacy.png'
-                },
-                {
-                    name: '美食向导',
-                    icon: '/static/icon/delicacy.png'
-                },
-                {
-                    name: '美食向导',
-                    icon: '/static/icon/delicacy.png'
-                },
-                {
-                    name: '美食向导',
-                    icon: '/static/icon/delicacy.png'
-                },
-                {
-                    name: '美食向导',
-                    icon: '/static/icon/delicacy.png'
-                },
-                {
-                    name: '美食向导',
-                    icon: '/static/icon/delicacy.png'
-                },
-                {
-                    name: '娱乐向导',
-                    icon: '/static/icon/entertainment.png'
-                },
-                {
-                    name: '美食向导',
-                    icon: '/static/icon/delicacy.png'
-                },
-                {
-                    name: '娱乐向导',
-                    icon: '/static/icon/entertainment.png'
-                },
-                {
-                    name: '景点向导',
-                    icon: '/static/icon/attraction.png'
-                },
-                {
-                    name: '娱乐向导',
-                    icon: '/static/icon/entertainment.png'
-                },
-                {
-                    name: '娱乐向导',
-                    icon: '/static/icon/entertainment.png'
-                },
-                {
-                    name: '娱乐向导',
-                    icon: '/static/icon/entertainment.png'
-                },
-                {
-                    name: '娱乐向导',
-                    icon: '/static/icon/entertainment.png'
-                },
-                {
-                    name: '娱乐向导',
-                    icon: '/static/icon/entertainment.png'
-                },
-                {
-                    name: '娱乐向导',
-                    icon: '/static/icon/entertainment.png'
-                },
-                {
-                    name: '娱乐向导',
-                    icon: '/static/icon/entertainment.png'
-                },
-                {
-                    name: '娱乐向导',
-                    icon: '/static/icon/entertainment.png'
-                },
-                {
-                    name: '娱乐向导',
-                    icon: '/static/icon/entertainment.png'
-                },
-                {
-                    name: '娱乐向导',
-                    icon: '/static/icon/entertainment.png'
-                }, {
-                    name: '美食向导',
-                    icon: '/static/icon/delicacy.png'
-                }, {
-                    name: '美食向导',
-                    icon: '/static/icon/delicacy.png'
-                }, {
-                    name: '美食向导',
-                    icon: '/static/icon/delicacy.png'
-                }, {
-                    name: '美食向导',
-                    icon: '/static/icon/delicacy.png'
-                }, {
-                    name: '美食向导',
-                    icon: '/static/icon/delicacy.png'
-                }, {
-                    name: '美食向导',
-                    icon: '/static/icon/delicacy.png'
-                }, {
-                    name: '美食向导',
-                    icon: '/static/icon/delicacy.png'
-                }, {
-                    name: '美食向导',
-                    icon: '/static/icon/delicacy.png'
-                }, {
-                    name: '美食向导',
-                    icon: '/static/icon/delicacy.png'
-                }, {
-                    name: '美食向导',
-                    icon: '/static/icon/delicacy.png'
-                },
-            ],
+            categoryList: [],
             // Tab数据
             tabs: [
                 { name: '为你推荐' },
@@ -248,43 +120,39 @@ export default {
         }
     },
     computed: {
-        categoryPages() {
+        currentItems() {
+            return this.activeTab === 0 ? this.recommendList : this.rankingList;
+        }
+    },
+    mounted() {
+        uni.getSystemInfo({
+            success: (res) => {
+                this.windowWidth = res.windowWidth;
+            }
+        });
+        this.updateCategoryPages();
+        this.getBanner();
+        this.getRecommend();
+        this.getRanking();
+        this.getCategories();
+    },
+    methods: {
+        updateCategoryPages() {
             const itemsPerPage = 10;
             const pages = [];
-
             const itemGroups = [];
             for (let i = 0; i < this.categoryList.length; i += itemsPerPage) {
                 itemGroups.push(this.categoryList.slice(i, i + itemsPerPage));
             }
-
-            itemGroups.forEach((group, groupIndex) => {
+            itemGroups.forEach((group) => {
                 const page = [[], []];
                 group.forEach((item, index) => {
                     page[index % 2].push(item);
                 });
                 pages.push(page);
             });
-
-            return pages;
+            this.categoryPages = pages;
         },
-        currentItems() {
-            return this.activeTab === 0 ? this.recommendList : this.rankingList;
-        }
-    },
-    mounted() {
-        // 获取屏幕宽度
-        uni.getSystemInfo({
-            success: (res) => {
-                this.windowWidth = res.windowWidth;
-            }
-        });
-
-        this.initIndicator();
-        this.getBanner();
-        this.getRecommend();
-        this.getRanking();
-    },
-    methods: {
         // 获取banner数据
         getBanner() {
             console.log('获取banner数据', this.userStore.userInfo.id)
@@ -316,7 +184,20 @@ export default {
         },
 
         // 获取向导分类数据
-        
+        getCategories() {
+            this.$http({
+                url: "/guide/categories",
+                method: "GET"
+            }).then((res) => {
+                const list = Array.isArray(res?.rows) ? res.rows : [];
+                this.categoryList = list.map(v => ({
+                    id: v.wizardTypeId,
+                    name: v.typeName,
+                    icon: v.typeImgUrl || v.typeImg
+                }));
+                this.updateCategoryPages();
+            });
+        },
         // 跳转到向导详情
         navigateToDetail(item) {
             console.log(item, '向导详情')
@@ -327,21 +208,13 @@ export default {
         handleSearch(value) {
             console.log(value)
         },
-        onCategoryScroll(e) {
-            const scrollLeft = e.detail.scrollLeft;
-            // 计算当前页面索引
-            this.currentPage = Math.round(scrollLeft / this.windowWidth);
-        },
-        initIndicator() {
-            const pageCount = this.categoryPages.length;
-            this.indicatorDots = Array(pageCount).fill(0);
-            this.showIndicator = pageCount > 1;
+        onCategoryChange(e) {
+            this.currentPage = e.detail.current;
         },
 
         // 指示器点击功能
         scrollToPage(index) {
             this.currentPage = index;
-            this.scrollLeft = index * this.windowWidth;
         },
 
         switchTab(index) {
@@ -350,21 +223,7 @@ export default {
 
         goToCategory(item) {
             console.log('跳转到', item.name);
-            let type = '';
-            switch (item.name) {
-                case '景点向导':
-                    type = '1';
-                    break;
-                case '美食向导':
-                    type = '2';
-                    break;
-                case '娱乐向导':
-                    type = '3';
-                    break;
-                default:
-                    type = 'other';
-            }
-
+            const type = item.id || 'other';
             // 使用正确的路径格式
             uni.navigateTo({
                 url: `/pages/guide/pages/guideDetails?title=${item.name}&type=${type}`
@@ -435,6 +294,10 @@ export default {
     margin-top: 20rpx;
     overflow: hidden;
     margin-left: 20rpx;
+}
+.category-swiper {
+    width: 100%;
+    height: 240rpx;
 }
 
 .category-scroll-container {
@@ -654,7 +517,7 @@ export default {
 
 .tag-item {
     padding: 6rpx 12rpx;
-    background-color: #ff6b81;
+    background-color: #333333;
     color: white;
     border-radius: 20rpx;
     font-size: 22rpx;

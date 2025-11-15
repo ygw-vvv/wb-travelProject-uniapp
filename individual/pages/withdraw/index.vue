@@ -26,22 +26,23 @@
                 <view class="amount-input-container">
                     <view class="amount-container">
                         <text class="currency-symbol">¥</text>
-                        <text class="amount-value">{{ withdrawAmount }}</text>
+                        <input class="amount-value" type="digit" v-model="withdrawAmount" placeholder="请输入金额" />
                     </view>
                     <text class="all-withdraw-btn" @click="selectAllWithdraw">全部提现</text>
                 </view>
-                <text class="available-balance">可提现余额 ¥1000.00</text>
+                <text class="available-balance">可提现余额 ¥{{ formatAmount(currentTab===1?walletBalance:rewardBalance)
+                    }}</text>
             </view>
         </view>
 
         <!-- 确定提现按钮 -->
-        <view class="confirm-withdraw-btn">确定提现</view>
+        <view class="confirm-withdraw-btn" @click="doWithdraw">确定提现</view>
 
         <!-- 提现记录 -->
         <view class="withdraw-record" @click="viewWithdrawRecord">提现记录</view>
 
         <!-- 银行卡选择弹窗 -->
-        <uni-popup ref="bankPopup" type="bottom" safe-area="false" >
+        <uni-popup ref="bankPopup" type="bottom" safe-area="false">
             <view class="bank-popup" style="padding-bottom: 0;">
                 <view class="popup-header">
                     <text class="popup-title">选择提现银行卡</text>
@@ -69,10 +70,11 @@
 </template>
 
 <script>
+import request from '@/common/request.js'
 export default {
     data() {
         return {
-            withdrawAmount: '852.00',
+            withdrawAmount: '',
             currentTab: 1, // 默认选中钱包余额
             selectedBank: {
                 id: 1,
@@ -99,7 +101,9 @@ export default {
                     number: '5678',
                     icon: '/static/icon/bank-js.png'
                 }
-            ]
+            ],
+            walletBalance: 0,
+            rewardBalance: 0
         };
     },
     onLoad(option) {
@@ -108,6 +112,9 @@ export default {
         if (option.tab) {
             this.currentTab = parseInt(option.tab);
         }
+    },
+    onShow() {
+        this.loadBalances();
     },
     methods: {
         openBankPopup() {
@@ -123,8 +130,8 @@ export default {
             this.$refs.bankPopup.close();
         },
         selectAllWithdraw() {
-            // 全部提现逻辑
-            this.withdrawAmount = '1000.00';
+            const bal = this.currentTab === 1 ? this.walletBalance : this.rewardBalance;
+            this.withdrawAmount = (bal || 0).toFixed(2);
         },
         viewWithdrawRecord() {
             // 查看提现记录逻辑
@@ -132,6 +139,33 @@ export default {
         },
         switchTab(tabIndex) {
             this.currentTab = tabIndex;
+            this.withdrawAmount = '';
+        },
+        async loadBalances() {
+            const self = await request({ url: '/user/self' });
+            this.walletBalance = (self && self.balance) ? Number(self.balance) / 100 : 0;
+            this.rewardBalance = (self && self.rewardBalance) ? Number(self.rewardBalance) / 100 : 0;
+        },
+        formatAmount(val) {
+            if (val == null) return '0.00';
+            return Number(val).toFixed(2);
+        },
+        async doWithdraw() {
+            if (this.currentTab !== 1) {
+                uni.showToast({ icon: 'none', title: '目前仅支持钱包提现' });
+                return;
+            }
+            const amt = Number(this.withdrawAmount);
+            if (!amt || amt <= 0) {
+                uni.showToast({ icon: 'none', title: '请输入正确金额' });
+                return;
+            }
+            const cents = Math.round(amt * 100);
+            const res = await request({ url: '/user/withdraw/apply', method: 'POST', data: { amount: cents, target: 'BANK', targetAccountCipher: this.selectedBank.number } });
+            if (res && typeof res === 'number') {
+                uni.showToast({ icon: 'none', title: '提现申请成功' });
+                this.withdrawAmount = '';
+            }
         }
     }
 };
@@ -328,11 +362,11 @@ export default {
     align-items: center;
     justify-content: space-between;
 }
+
 .add-bank-item-left {
     display: flex;
     flex-direction: row;
-    align-items: center;
-}
+    align-items: center;}
 .add-bank-item-right {
    margin-right: 25rpx;
 }
