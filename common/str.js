@@ -9,6 +9,12 @@ let html2Escape = (strText) => {
 	});
 }
 
+let fenToYuan = (val) => {
+  const num = Number(val || 0);
+  return (num / 100).toFixed(2);
+}
+
 export default {
-	html2Escape
+	html2Escape,
+	fenToYuan
 }

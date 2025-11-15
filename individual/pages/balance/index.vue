@@ -7,9 +7,9 @@
             <view class="balance-content">
                 <view class="balance-info">
                     <text class="balance-label">账户余额</text>
-                    <text class="balance-amount">52320.00</text>
+                    <text class="balance-amount">{{ balanceYuan }}</text>
                 </view>
-                <text class="balance-note">累积充值3次</text>
+                <text class="balance-note">累积充值{{ rechargeCount }}次</text>
             </view>
         </view>
 
@@ -34,6 +34,10 @@
 </template>
 
 <script>
+import request from '@/common/request.js'
+import UNI_APP from '@/.env.js'
+import STR from '@/common/str.js'
+
 export default {
     data() {
         return {
@@ -44,18 +48,53 @@ export default {
                 { amount: '¥500', gift: '5' },
                 { amount: '¥1000', gift: '5' }
             ],
-            selectedIndex: 0 // 默认选中第一个
+            selectedIndex: 0,
+            balanceFen: 0,
+            rechargeCount: 0
         };
+    },
+    computed: {
+        balanceYuan() {
+            return STR.fenToYuan(this.balanceFen)
+        }
+    },
+    onLoad() {
+        this.fetchBalance()
+        // 可选：拉取充值次数，如无接口则保持为0
     },
     methods: {
         selectRecharge(index) {
             this.selectedIndex = index;
         },
-        submitRecharge() {
-            uni.showToast({
-                title: '充值成功',
-                icon: 'success'
-            });
+        async fetchBalance() {
+            try {
+                const res = await request({ url: '/user/wallet/balance' })
+                this.balanceFen = Number(res)
+            } catch (e) {
+                console.log(e)
+            }
+        },
+        async submitRecharge() {
+            try {
+                const amtStr = this.rechargeList[this.selectedIndex].amount.replace('¥','')
+                const amountFen = Math.round(parseFloat(amtStr) * 100)
+                const payload = {
+                    amount: amountFen,
+                    channel: 'ALIPAY',
+                    notifyUrl: UNI_APP.BASE_URL + '/user/recharge/callback/ALIPAY'
+                }
+                const prepay = await request({ url: '/user/recharge/create', method: 'POST', data: payload })
+                uni.showToast({ title: '发起充值成功', icon: 'success' })
+                // 可选：根据返回的 payUrl 跳转支付页
+                if (prepay && prepay.payUrl) {
+                    // #ifdef H5
+                    window.location.href = prepay.payUrl
+                    // #endif
+                }
+            } catch (e) {
+                console.log(e)
+                uni.showToast({ title: '充值失败', icon: 'none' })
+            }
         }
     }
 };

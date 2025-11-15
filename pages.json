@@ -222,15 +222,22 @@
 						"navigationBarTitleText": "提现"
 					}
 				},
-				{
-					"path": "pages/wallet/index",
-					"style": {
-						"navigationBarTitleText": "钱包"
-					}
-				}
-			]
-		}
-	],
+        {
+            "path": "pages/wallet/index",
+            "style": {
+                "navigationBarTitleText": "钱包"
+            }
+        }
+        ,
+        {
+            "path": "pages/paypwd/index",
+            "style": {
+                "navigationBarTitleText": "设置支付密码"
+            }
+        }
+      ]
+    }
+  ],
 	"globalStyle": {
 		// "navigationBarTitleText": "盒子IM",
 		// "navigationBarTextStyle": "black",

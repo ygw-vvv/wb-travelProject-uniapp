@@ -8,6 +8,7 @@
                     <text class="card-action" @click="withdraw('1')">去提现</text>
                 </view>
                 <text class="card-amount">¥ {{ formatAmount(balances.wallet) }}</text>
+                <text class="card-action" @click="goSetPwd">设置支付密码</text>
             </view>
 
             <view class="cards card-right">
@@ -174,6 +175,9 @@ export default {
         withdraw(which) {
             console.log('withdraw', which);
             uni.navigateTo({ url: '/individual/pages/withdraw/index?tab=' + which });
+        },
+        goSetPwd() {
+            uni.navigateTo({ url: '/individual/pages/paypwd/index' })
         }
     }
 };
