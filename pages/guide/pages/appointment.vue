@@ -269,10 +269,11 @@ export default {
 					appointmentHours: appointmentHours,// 预约时长
 				}
 			}).then(res => {
-				console.log(res)
 				this.fee = res.taxiFeeStr
 				this.insurancePrice = res.insuranceFeeStr
 				this.totalPrice = res.totalFeeStr
+			}).catch(err => {
+				console.log(err)
 			})
 		},
 
@@ -510,23 +511,10 @@ export default {
 				}
 			}).then(res => {
 				console.log(res)
-				if (res) {
-					// 创建订单成功，打开支付方式选择弹窗
-					this.showPayMethodSelector(res.orderNo);
-					this.orderId = res.orderNo;
-				} else {
-					uni.showToast({
-						title: res.message || '创建订单失败',
-						icon: 'none'
-					});
-				}
-			}).catch(err => {
-				uni.showToast({
-					title: '创建订单失败',
-					icon: 'none'
-				});
-				console.error('创建订单失败:', err);
-			});
+				// 创建订单成功，打开支付方式选择弹窗
+				this.showPayMethodSelector(res.orderNo);
+				this.orderId = res.orderNo;
+			})
 		}
 	}
 }

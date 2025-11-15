@@ -48,8 +48,8 @@
         </view>
 
         <!-- 下一步按钮 -->
-        <button class="next-btn" :disabled="!name || !idCard || !frontImageUrl || !backImageUrl">
-            下一步
+        <button @click="submitForm" class="next-btn" :disabled="!name || !idCard || !frontImageUrl || !backImageUrl">
+            提交
         </button>
     </view>
 </template>
@@ -110,6 +110,37 @@ export default {
                     this.$refs.backImageUpload.selectAndUpload();
                 }
             });
+        },
+
+        // 提交表单
+        submitForm() {
+            if (!this.name || !this.idCard || !this.frontImageUrl || !this.backImageUrl) {
+                uni.showToast({
+                    icon: 'none',
+                    title: '请完善信息'
+                });
+                return;
+            }
+            let data = {
+                userId: '12345',
+                userRealName: this.name,
+                idNumber: this.idCard,
+                idCardFont: this.frontImageUrl,
+                idCardBack: this.backImageUrl
+            };
+            // 提交表单数据
+            console.log('提交表单数据:', data);
+            this.$http({
+                url: '/authen/upload',
+                method: 'POST',
+                data: data
+            }).then(res => {
+                console.log('提交成功', res);
+                uni.showToast({ title: '提交成功', icon: 'success' });
+            }).catch(err => {
+                console.error('提交失败', err);
+                uni.showToast({ title: '提交失败，请稍后重试', icon: 'none' });
+            })
         }
     }
 };

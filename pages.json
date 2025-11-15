@@ -99,7 +99,12 @@
 			"path": "pages/mine/settle"
 		},
 		{
-			"path": "pages/mine/coupon"
+			"path": "pages/mine/coupon",
+			"style": {
+				"navigationBarTitleText": "优惠券",
+				"enablePullDownRefresh": true,
+				"onReachBottomDistance": 150
+			}
 		},
 		{
 			"path": "pages/guide/pages/guideDetails",
@@ -128,7 +133,13 @@
 		{
 			"path": "pages/mine/guide",
 			"style": {
-				"navigationBarTitleText": "向导入驻"
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/mine/guideSettle",
+			"style": {
+				"navigationBarTitleText": "向导申请"
 			}
 		}
 	],
