@@ -111,10 +111,11 @@ export default {
 					},
 					fail: (err) => {
 						console.error('定位失败', err);
-						uni.showToast({
-							title: '定位失败，请检查定位权限',
-							icon: 'none'
-						});
+						uni.setStorageSync("cityCode", "5115");
+						// uni.showToast({
+						// 	title: '定位失败，请检查定位权限',
+						// 	icon: 'none'
+						// });
 					}
 				});
 

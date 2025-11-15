@@ -28,13 +28,13 @@
         </view>
 
         <!-- 提现列表 -->
-        <scroll-view class="list" scroll-y="true">
+        <scroll-view class="list" scroll-y="true" @scrolltolower="loadMore">
             <view v-if="filteredList.length === 0" class="empty">暂无记录</view>
             <view v-for="item in filteredList" :key="item.id" class="list-item">
                 <view class="left">
 
                     <view class="meta">
-                        <text class="title">{{ item.title }}</text>
+                        <text class="title">{{ item.remark || item.title }}</text>
                         <text v-if="item.tag" class="tag"> {{ item.tag }} </text>
                     </view>
                     <text class="date">{{ formatDate(item.time) }} {{ formatTime(item.time) }}</text>
@@ -42,9 +42,9 @@
 
                 <view class="right">
                     <text :class="['amount', item.amount > 0 ? 'positive' : 'negative']">
-                        {{ item.amount > 0 ? '+' : '' }}{{ formatAmount(Math.abs(item.amount)) }}
+                        {{ item.amount > 0 ? '+' : '-' }}{{ formatAmount(Math.abs(item.amount)) }}
                     </text>
-                    <text class="time">{{ item.type === 'recharge' ? item.wallet : item.bonus }}</text>
+                    <text class="time">余额：{{ formatAmount(item.balanceAfter) }}</text>
                 </view>
             </view>
         </scroll-view>
@@ -52,6 +52,7 @@
 </template>
 
 <script>
+import request from '@/common/request.js'
 export default {
     name: 'wallet-index',
     data() {
@@ -63,42 +64,20 @@ export default {
                 { key: 'withdraw', label: '提现' }
             ],
             balances: {
-                wallet: 10000.0,
-                bonus: 10000.0
+                wallet: 0,
+                bonus: 0
             },
-            list: [
-                {
-                    id: 1,
-                    title: '充值',
-                    time: '2025-11-13T14:06:00',
-                    amount: 100.0,
-                    type: 'recharge',
-                    tag: '',
-                    wallet: 10100.0,
-                    bonus: 10100.0
-                },
-                {
-                    id: 2,
-                    title: '提现',
-                    time: '2025-11-13T14:06:00',
-                    amount: -100.0,
-                    type: 'withdraw',
-                    tag: '钱包',
-                    wallet: 10000.0,
-                    bonus: 10100.0
-                },
-                {
-                    id: 3,
-                    title: '提现',
-                    time: '2025-11-13T14:06:00',
-                    amount: -100.0,
-                    type: 'withdraw',
-                    tag: '赏金',
-                    wallet: 10000.0,
-                    bonus: 10100.0
-                }
-            ]
+            list: [],
+            pageNum: 1,
+            pageSize: 10,
+            total: 0,
+            loading: false,
+            finished: false
         };
+    },
+    onShow() {
+        this.loadBalances();
+        this.loadTransactions();
     },
     computed: {
         filteredList() {
@@ -109,6 +88,48 @@ export default {
         }
     },
     methods: {
+        async loadBalances() {
+            const self = await request({ url: '/user/self' });
+            this.balances.wallet = (self && self.balance) ? Number(self.balance) / 100 : 0;
+            this.balances.bonus = (self && self.rewardBalance) ? Number(self.rewardBalance) / 100 : 0;
+        },
+        async loadTransactions() {
+            this.pageNum = 1;
+            this.finished = false;
+            this.list = [];
+            await this.fetchPage();
+        },
+        async fetchPage() {
+            if (this.loading || this.finished) return;
+            this.loading = true;
+            const type = this.currentTab === 'all' ? '' : this.toUpperType(this.currentTab);
+            const res = await request({ url: '/user/wallet/transactions/page', method: 'GET', data: { pageNum: this.pageNum, pageSize: this.pageSize, type } });
+            const rows = (res && res.rows) ? res.rows : [];
+            const total = (res && typeof res.total === 'number') ? res.total : 0;
+            const mapped = rows.map(t => {
+                const typeKey = this.mapTypeKey(t.type);
+                if (typeKey === 'other') return null;
+                return {
+                    id: t.id,
+                    title: this.mapTitle(typeKey),
+                    time: t.createTime,
+                    amount: Number(t.amount) / 100,
+                    type: typeKey,
+                    tag: typeKey === 'withdraw' ? '钱包' : '',
+                    remark: t.remark || '',
+                    bizNo: t.bizNo || '',
+                    balanceAfter: t.balanceAfter != null ? Number(t.balanceAfter) / 100 : null
+                };
+            }).filter(Boolean);
+            this.list = this.list.concat(mapped);
+            this.total = total;
+            this.loading = false;
+            if (this.list.length >= this.total || rows.length < this.pageSize) {
+                this.finished = true;
+            } else {
+                this.pageNum += 1;
+            }
+        },
         formatAmount(val) {
             if (val == null) return '0.00';
             return Number(val).toFixed(2);
@@ -128,6 +149,31 @@ export default {
         },
         switchTab(key) {
             this.currentTab = key;
+            this.loadTransactions();
+        },
+        toUpperType(tabKey) {
+            if (tabKey === 'recharge') return 'RECHARGE';
+            if (tabKey === 'withdraw') return 'WITHDRAW';
+            return '';
+        },
+        async loadMore() {
+            await this.fetchPage();
+        },
+        mapTypeKey(type) {
+            if (!type) return 'other';
+            const t = String(type).toUpperCase();
+            if (t === 'RECHARGE') return 'recharge';
+            if (t === 'WITHDRAW') return 'withdraw';
+            if (t === 'PAY') return 'pay';
+            if (t === 'REFUND') return 'refund';
+            return 'other';
+        },
+        mapTitle(typeKey) {
+            if (typeKey === 'recharge') return '充值';
+            if (typeKey === 'withdraw') return '提现';
+            if (typeKey === 'pay') return '支付';
+            if (typeKey === 'refund') return '退款';
+            return '交易';
         },
         withdraw(which) {
             console.log('withdraw', which);

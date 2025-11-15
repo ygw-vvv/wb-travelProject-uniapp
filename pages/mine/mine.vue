@@ -9,11 +9,11 @@
 							{{ userInfo.nickName }}
 						</text>
 					</view>
-
+					
 					<view class="info-identity">
-						<view class="identity-guide" v-if="true">
-							<image class="" src="/static/icon/vip.png" />
-							<text>五级美食向导</text>
+						<view class="identity-guide" v-if="userInfo.isWizard">
+							<image class="" src="/static/icon/vip.png"/>
+							<text>{{ (userInfo.guideLevel || 0) + '级' }}{{ userInfo.guideTypeName || '' }}</text>
 						</view>
 						<view class="identity-user" v-else>
 							<text class="tag-text">普通用户</text>
@@ -21,53 +21,66 @@
 					</view>
 				</view>
 			</view>
-
-
-			<view class="wallet-content2" v-if="true">
+			
+			
+			<view class="wallet-content2" v-if="userInfo.isWizard">
 				<view class="wallet-item buttom" @click="onWallet(1)">
 					<view>钱包余额</view>
-					<view style="margin-top: 15rpx;"><text style="font-weight: bold;font-size: 32rpx;">{{
-						userInfo.balance || '12312312312' }}</text>元</view>
+					<view style="margin-top: 15rpx;">
+						<text style="font-weight: bold;font-size: 32rpx;">{{
+								userInfo.balance
+							}}
+						</text>
+						元
+					</view>
 				</view>
-
+				
 				<view class="wallet-item" @click="onWallet(2)">
 					<view>赏金余额</view>
-					<view style="margin-top: 15rpx;"><text style="font-weight: bold;font-size: 32rpx;">{{
-						userInfo.balance || '12312312312' }}</text>元</view>
+					<view style="margin-top: 15rpx;">
+						<text style="font-weight: bold;font-size: 32rpx;">{{
+								userInfo.rewardBalance
+							}}
+						</text>
+						元
+					</view>
 				</view>
-
+			
 			</view>
 			<view class="wallet-content" v-else>
 				<view class="wallet-item" @click="onWallet()">
 					<view>账户余额</view>
-					<view style="margin-top: 15rpx;"><text style="font-weight: bold;font-size: 32rpx;">{{
-						userInfo.balance || '12312312312' }}</text>元</view>
+					<view style="margin-top: 15rpx;">
+						<text style="font-weight: bold;font-size: 32rpx;">{{
+								userInfo.balance
+							}}
+						</text>
+						元
+					</view>
 				</view>
 				<view class="wallet-btn">提现</view>
 			</view>
-
-
-
-
+			
+			
 			<view class="gridcontent-box">
 				<view class="gridcontent-title">
 					<view class="title-info">我的订单</view>
 					<view class="title-item" @click="onOrder(0)">
 						<text class="title-text">全部</text>
-						<image class="title-icon" src="/static/icon/right.png" />
+						<image class="title-icon" src="/static/icon/right.png"/>
 					</view>
 				</view>
 				<view class="gridcontent">
 					<view class="griditem" @click="onOrder(1)">
-						<image class="img" src="/static/image/mine/14.png" />
+						<image class="img" src="/static/image/mine/14.png"/>
 						<view class="name">未付款</view>
 					</view>
 					<view class="griditem" @click="onOrder(2)">
-						<image class="img" src="/static/image/mine/6.png" />
+						<image class="img" src="/static/image/mine/6.png"/>
 						<view class="name">进行中</view>
 					</view>
 					<view class="griditem" @click="onOrder(3)">
-						<image class="img" src="/static/image/mine/7.png" />
+						<image class="img" src="/static/image/mine/7.png"/>
 						<view class="name">已完成</view>
 					</view>
 					<view class="griditem" @click="onOrder(4)">
@@ -75,7 +88,7 @@
 						<view class="name">已取消</view>
 					</view>
 					<view class="griditem" @click="onevaluate()">
-						<image class="img" src="/static/image/mine/15.png" />
+						<image class="img" src="/static/image/mine/15.png"/>
 						<view class="name">待评价</view>
 					</view>
 				</view>
@@ -84,7 +97,7 @@
 		<view class="linkcontent">
 			<view class="linkitem">
 				<view style="display: flex;align-items: center;" @click="onContact()">
-					<image class="img" src="/static/image/mine/1.png" />
+					<image class="img" src="/static/image/mine/1.png"/>
 					<view class="name">联系客服</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
@@ -107,51 +120,51 @@
 			</view>
 			<view class="linkitem">
 				<view style="display: flex;align-items: center;" @click="onResetPwd()">
-					<image class="img" src="/static/image/mine/10.png" />
+					<image class="img" src="/static/image/mine/10.png"/>
 					<view class="name">重置密码</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 			<view class="linkitem">
 				<view style="display: flex;align-items: center;" @click="onBalance()">
-					<image class="img" src="/static/image/mine/2.png" />
+					<image class="img" src="/static/image/mine/2.png"/>
 					<view class="name">余额充值</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 			<view class="linkitem" @click="onRealName()">
 				<view style="display: flex;align-items: center;">
-					<image class="img" src="/static/image/mine/3.png" />
+					<image class="img" src="/static/image/mine/3.png"/>
 					<view class="name">实名认证</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
-
+			
 			<view class="linkitem" @click="onPersonalInfo()">
 				<view style="display: flex;align-items: center;">
-					<image class="img" src="/static/image/mine/12.png" />
+					<image class="img" src="/static/image/mine/12.png"/>
 					<view class="name">个人资料</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 			<view class="linkitem" @click="onAlbum()">
 				<view style="display: flex;align-items: center;">
-					<image class="img" src="/static/image/mine/13.png" />
+					<image class="img" src="/static/image/mine/13.png"/>
 					<view class="name">我的相册</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
-
+			
 			<view class="linkitem" @click="onBindBank()">
 				<view style="display: flex;align-items: center;">
-					<image class="img" src="/static/image/mine/9.png" />
+					<image class="img" src="/static/image/mine/9.png"/>
 					<view class="name">提现银行卡绑定</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 			<view class="linkitem">
 				<view style="display: flex;align-items: center;" @click="onPrivacy()">
-					<image class="img" src="/static/image/mine/4.png" />
+					<image class="img" src="/static/image/mine/4.png"/>
 					<view class="name">隐私政策及服务协议</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
@@ -313,19 +326,19 @@ page {
 		background: #fff;
 		border-radius: 20rpx;
 		padding: 10rpx 40rpx;
-
+		
 		.linkitem {
 			padding: 20rpx 0;
 			display: flex;
 			align-items: center;
 			justify-content: space-between;
-
+			
 			.img {
 				width: 39rpx;
 				height: 39rpx;
 				margin: auto;
 			}
-
+			
 			.name {
 				font-size: 28rpx;
 				color: #333333;
@@ -334,62 +347,62 @@ page {
 			}
 		}
 	}
-
+	
 	padding: 0 20rpx;
-
+	
 	.gridcontent-box {
 		display: flex;
 		flex-direction: column;
 		background: #fff;
 		border-radius: 20rpx;
 	}
-
+	
 	.gridcontent-title {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		padding: 20rpx 50rpx 0;
 	}
-
+	
 	.title-info {
 		font-size: 26rpx;
 		color: #333333;
 		font-weight: bold;
 	}
-
+	
 	.title-text {
 		font-size: 26rpx;
 		color: #999999;
 		font-weight: bold;
 		margin-right: 15rpx;
 	}
-
+	
 	.title-icon {
 		width: 10rpx;
 		height: 18rpx;
 	}
-
+	
 	.gridcontent {
 		padding: 40rpx 20rpx;
 		display: grid;
 		grid-template-columns: repeat(5, 1fr);
 		grid-gap: 20rpx;
 		border-radius: 20rpx;
-
-
+		
+		
 		.griditem {
 			display: flex;
 			flex-direction: column;
 			align-items: center;
 			justify-content: center;
 		}
-
+		
 		.img {
 			width: 58rpx;
 			height: 68rpx;
 			margin: auto;
 		}
-
+		
 		.name {
 			margin-top: 15rpx;
 			font-size: 26rpx;
@@ -398,7 +411,7 @@ page {
 			text-align: center;
 		}
 	}
-
+	
 	.wallet-content {
 		margin-top: 40rpx;
 		background: linear-gradient(180deg, #ECEDEA, #f9f8f8);
@@ -407,13 +420,13 @@ page {
 		align-items: center;
 		justify-content: space-between;
 		padding: 30rpx;
-
+		
 		.wallet-item {
 			font-size: 24rpx;
 			color: #333333;
 			flex: 1;
 		}
-
+		
 		.wallet-btn {
 			// width: 143rpx;
 			padding: 15rpx 30rpx;
@@ -423,7 +436,7 @@ page {
 			color: #fff;
 		}
 	}
-
+	
 	.content {
 		display: flex;
 		align-items: center;
@@ -431,25 +444,25 @@ page {
 		padding: 10rpx;
 		padding-right: 30rpx;
 		overflow: hidden;
-
+		
 		.info-item {
 			display: flex;
 			align-items: flex-start;
 			flex-direction: column;
 			padding-left: 40rpx;
 			flex: 1;
-
+			
 			.info-text {
 				line-height: 1.5;
 				//margin-bottom: 10rpx;
 			}
-
+			
 			.label-text {
 				font-size: $im-font-size-small;
 				color: $im-text-color-light;
-
+				
 			}
-
+			
 			.content-text {
 				font-size: $im-font-size-small;
 				color: $im-text-color-light;
@@ -457,29 +470,29 @@ page {
 				word-break: break-all;
 				overflow: hidden;
 			}
-
+			
 			.info-primary {
 				display: flex;
 				align-items: center;
 				margin-bottom: 10rpx;
-
+				
 				.nick-name {
 					font-size: 38rpx;
 					font-weight: bold;
 				}
-
+				
 				.icon-man {
 					color: $im-text-color;
 					font-size: $im-font-size-large;
 					padding-left: 10rpx;
 				}
-
+				
 				.icon-girl {
 					color: darkred;
 				}
 			}
 		}
-
+		
 		.info-arrow {
 			width: 50rpx;
 			font-size: 30rpx;
@@ -487,7 +500,7 @@ page {
 			left: 30rpx;
 		}
 	}
-
+	
 }
 
 
