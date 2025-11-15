@@ -109,7 +109,9 @@
 		{
 			"path": "pages/guide/pages/guideDetails",
 			"style": {
-				"navigationStyle": "custom"
+				"navigationStyle": "custom",
+				"enablePullDownRefresh": true,
+				"onReachBottomDistance": 150
 			}
 		},
 		{

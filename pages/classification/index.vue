@@ -88,14 +88,14 @@ export default {
 			}
 		});
 
-		this.GuideClassification(); 
+		this.GuideClassification();
 	},
 	methods: {
 		switchTab(index) {
 			this.activeTab = index;
 			this.contentScrollLeft = index * this.windowWidth;
 			this.$nextTick(() => {
-				const tabWidth = 120; 
+				const tabWidth = 120;
 				this.tabScrollLeft = index * tabWidth - this.windowWidth / 2 + tabWidth / 2;
 			});
 

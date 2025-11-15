@@ -18,13 +18,16 @@
                 <input class="value" v-model="name" placeholder="请输入昵称" />
             </view>
 
+            <view class="list-item">
+                <text class="label">联系电话</text>
+                <input class="value" v-model="phone" placeholder="请输入联系电话" />
+            </view>
+
             <view class="list-item" @click.stop>
                 <view class="item-content">
                     <text class="label">性别</text>
-                    <picker @change="bindGenderChange" :value="genderIndex" :range="genderArray">
-                        <view class="value">{{ genderArray[genderIndex] }}
-
-                        </view>
+                    <picker @change="bindGenderChange" :value="genderIndex" :range="genderArray" range-key="label">
+                        <view class="value">{{ genderArray[genderIndex].label }}</view>
                     </picker>
                 </view>
                 <image class="arrow" src="/individual/static/icon/right.png" />
@@ -34,12 +37,9 @@
                 <view class="item-content">
                     <text class="label">年龄</text>
                     <picker mode="date" :value="date" :start="startDate" :end="endDate" @change="bindDateChange">
-                        <view class="value">{{ age }}岁
-
-                        </view>
+                        <view class="value">{{ age }}岁</view>
                     </picker>
                 </view>
-
                 <image class="arrow" src="/individual/static/icon/right.png" />
             </view>
 
@@ -59,16 +59,16 @@
                     placeholder="请输入自我介绍"></textarea>
             </view>
 
+            <!-- 向导标签 -->
             <view class="list-item" @click.stop>
                 <view class="item-content">
                     <text class="label">向导标签</text>
-                    <picker @change="bindTagChange" :value="tagIndex" :range="tagArray">
-                        <view class="value">{{ tagArray[tagIndex] }}
-                        </view>
+                    <picker @change="bindTagChange" :value="tagIndex" :range="tagArray" range-key="label">
+                        <view class="value">{{ tagArray.length > 0 && tagArray[tagIndex] ? tagArray[tagIndex].label :
+                            '请选择向导标签' }}</view>
                     </picker>
                 </view>
                 <image class="arrow" src="/individual/static/icon/right.png" />
-
             </view>
 
             <view class="list-item" @click="openLocation">
@@ -77,10 +77,8 @@
                     <view class="value location">
                         <image class="loc-icon" src="/static/icon/location.png" />
                         <text>{{ locationText }}</text>
-
                     </view>
                 </view>
-
                 <image class="arrow" src="/individual/static/icon/right.png" />
             </view>
 
@@ -111,51 +109,77 @@
 </template>
 
 <script>
-
 export default {
     data() {
         return {
             avatarUrl: '',
             name: '',
-            genderArray: ['男', '女'],
-            genderIndex: 1,
+            genderArray: [{
+                value: '0',
+                label: '男'
+            }, {
+                value: '1',
+                label: '女'
+            }],
+            genderIndex: 0,
             date: '',
             age: 30,
             height: '',
             weight: '',
             introduction: '',
-            tagArray: ['景点向导', '美食向导', '娱乐向导'],
-            tagIndex: 1,
-            albumImages: [], // 背景图/相册
-            locationText: ''
+            tagArray: [],
+            tagIndex: 0,
+            albumImages: [],
+            locationText: '',
+            phone: '',
+            locationLng: '',
+            locationLat: ''
         }
     },
     computed: {
-        // 出生日期范围
         startDate() {
             return '1950-01-01';
         },
-
-        // 出生日期范围
         endDate() {
             const now = new Date();
             return `${now.getFullYear() - 18}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}`;
         },
-        // 表单是否有效
         isFormValid() {
             return this.avatarUrl && this.name.trim();
         }
     },
     mounted() {
         this.getCurrentLocation()
+        this.getGuideCategories()
     },
     methods: {
+        // 获取向导分类
+        getGuideCategories() {
+            this.$http({
+                url: '/guide/categories/list',
+                method: 'GET',
+            }).then(res => {
+                console.log(res, '向导分类')
+                if (res) {
+                    this.tagArray = res.map(item => ({
+                        value: item.wizardTypeId,
+                        label: item.typeName
+                    }));
+                    console.log('转换后的tagArray:', this.tagArray);
+                }
+            }).catch(err => {
+                console.error('获取向导分类失败', err);
+                uni.showToast({ title: '获取向导分类失败，请稍后重试', icon: 'none' });
+            })
+        },
 
         // 获取当前经纬度
         getCurrentLocation() {
             uni.getLocation({
                 type: 'wgs84',
                 success: (res) => {
+                    this.locationLng = res.longitude
+                    this.locationLat = res.latitude
                     // 调用后端逆解析地址接口
                     this.$http({
                         url: "/system/geocoder",
@@ -165,19 +189,20 @@ export default {
                             lng: res.longitude,
                         }
                     }).then(res => {
-                        console.log(res,'逆解析地址')
+                        console.log(res, '逆解析地址')
                         this.locationText = res.result.address
-
                     })
                 }
             });
         },
+
         // 上传头像
         handleAvatarUpload(file, res) {
             if (res && res.data && res.data.originUrl) {
                 this.avatarUrl = res.data.originUrl;
             }
         },
+
         // 上传背景图
         handleAlbumUpload(res) {
             if (res && res.data && res.data.originUrl) {
@@ -188,6 +213,7 @@ export default {
                 }
             }
         },
+
         // 删除背景图
         removeAlbumImage(index) {
             this.albumImages.splice(index, 1);
@@ -209,35 +235,64 @@ export default {
         bindTagChange(e) {
             this.tagIndex = e.detail.value;
         },
+
         // 打开地图选择位置
         openLocation() {
-            // 打开地图/选择位置逻辑（示例）
             uni.chooseLocation({
                 success: (res) => {
                     this.locationText = res.name || (res.address || '已选位置');
+                    this.locationLng = res.longitude
+                    this.locationLat = res.latitude
                 }
             })
         },
+
         // 提交
         submit() {
             if (!this.isFormValid) {
                 uni.showToast({ title: '请完善必填信息', icon: 'none' });
                 return;
             }
+
+            // 检查向导标签是否已选择
+            if (!this.tagArray[this.tagIndex]) {
+                uni.showToast({ title: '请选择向导标签', icon: 'none' });
+                return;
+            }
+
             const payload = {
-                avatarUrl: this.avatarUrl,
-                name: this.name,
-                gender: this.genderArray[this.genderIndex],
+                img: this.avatarUrl,
+                wizardName: this.name,
+                phone: this.phone,
+                sex: this.genderArray[this.genderIndex].value,
                 age: this.age,
                 height: this.height,
                 weight: this.weight,
-                introduction: this.introduction,
-                guideTag: this.tagArray[this.tagIndex],
-                location: this.locationText,
-                backgroundImages: this.albumImages
+                description: this.introduction,
+                wizardTypeId: this.tagArray[this.tagIndex].value,
+                locationName: this.locationText,
+                backgroundImages: this.albumImages.join(','),
+                locationLng: this.locationLng,
+                locationLat: this.locationLat
             };
+
             console.log('提交数据', payload);
-            uni.showToast({ title: '提交成功', icon: 'success' });
+            this.$http({
+                url: '/guide/apply',
+                method: 'POST',
+                data: payload
+            }).then(res => {
+                console.log('提交成功', res);
+                uni.showToast({ title: '提交成功，等待审核', icon: 'success' });
+                setTimeout(() => {
+                    uni.navigateBack({
+                        delta: 2,
+                    });
+                }, 1500);
+            }).catch(err => {
+                console.error('提交失败', err);
+                uni.showToast({ title: '提交失败，请稍后重试', icon: 'none' });
+            })
         }
     }
 }
@@ -248,14 +303,6 @@ export default {
     background: #fff;
     min-height: 100vh;
     padding-bottom: 120rpx;
-}
-
-.nav-title {
-    height: 88rpx;
-    line-height: 88rpx;
-    text-align: center;
-    font-size: 34rpx;
-    color: #333;
 }
 
 .avatar-wrap {
@@ -301,7 +348,6 @@ export default {
 .list-item-img {
     display: flex;
     flex-direction: column;
-    /* justify-content: space-between; */
     padding: 26rpx 30rpx;
     border-bottom: 1px solid #f0f0f0;
 }
@@ -320,7 +366,6 @@ export default {
 
 .value {
     flex: 1;
-    /* text-align: right; */
     color: #333;
     font-size: 30rpx;
 }

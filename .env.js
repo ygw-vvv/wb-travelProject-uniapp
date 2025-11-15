@@ -13,18 +13,18 @@ if (ENV == "DEV") {
 
 
  	// UNI_APP.BASE_URL = "http://192.168.1.127:8888";
-	//UNI_APP.WS_URL = "ws://192.168.1.127:8888/im";
+	// UNI_APP.WS_URL = "ws://192.168.1.127:8888/im";
 
 
 	// UNI_APP.BASE_URL = "http://localhost:8888";
 	// UNI_APP.WS_URL = "ws://localhost:8878/im";
 
 
-	//UNI_APP.BASE_URL = "http://192.168.1.201:8888";
-	//UNI_APP.WS_URL = "ws://192.168.1.201:8878/im";
+	UNI_APP.BASE_URL = "http://192.168.1.201:8888";
+	UNI_APP.WS_URL = "ws://192.168.1.201:8878/im";
 
-	UNI_APP.BASE_URL = "http://192.168.1.40:8888";
-	UNI_APP.WS_URL = "ws://192.168.1.40:8878/im";
+	//UNI_APP.BASE_URL = "http://192.168.1.40:8888";
+	//UNI_APP.WS_URL = "ws://192.168.1.40:8878/im";
 
 
 	// H5 走本地代理解决跨域问题

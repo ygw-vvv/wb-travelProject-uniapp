@@ -16,9 +16,12 @@
         <view class="content-wrapper">
             <!-- 向导列表 -->
             <view class="guide-list-container">
-                <scroll-view class="guide-scroll-container" scroll-y="true">
+                <scroll-view class="guide-scroll-container" scroll-y="true" @scrolltolower="onScrollToLower"
+                    refresher-enabled="true" :refresher-triggered="refreshing" @refresherrefresh="onRefresh"
+                    refresher-background="#f5f5f5">
                     <view class="guide-list">
-                        <view class="guide-item" v-for="(item, index) in guideList" :key="index" @click="handleClick(item)">
+                        <view class="guide-item" v-for="(item, index) in guideList" :key="index"
+                            @click="handleClick(item)">
                             <view class="guide-avatar">
                                 <image :src="item.avatar" mode="aspectFill" class="avatar-img"></image>
                             </view>
@@ -36,6 +39,14 @@
                                 </view>
                             </view>
                         </view>
+
+                        <!-- 加载更多提示 -->
+                        <view class="loading-more" v-if="loadingMore">
+                            <text>加载中...</text>
+                        </view>
+                        <view class="loading-more" v-else-if="noMoreData">
+                            <text>没有更多数据了</text>
+                        </view>
                     </view>
                 </scroll-view>
             </view>
@@ -49,61 +60,88 @@ export default {
         return {
             pageTitle: '',
             guideList: [],
-            loading: false
+            loading: false,
+            refreshing: false, // 下拉刷新状态
+            loadingMore: false, // 上拉加载状态
+            noMoreData: false, // 没有更多数据
+            currentPage: 1, // 当前页码
+            pageSize: 10, // 每页条数
+            totalPages: 0, // 总页数
+            typeId: null // 向导类型ID
         }
     },
     onLoad(options) {
+        console.log('options:', options);
         // 获取传入的参数
         this.pageTitle = options.title || '景点向导';
-
-        // 使用模拟数据
-        this.guideList = [
-            {
-                avatar: '#',
-                wizardName: '王小二',
-                description: '我是一名具有丰富导游经验的专业导游，熟悉各种旅游景点和旅游线...',
-                id: 1
-            },
-            {
-                avatar: '#',
-                wizardName: '王小二',
-                description: '我是一名具有丰富导游经验的专业导游，熟悉各种旅游景点和旅游线...',
-                id: 2
-            },
-            {
-                avatar: '#',
-                wizardName: '王小二',
-                description: '我是一名具有丰富导游经验的专业导游，熟悉各种旅游景点和旅游线...',
-                id: 3
-            },
-            {
-                avatar: '#',
-                wizardName: '王小二',
-                description: '我是一名具有丰富导游经验的专业导游，熟悉各种旅游景点和旅游线...',
-                id: 4
-            },
-            {
-                avatar: '#',
-                wizardName: '王小二',
-                description: '我是一名具有丰富导游经验的专业导游，熟悉各种旅游景点和旅游线...',
-                id: 5
-            },
-            {
-                avatar: '#',
-                wizardName: '王小二',
-                description: '我是一名具有丰富导游经验的专业导游，熟悉各种旅游景点和旅游线...',
-                id: 6
-            }
-        ];
+        this.typeId = options.type;
+        this.getGuideList(this.typeId, 1);
     },
     methods: {
+        // 获取向导列表
+        getGuideList(typeId, pageNum) {
+            if (pageNum === 1) {
+                this.guideList = [];
+            }
+
+            if (pageNum === 1) {
+                this.refreshing = true;
+            } else {
+                this.loadingMore = true;
+            }
+
+            this.$http({
+                url: "/index/wizard/classify",
+                method: "GET",
+                data: {
+                    pageNum: pageNum,
+                    pageSize: this.pageSize,
+                    wizardType: typeId
+                }
+            }).then((res) => {
+                this.totalPages = res.pages;
+
+                if (pageNum === 1) {
+                    this.guideList = res.records;
+                    this.refreshing = false;
+                } else {
+                    this.guideList = this.guideList.concat(res.records);
+                    this.loadingMore = false;
+                }
+
+                // 判断是否还有更多数据
+                this.noMoreData = pageNum >= this.totalPages;
+
+                if (res.records.length === 0) {
+                    this.noMoreData = true;
+                }
+            }).catch(() => {
+                this.refreshing = false;
+                this.loadingMore = false;
+                this.noMoreData = true;
+            });
+        },
+
+        // 下拉刷新
+        onRefresh() {
+            if (this.refreshing) return;
+            this.currentPage = 1;
+            this.getGuideList(this.typeId, this.currentPage);
+        },
+
+        // 上拉加载更多
+        onScrollToLower() {
+            if (this.loadingMore || this.noMoreData || this.refreshing) return;
+
+            this.currentPage++;
+            this.getGuideList(this.typeId, this.currentPage);
+        },
+
         handleSearch(value) {
             console.log('搜索:', value);
-            // 可以在这里实现搜索功能
         },
         handleOrder(item) {
             console.log('下单:', item);
-            // 跳转到订单页面
             uni.navigateTo({
                 url: `/pages/guide/pages/appointment?guideId=${item.id}&name=${item.wizardName}`
             });
@@ -111,7 +149,6 @@ export default {
         // 点击向导项
         handleClick(item) {
             console.log('点击:', item);
-            // 跳转到向导详情页
             uni.navigateTo({
                 url: `/pages/guide/pages/guideHomepage?guideId=${item.id}&name=${item.wizardName}`
             });
@@ -151,6 +188,7 @@ export default {
     align-items: center;
     justify-content: center;
 }
+
 .back-btn {
     position: absolute;
     left: 10rpx;
@@ -162,10 +200,12 @@ export default {
     align-items: center;
     justify-content: center;
 }
-.back-icon{
+
+.back-icon {
     width: 18rpx;
     height: 31rpx;
 }
+
 .title {
     margin-top: 90rpx;
 }
@@ -259,5 +299,13 @@ export default {
     font-size: 24rpx;
     line-height: 60rpx;
     text-align: center;
+}
+
+/* 加载更多提示 */
+.loading-more {
+    text-align: center;
+    padding: 20rpx 0;
+    font-size: 28rpx;
+    color: #999;
 }
 </style>

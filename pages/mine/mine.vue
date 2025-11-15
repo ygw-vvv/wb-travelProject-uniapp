@@ -103,8 +103,8 @@
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 
-			<view class="linkitem">
-				<view style="display: flex;align-items: center;" @click="onGuide()">
+			<view class="linkitem" @click="onGuide()" v-if="!userInfo.isWizard">
+				<view style="display: flex;align-items: center;" >
 					<image class="img" src="/static/icon/guide.png" />
 					<view class="name">向导入驻</view>
 				</view>
@@ -246,12 +246,12 @@ export default {
 		},
 
 		onGuide() {
-			if (this.userInfo.authentication.status == 1) {
+			console.log('onGuide')
+			if (this.userInfo.authentication?.status == 1) {
 				uni.navigateTo({
 					url: "/pages/mine/guide"
 				})
-
-			} else {
+			} else if (this.userInfo.authentication == null) {
 				console.log('未实名认证')
 				this.$refs.realNamePopup.open();
 				return;

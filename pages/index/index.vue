@@ -222,9 +222,8 @@ export default {
         },
 
         goToCategory(item) {
-            console.log('跳转到', item.name);
+            console.log('跳转到', item);
             const type = item.id || 'other';
-            // 使用正确的路径格式
             uni.navigateTo({
                 url: `/pages/guide/pages/guideDetails?title=${item.name}&type=${type}`
             });

@@ -24,11 +24,15 @@
 			<!-- 头像和基本信息 -->
 			<view class="guide-header">
 				<image :src="guide.avatar" mode="aspectFill" class="avatar"></image>
-				<view class="" style="display: flex; flex-direction: column;">
-					<view class="guide-name">{{ guide.wizardName }}</view>
+				<view class="">
+					<view class="guide-name">
+						<text class="guide-name">
+							{{ guide.wizardName }}
+						</text>
+					</view>
 					<view class="guide-tags">
-						<text class="tag">已认证</text>
-						<text class="tag">五级美食向导</text>
+						<text class="tag" v-if="guide.isStatus">已认证</text>
+						<text class="tag">{{ guide.level }}级{{ guideTypeName }}向导</text>
 					</view>
 				</view>
 			</view>
@@ -40,7 +44,7 @@
 					<view class="info-content">
 						<view class="info-row">
 							<text class="label">性别：</text>
-							<text class="value">{{ guide.sex }}</text>
+							<text class="value">{{ guide.sex === 1 ? '男' : '女' }}</text>
 						</view>
 						<view class="info-row">
 							<text class="label">身高：</text>
@@ -73,7 +77,8 @@
 			<!-- 我的相册 -->
 			<view class="photo-album">
 				<view class="info-title">相册</view>
-				<scroll-view class="album-grid" scroll-x="true" show-scrollbar="false" v-if="guide.photos.length > 0">
+				<scroll-view class="album-grid" scroll-x="true" show-scrollbar="false"
+					v-if="guide.photos && guide.photos.length > 0">
 					<image v-for="(photo, index) in guide.photos" :key="index" :src="photo" mode="aspectFill"
 						class="album-photo" @click="previewPhoto(index)"></image>
 				</scroll-view>
@@ -90,263 +95,274 @@
 </template>
 
 <script>
-	export default {
-		name: "GuideHomepage",
-		data() {
-			return {
-				// 轮播图数据
-				swiperImages: [
-					'#',
-					'#',
-					'#'
-				],
+export default {
+	name: "GuideHomepage",
+	data() {
+		return {
+			// 轮播图数据
+			swiperImages: [
+				'https://via.placeholder.com/750x300',
+				'https://via.placeholder.com/750x300/FF0000',
+				'https://via.placeholder.com/750x300/00FF00'
+			],
 
-				// 向导信息
-				guide: {
-					avatar: 'https://example.com/images/avatar.jpg',
-					name: '王小二',
-					gender: '女',
-					age: 30,
-					height: 168,
-					weight: 60,
-					phone: '14725836999',
-					introduction: '我是一名具有丰富导游经验的专业导游，熟悉各种旅游景点和旅游线路。我是一名具有丰富导游经验的专业导游，熟悉各种旅游景点和旅游线路。我是一名具有丰富导游经验的专业导游，熟悉各种旅游景点和旅游线路。',
-					photos: []
-				},
-				guideId: ''
-			}
-		},
-		onLoad(option) {
-			console.log(option, "ddddddddddddddd")
-			this.guideId = option.guideId || option.id;
-			this.guidedataGet();
-		},
-		methods: {
-			previewPhoto(index) {
-				uni.previewImage({
-					current: index,
-					urls: this.guide.photos
-				});
+			// 向导信息
+			guide: {
+				avatar: '', // 对应 headImage 或默认头像
+				wizardName: '', // 对应 nickName
+				sex: 0, // 性别
+				age: '', // 年龄
+				height: '', // 身高
+				weight: '', // 体重
+				phone: '', // 电话
+				signature: '', // 签名/自我介绍
+				photos: [], // 相册图片
+				isReal: false, // 是否实名认证
+				guideLevel: 0, // 向导等级
+				guideTypeName: '' // 向导类型名称
 			},
-
-			placeOrder(guide) {
-				uni.navigateTo({
-					url: `/pages/guide/pages/appointment?guideId=${guide.id}`
-				});
-				uni.showToast({
-					title: '即将跳转到订单页面',
-					icon: 'success'
-				});
-			},
-			navigateBack() {
-				uni.navigateBack({
-					delta: 1
-				})
-			},
-			guidedataGet() { //向导详情查询
-				this.$http({
-					url: "/guide/" + this.guideId,
-					method: "GET",
-				}).then((res) => {
-					this.guide = res
-					this.guide.photos = res.img.split(",");
-					console.log(this.guide.photos, "6666666666666")
-				})
-			},
-
+			guideId: '',
+			guideTypeName: '' // 向导类型名称（用于显示）
 		}
+	},
+	onLoad(option) {
+		console.log(option, "ddddddddddddddd")
+		this.guideId = option.guideId || option.id;
+		this.guidedataGet();
+	},
+	methods: {
+		previewPhoto(index) {
+			uni.previewImage({
+				current: index,
+				urls: this.guide.photos
+			});
+		},
+
+		placeOrder(guide) {
+			uni.navigateTo({
+				url: `/pages/guide/pages/appointment?guideId=${guide.id}`
+			});
+		},
+		navigateBack() {
+			uni.navigateBack({
+				delta: 1
+			})
+		},
+		guidedataGet() { //向导详情查询
+			this.$http({
+				url: "/guide/" + this.guideId,
+				method: "GET",
+			}).then((res) => {
+				console.log(res, "8888888888")
+				this.guide = res
+			}).catch(error => {
+				console.error("获取向导详情失败:", error);
+				uni.showToast({
+					title: '获取向导信息失败',
+					icon: 'none'
+				});
+			})
+		},
 	}
+}
 </script>
 
 <style scoped>
-	.guide-homepage {
-		background-color: #fff;
-		min-height: 100vh;
-	}
+.guide-homepage {
+	background-color: #fff;
+	min-height: 100vh;
+}
 
-	.fixed-title {
-		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		height: 180rpx;
-		line-height: 80rpx;
-		text-align: center;
-		font-size: 40rpx;
-		font-weight: bold;
-		color: #333;
-		background-color: #fff;
-		z-index: 999;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
+.fixed-title {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 180rpx;
+	line-height: 80rpx;
+	text-align: center;
+	font-size: 40rpx;
+	font-weight: bold;
+	color: #333;
+	background-color: #fff;
+	z-index: 999;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
 
-	.back-btn {
-		position: absolute;
-		left: 10rpx;
-		top: 130rpx;
-		transform: translateY(-50%);
-		width: 80rpx;
-		height: 80rpx;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
+.back-btn {
+	position: absolute;
+	left: 10rpx;
+	top: 130rpx;
+	transform: translateY(-50%);
+	width: 80rpx;
+	height: 80rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
 
-	.back-icon {
-		width: 18rpx;
-		height: 31rpx;
-	}
+.back-icon {
+	width: 18rpx;
+	height: 31rpx;
+}
 
-	.title {
-		margin-top: 90rpx;
-	}
+.title {
+	margin-top: 90rpx;
+}
 
-	/* 轮播图样式 */
-	.swiper {
-		margin-top: 180rpx;
-		width: 100%;
-		height: 600rpx;
-		border-radius: 20rpx;
-		margin-bottom: 20rpx;
-		overflow: hidden;
-	}
+/* 轮播图样式 */
+.swiper {
+	margin-top: 180rpx;
+	width: 100%;
+	height: 600rpx;
+	border-radius: 20rpx;
+	margin-bottom: 20rpx;
+	overflow: hidden;
+}
 
-	.swiper-image {
-		width: 100%;
-		height: 100%;
-	}
+.swiper-image {
+	width: 100%;
+	height: 100%;
+}
 
-	/* 向导信息容器 */
-	.guide-info-container {
-		position: relative;
-		top: -162rpx;
-		padding: 20rpx;
-		background-color: white;
-		border-radius: 40rpx;
-		margin-bottom: 20rpx;
-	}
+/* 向导信息容器 */
+.guide-info-container {
+	position: relative;
+	top: -162rpx;
+	padding: 20rpx;
+	background-color: white;
+	border-radius: 40rpx;
+	margin-bottom: 20rpx;
+}
 
-	/* 头像和基本信息 */
-	.guide-header {
-		display: flex;
-		align-items: center;
-		margin-bottom: 30rpx;
-	}
+/* 头像和基本信息 */
+.guide-header {
+	display: flex;
+	align-items: center;
+	margin-bottom: 30rpx;
+}
 
-	.avatar {
-		width: 100rpx;
-		height: 100rpx;
-		border-radius: 50%;
-		margin-right: 20rpx;
-		border: 2rpx solid #ddd;
-	}
+.avatar {
+	width: 100rpx;
+	height: 100rpx;
+	border-radius: 50%;
+	margin-right: 20rpx;
+	border: 2rpx solid #ddd;
+}
 
-	.guide-name {
-		font-size: 36rpx;
-		font-weight: bold;
-		color: #333;
-	}
+.guide-name {
+	font-size: 36rpx;
+	font-weight: bold;
+	color: #333;
+}
 
-	.guide-tags {
-		display: flex;
-		gap: 10rpx;
-		margin-top: 10rpx;
-	}
+.guide-tags {
+	display: flex;
+	gap: 10rpx;
+	margin-top: 10rpx;
+}
 
-	.tag {
-		padding: 4rpx 10rpx;
-		background-color: #f0f0f0;
-		border-radius: 10rpx;
-		font-size: 24rpx;
-		color: #666;
-	}
+.tag {
+	padding: 4rpx 10rpx;
+	background-color: #f0f0f0;
+	border-radius: 10rpx;
+	font-size: 24rpx;
+	color: #666;
+}
 
-	/* 个人资料 */
-	.personal-info {
-		margin-bottom: 30rpx;
-	}
+/* 个人资料 */
+.personal-info {
+	margin-bottom: 30rpx;
+}
 
-	.info-item {
-		display: flex;
-		flex-direction: row;
-		justify-content: flex-start;
-	}
+.info-item {
+	display: flex;
+	flex-direction: row;
+	justify-content: flex-start;
+}
 
-	.info-content {
-		display: flex;
-		flex-direction: column;
-	}
+.info-content {
+	display: flex;
+	flex-direction: column;
+}
 
-	.info-title {
-		font-size: 32rpx;
-		font-weight: bold;
-		color: #333;
-		margin-bottom: 15rpx;
-	}
+.info-title {
+	font-size: 32rpx;
+	font-weight: bold;
+	color: #333;
+	margin-bottom: 15rpx;
+}
 
-	.info-row {
-		display: flex;
-		margin-bottom: 15rpx;
-	}
+.info-row {
+	display: flex;
+	margin-bottom: 15rpx;
+}
 
-	.label {
-		font-size: 28rpx;
-		color: #666;
-		width: 120rpx;
-	}
+.label {
+	font-size: 28rpx;
+	color: #666;
+	width: 120rpx;
+}
 
-	.value {
-		font-size: 28rpx;
-		color: #333;
-		flex: 1;
-	}
+.value {
+	font-size: 28rpx;
+	color: #333;
+	flex: 1;
+}
 
-	/* 自我介绍 */
-	.self-introduction {
-		margin-bottom: 30rpx;
-	}
+/* 自我介绍 */
+.self-introduction {
+	margin-bottom: 30rpx;
+}
 
-	.introduction-text {
-		font-size: 28rpx;
-		color: #666;
-		line-height: 1.5;
-	}
+.introduction-text {
+	font-size: 28rpx;
+	color: #666;
+	line-height: 1.5;
+}
 
-	/* 我的相册 */
-	.photo-album {
-		margin-bottom: 30rpx;
-	}
+/* 我的相册 */
+.photo-album {
+	margin-bottom: 30rpx;
+}
 
-	.album-grid {
-		display: flex;
-		flex-direction: row;
-		margin-top: 15rpx;
-		white-space: nowrap;
-	}
+.album-grid {
+	display: flex;
+	flex-direction: row;
+	margin-top: 15rpx;
+	white-space: nowrap;
+}
 
-	.album-photo {
-		width: 250rpx;
-		height: 300rpx;
-		border-radius: 10rpx;
-		margin-right: 10rpx;
-	}
+.album-photo {
+	width: 250rpx;
+	height: 300rpx;
+	border-radius: 10rpx;
+	margin-right: 10rpx;
+}
 
-	.order-button {
-		text-align: center;
-		margin-top: 20rpx;
-	}
+.no-photo {
+	font-size: 28rpx;
+	color: #999;
+	text-align: center;
+	padding: 20rpx 0;
+}
 
-	.btn-order {
-		width: 350rpx;
-		height: 70rpx;
-		background-color: #333;
-		color: white;
-		font-size: 32rpx;
-		border-radius: 40rpx;
-		line-height: 70rpx;
-		border: none;
-		margin: 20rpx auto;
-	}
+.order-button {
+	text-align: center;
+	margin-top: 20rpx;
+}
+
+.btn-order {
+	width: 350rpx;
+	height: 70rpx;
+	background-color: #333;
+	color: white;
+	font-size: 32rpx;
+	border-radius: 40rpx;
+	line-height: 70rpx;
+	border: none;
+	margin: 20rpx auto;
+}
 </style>

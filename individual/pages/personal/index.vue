@@ -5,7 +5,8 @@
             <view class="avatar-title">
                 <text class="label">头像</text>
                 <image-upload :maxCount="1" :thumbSize="60" :onSuccess="handleAvatarUpload">
-                    <image class="avatar-img" :src="avatarUrl || '/individual/static/img/photo1.jpg'"
+                    <image class="avatar-img"
+                        :src="formInfo.avatarUrl || userInfo.headImage || '/individual/static/img/defaultAvatar.png'"
                         mode="aspectFill" />
                 </image-upload>
             </view>
@@ -15,7 +16,7 @@
         <!-- 姓名 -->
         <view class="info-item">
             <text class="label">姓名</text>
-            <input class="value" v-model="name" placeholder="请输入姓名" />
+            <input class="value" v-model="formInfo.userName" placeholder="请输入姓名" />
         </view>
 
         <!-- 性别 -->
@@ -23,8 +24,8 @@
             <view class="avatar-title">
                 <text class="label">性别</text>
                 <view class="uni-list-cell-db">
-                    <picker @change="bindGenderChange" :value="genderIndex" :range="genderArray">
-                        <view class="uni-input">{{ genderArray[genderIndex] }}</view>
+                    <picker @change="bindGenderChange" :value="formInfo.sex" :range="genderArray">
+                        <view class="uni-input">{{ genderArray[formInfo.sex] }}</view>
                     </picker>
                 </view>
             </view>
@@ -35,8 +36,9 @@
         <view class="info-item">
             <view class="avatar-title">
                 <text class="label">年龄</text>
-                <picker mode="date" :value="date" :start="startDate" :end="endDate" @change="bindDateChange">
-                    <view class="uni-input">{{ age }}岁</view>
+                <picker mode="date" :value="formInfo.birthday" :start="startDate" :end="endDate"
+                    @change="bindDateChange">
+                    <view class="uni-input">{{ formInfo.age }}岁</view>
                 </picker>
             </view>
             <image class="arrow-icon" src="/individual/static/icon/right.png" />
@@ -45,19 +47,19 @@
         <!-- 身高 -->
         <view class="info-item">
             <text class="label">身高</text>
-            <input class="value" v-model="height" placeholder="请输入身高" />
+            <input class="value" v-model="formInfo.height" placeholder="请输入身高" />
         </view>
 
         <!-- 体重 -->
         <view class="info-item">
             <text class="label">体重</text>
-            <input class="value" v-model="weight" placeholder="请输入体重" />
+            <input class="value" v-model="formInfo.weight" placeholder="请输入体重" />
         </view>
 
         <!-- 自我介绍 -->
         <view class="info-item">
             <text class="label">自我介绍</text>
-            <textarea style="height: 200rpx;" class="value" v-model="introduction" :maxlength="100"
+            <textarea style="height: 200rpx;" class="value" v-model="formInfo.introduction" :maxlength="100"
                 placeholder="请输入自我介绍"></textarea>
         </view>
 
@@ -66,8 +68,8 @@
             <view class="avatar-title">
                 <text class="label">向导标签</text>
                 <view class="uni-list-cell-db">
-                    <picker @change="bindTagChange" :value="tagIndex" :range="tagArray">
-                        <view class="uni-input">{{ tagArray[tagIndex] }}</view>
+                    <picker @change="bindTagChange" :value="formInfo.tagIndex" :range="tagArray">
+                        <view class="uni-input">{{ tagArray[formInfo.tagIndex] }}</view>
                     </picker>
                 </view>
             </view>
@@ -79,7 +81,7 @@
             <text class="section-title">我的相册</text>
             <view class="album-container">
                 <!-- 已上传的图片 -->
-                <view v-for="(image, index) in albumImages" :key="index" class="album-item">
+                <view v-for="(image, index) in formInfo.albumImages" :key="index" class="album-item">
                     <image class="album-img" :src="image" mode="aspectFill" />
                     <view class="delete-btn" @click="removeAlbumImage(index)">
                         <text class="delete-text">×</text>
@@ -87,8 +89,7 @@
                 </view>
 
                 <!-- 上传按钮（根据剩余数量显示） -->
-                <image-upload  :maxCount="1" :thumbSize="120"
-                    :onSuccess="(file, res) => handleAlbumUpload(res)">
+                <image-upload :maxCount="1" :thumbSize="120" :onSuccess="(file, res) => handleAlbumUpload(res)">
                     <view class="add-btn">
                         <text class="add-text">+</text>
                     </view>
@@ -97,9 +98,9 @@
         </view>
 
         <!-- 提交 -->
-         <button class="subBth" :class="{ active: isFormValid }" @click="submit()" :disabled="!isFormValid">
+        <button class="subBth" :class="{ active: isFormValid }" @click="submit()" :disabled="!isFormValid">
             提交
-         </button>
+        </button>
     </view>
 </template>
 
@@ -107,21 +108,28 @@
 export default {
     data() {
         return {
-            avatarUrl: '',
-            name: '王小二',
-            genderArray: ['男', '女'],
-            genderIndex: 1, // 默认选中"女"
-            date: '1994-11-10',
-            age: 30,
-            height: '160',
-            weight: '60',
-            introduction: '这是一段自我介绍这是一段自我介绍这是一段自我介绍这是一段自我介绍这是一段自我介绍这是一段自我介绍这是一段自我介绍这是一段自我介绍',
-            tagArray: ['景点向导', '美食向导', '娱乐向导'],
-            tagIndex: 1, // 默认选中"美食向导"
-            albumImages: [] // 相册图片数组
+            // 表单数据
+            formInfo: {
+                avatarUrl: '',
+                userName: '',
+                sex: 0,
+                birthday: '',
+                age: '',
+                height: '',
+                weight: '',
+                introduction: '',
+                tagIndex: 0,
+                albumImages: []
+            },
+            genderArray: ['女', '男'],
+            tagArray: ['景点向导', '美食向导', '娱乐向导']
         }
     },
     computed: {
+        // 获取向导个人信息
+        userInfo() {
+            return this.userStore.userInfo;
+        },
         startDate() {
             return '1950-01-01';
         },
@@ -129,49 +137,63 @@ export default {
             const now = new Date();
             return `${now.getFullYear() - 18}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}`;
         },
-        // 计算还可以上传的图片数量（最多5张）
-        remainingUploads() {
-            return Math.max(0, 5 - this.albumImages.length);
-        },
         // 表单验证：检查必填项是否完整
         isFormValid() {
             return (
-                this.avatarUrl && 
-                this.name.trim() && 
-                this.height && 
-                this.weight && 
-                this.introduction.trim()
+                (this.formInfo.avatarUrl || this.userInfo.headImage) &&
+                this.formInfo.userName.trim() &&
+                this.formInfo.height &&
+                this.formInfo.weight &&
+                this.formInfo.introduction.trim()
             );
         }
     },
+    onLoad() {
+        // 初始化表单数据
+        this.initFormData();
+        console.log(this.userInfo);
+    },
     methods: {
+        initFormData() {
+            // 根据userInfo初始化表单
+            this.formInfo.avatarUrl = this.userInfo.headImage || '';
+            this.formInfo.userName = this.userInfo.userName || '';
+            this.formInfo.sex = this.userInfo.sex || 0;
+
+            // 设置向导标签
+            if (this.userInfo.guideTypeName) {
+                const index = this.tagArray.findIndex(tag => tag === this.userInfo.guideTypeName);
+                this.formInfo.tagIndex = index >= 0 ? index : 0;
+            }
+        },
+
         handleAvatarUpload(file, res) {
             console.log('头像上传成功:', res);
-            this.avatarUrl = res.data.originUrl;
+            this.formInfo.avatarUrl = res.data.originUrl;
         },
         handleAlbumUpload(res) {
             console.log('相册上传成功:', res);
             const imageUrl = res.data.originUrl;
             if (imageUrl) {
-                this.albumImages.push(imageUrl);
+                this.formInfo.albumImages.push(imageUrl);
             }
         },
         removeAlbumImage(index) {
             // 删除指定索引的图片
-            this.albumImages.splice(index, 1);
+            this.formInfo.albumImages.splice(index, 1);
         },
         bindGenderChange(e) {
-            this.genderIndex = e.detail.value;
+            this.formInfo.sex = e.detail.value;
         },
         bindDateChange(e) {
-            this.date = e.detail.value;
+            this.formInfo.birthday = e.detail.value;
             // 计算年龄
-            const birthYear = new Date(this.date).getFullYear();
+            const birthYear = new Date(this.formInfo.birthday).getFullYear();
             const currentYear = new Date().getFullYear();
-            this.age = currentYear - birthYear;
+            this.formInfo.age = currentYear - birthYear;
         },
         bindTagChange(e) {
-            this.tagIndex = e.detail.value;
+            this.formInfo.tagIndex = e.detail.value;
         },
         submit() {
             if (!this.isFormValid) {
@@ -184,19 +206,19 @@ export default {
 
             // 构造提交数据
             const submitData = {
-                avatarUrl: this.avatarUrl,
-                name: this.name,
-                gender: this.genderArray[this.genderIndex],
-                age: this.age,
-                height: this.height,
-                weight: this.weight,
-                introduction: this.introduction,
-                guideTag: this.tagArray[this.tagIndex],
-                albumImages: this.albumImages
+                avatarUrl: this.formInfo.avatarUrl,
+                userName: this.formInfo.userName,
+                sex: this.formInfo.sex,
+                age: this.formInfo.age,
+                height: this.formInfo.height,
+                weight: this.formInfo.weight,
+                introduction: this.formInfo.introduction,
+                guideTag: this.tagArray[this.formInfo.tagIndex],
+                albumImages: this.formInfo.albumImages
             };
 
             console.log('提交数据:', submitData);
-            
+
             // 这里可以调用实际的提交接口
             uni.showToast({
                 title: '提交成功',

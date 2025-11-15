@@ -136,7 +136,12 @@ export default {
                 data: data
             }).then(res => {
                 console.log('提交成功', res);
-                uni.showToast({ title: '提交成功', icon: 'success' });
+                uni.showToast({ title: '提交成功，等待审核', icon: 'success' });
+                setTimeout(() => {
+                    uni.navigateBack({
+                        delta: 1,
+                    });
+                }, 1500);
             }).catch(err => {
                 console.error('提交失败', err);
                 uni.showToast({ title: '提交失败，请稍后重试', icon: 'none' });

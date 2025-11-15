@@ -495,6 +495,10 @@ export default {
 
 		// 支付
 		onPay() {
+			console.log(this.guideId, 'guideId')
+			uni.showLoading({
+				title: '正在创建订单...'
+			});
 			// 创建订单
 			this.$http({
 				url: "/order/create",
@@ -510,6 +514,7 @@ export default {
 					destLng: this.destLng, // 目的地经度
 				}
 			}).then(res => {
+				uni.hideLoading();
 				console.log(res)
 				// 创建订单成功，打开支付方式选择弹窗
 				this.showPayMethodSelector(res.orderNo);
