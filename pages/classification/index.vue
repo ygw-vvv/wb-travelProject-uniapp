@@ -36,7 +36,7 @@
 									</view>
 
 									<!-- 按钮 -->
-									<view class="order-btn" @click.stop="navigateToOrder(item)">查看详情</view>
+									<!-- <view class="order-btn" @click.stop="navigateToOrder(item)">查看详情</view> -->
 								</view>
 							</view>
 
@@ -291,17 +291,17 @@ export default {
 .card-item {
 	width: 340rpx;
 	height: 400rpx;
-	background-color: #fff;
 	border-radius: 16rpx;
 	margin-bottom: 20rpx;
 	position: relative;
 	overflow: hidden;
 	box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+	border: 1px solid red;
 }
 
 .card-bg {
+	position: absolute;
 	width: 100%;
-	height: 260rpx;
 }
 
 .label-badge {

@@ -25,12 +25,19 @@
         </view>
         <view class="order-info">
           <text class="info-label">订单金额：</text>
-          <text class="info-value">¥{{ order.price }}</text>
+          <text class="info-value">¥{{ order.price/100 }}</text>
         </view>
 
-        <view class="order-info">
+        <view class="order-info" style="padding-bottom: 30rpx;">
           <text class="info-label">目的地：</text>
           <text class="info-value">{{ order.destination || '暂无' }}</text>
+        </view>
+
+
+        <view class="order-info order-btn" v-if="order.status === 2">
+          <view class="" style="margin: 0 auto;">
+            进入群聊
+          </view>
         </view>
       </view>
 
@@ -105,13 +112,16 @@ export default {
       if (statusValue !== null) {
         filter.status = statusValue;
       }
-
+      uni.showLoading({
+        title: '加载中...'
+      });
       this.$http({
         url: '/order/my/list',
         method: 'GET',
         data: filter
       }).then(res => {
         if (res && res.length >= 0) {
+          uni.hideLoading();
           if (refresh) {
             // 下拉刷新时替换数据
             this.orderList = [...res];
@@ -256,7 +266,7 @@ export default {
 .order-item {
   background-color: white;
   margin: 20rpx;
-  padding: 30rpx;
+  /* padding: 30rpx; */
   border-radius: 20rpx;
   position: relative;
 }
@@ -273,6 +283,7 @@ export default {
   color: #333;
   font-weight: bold;
   font-family: Microsoft YaHei;
+  padding: 5rpx 13rpx;
 }
 
 .order-status {
@@ -312,6 +323,9 @@ export default {
 .order-info {
   display: flex;
   margin-bottom: 10rpx;
+  padding: 0 13rpx;
+  gap: 20rpx;
+  
 }
 
 .info-label {
@@ -340,5 +354,18 @@ export default {
   padding: 20rpx 0;
   color: #999;
   font-size: 26rpx;
+}
+
+.order-btn {
+  background-color: #14AD79;
+  color: #fff;
+  font-size: 24rpx;
+  font-weight: bold;
+  border-radius: 0 0 20rpx 20rpx;
+  line-height: 70rpx;
+  width: 691rpx;
+  height: 70rpx;
+  text-align: center;
+  margin-top: 20rpx;
 }
 </style>

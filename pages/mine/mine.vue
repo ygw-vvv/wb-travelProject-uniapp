@@ -104,7 +104,7 @@
 			</view>
 
 			<view class="linkitem" @click="onGuide()" v-if="!userInfo.isWizard">
-				<view style="display: flex;align-items: center;" >
+				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/icon/guide.png" />
 					<view class="name">向导入驻</view>
 				</view>
@@ -325,7 +325,7 @@ page {
 
 .mine {
 	.linkcontent {
-		margin-top: 40rpx;
+		margin-top: 20rpx;
 		background: #fff;
 		border-radius: 20rpx;
 		padding: 10rpx 40rpx;
@@ -401,8 +401,8 @@ page {
 		}
 
 		.img {
-			width: 58rpx;
-			height: 68rpx;
+			width: 45rpx;
+			height: 55rpx;
 			margin: auto;
 		}
 

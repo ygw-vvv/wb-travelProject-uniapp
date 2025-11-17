@@ -1,17 +1,13 @@
 <template>
     <view class="container">
-        <!-- 固定标题栏 -->
-        <view class="fixed-title">
-            <view class="title">
-                江语客
-            </view>
-        </view>
-
         <!-- 内容区域 -->
         <view class="content-wrapper">
             <!-- 搜索框 -->
             <view class="search">
-                <uni-search-bar class="uni-mt-10" radius="12" placeholder="请输入搜索内容" clearButton="auto"
+                <view class="city">
+                    {{ currentCity || '暂无定位' }}
+                </view>
+                <uni-search-bar class="uni-mt-10 uni-search-bar" radius="12" placeholder="请输入搜索内容" clearButton="auto"
                     cancelButton="none" @confirm="handleSearch" background="#fff" />
             </view>
 
@@ -19,9 +15,12 @@
             <view class="banner">
                 <swiper :indicator-dots="true" :autoplay="true" :interval="3000" :duration="500" :circular="true"
                     style="border-radius: 16rpx; overflow: hidden;">
-                    <swiper-item v-for="(item, index) in bannerList" :key="index">
-                        <image :src="item.imageUrlReal" mode="aspectFill" class="banner-img"></image>
-                    </swiper-item>
+                    <view class="" v-if="bannerList.length > 0">
+                        <swiper-item v-for="(item, index) in bannerList" :key="index">
+                            <image :src="item.imageUrlReal" mode="aspectFill" class="banner-img"></image>
+                        </swiper-item>
+                    </view>
+
                 </swiper>
             </view>
 
@@ -47,7 +46,7 @@
 
             <!-- 通知栏 -->
             <view class="notification-bar">
-                <view class="notification-bar-bg">
+                <view class="notification-bar-bg" @click="navigateToAnnouncementList">
                     <view class="notification-left-img">
                         <image src="/static/icon/announcement.png" class="notification-icon-img" mode="aspectFit">
                         </image>
@@ -69,10 +68,9 @@
                         {{ tab.name }}
                     </view>
                 </view>
-
                 <!-- 内容区域 -->
                 <scroll-view class="content-scroll-container" scroll-y="true">
-                    <view class="content-container">
+                    <view class="content-container" v-if="currentItems.length > 0">
                         <view class="list-item" v-for="(item, index) in currentItems" :key="index"
                             @click="navigateToDetail(item)">
                             <view class="item-avatar">
@@ -93,6 +91,10 @@
                             </view>
                         </view>
                     </view>
+
+                    <view class="no-data" v-else>
+                        <image src="/static/icon/nodata.png"></image>
+                    </view>
                 </scroll-view>
             </view>
         </view>
@@ -106,7 +108,7 @@ export default {
             searchText: '',
             currentPage: 0,
             bannerList: [],
-            windowWidth: 375, // 默认值
+            windowWidth: 0,
             categoryPages: [],
             // 分类列表
             categoryList: [],
@@ -117,17 +119,24 @@ export default {
             ],
             activeTab: 0,
             // 推荐列表数据
-            recommendList: [],
+            recommendList: [
+            ],
             // 排行榜数据
-            rankingList: []
+            rankingList: [
+            ],
+            // 位置
+            currentCity: ''
         }
     },
     computed: {
         currentItems() {
-            return this.activeTab === 0 ? this.recommendList : this.rankingList;
+            return this.activeTab == 1 ? this.rankingList : this.recommendList;
         }
     },
     mounted() {
+        this.getRecommend();
+        this.getRanking();
+        // 获取窗口宽度
         uni.getSystemInfo({
             success: (res) => {
                 this.windowWidth = res.windowWidth;
@@ -136,21 +145,24 @@ export default {
         this.updateCategoryPages();
         this.getBanner();
         this.getCategories();
-        this.getRecommend();
+        // 获取当前位置
+        this.getLocation();
+
     },
     methods: {
 
-        // 切换tab
-        switchTab(index) {
-            this.activeTab = index;
-            // 根据tab索引调用对应的方法
-            if (index === 0) {
-                this.getRecommend();
-            } else if (index === 1) {
-                this.getRanking();
-            }
-        },
+        // 获取当前位置经纬度
+        getLocation() {
+            let that = this;
+            uni.getStorage({
+                key: 'cityName',
+                success: function (res) {
 
+                    console.log(res, 'cityName123333333333333333333333333333')
+                    that.currentCity = res.data;
+                }
+            })
+        },
         // 更新分类页面
         updateCategoryPages() {
             const itemsPerPage = 10;
@@ -170,7 +182,6 @@ export default {
         },
         // 获取banner数据
         getBanner() {
-            console.log('获取banner数据', this.userStore.userInfo.id)
             this.$http({
                 url: "/index/banner/list",
                 method: "POST"
@@ -178,33 +189,39 @@ export default {
                 this.bannerList = res
             })
         },
+
+        // 切换tab
+        switchTab(index) {
+            this.activeTab = index;
+            // console.log(this.aaa, '热门推荐向导')
+            if (index === 0) {
+                console.log('获取推荐数据')
+                this.getRecommend();
+            } else if (index === 1) {
+                console.log('获取排行榜数据')
+                this.getRanking();
+            }
+        },
         // 获取热门推荐向导
         getRecommend() {
-            if (this.recommendList.length > 0) {
-                return;
-            }
             this.$http({
                 url: "/index/guide/list",
                 method: "GET"
             }).then((res) => {
-                console.log(res, '热门推荐向导')
+                console.log(res)
                 this.recommendList = res;
-                this.$forceUpdate();
+                console.log(this.recommendList, '热门推荐向导')
+                this.$forceUpdate
             })
         },
         // 获取排行榜数据
         getRanking() {
-            if (this.rankingList.length > 0) {
-                return;
-            }
             this.$http({
                 url: "/guide/rank",
                 method: "GET"
             }).then((res) => {
                 this.rankingList = res.rows;
-                console.log(res, '排行榜数据');
-                // 强制更新计算属性
-                this.$forceUpdate();
+                console.log(res.rows, '排行榜数据');
             })
         },
 
@@ -248,6 +265,12 @@ export default {
             uni.navigateTo({
                 url: `/pages/guide/pages/guideDetails?title=${item.name}&type=${type}`
             });
+        },
+        // 跳转到公告列表
+        navigateToAnnouncementList() {
+            uni.navigateTo({
+                url: '/pages/announcement/list/index'
+            });
         }
     }
 }
@@ -274,10 +297,21 @@ export default {
     color: #333;
     background-color: #fff;
     z-index: 999;
+    display: flex;
+    padding: 0 30rpx;
+}
+
+.city {
+    font-size: 24rpx;
+    color: #666;
+    margin-right: 10rpx;
 }
 
 .title {
     margin-top: 100rpx;
+    position: absolute;
+    left: 0;
+    right: 0;
 }
 
 .content-wrapper {
@@ -288,14 +322,18 @@ export default {
 }
 
 .search {
-    margin-top: 110rpx;
     padding: 0 20rpx;
-
+    display: flex;
+    align-items: center;
 }
 
 :deep().uni-searchbar__box {
     box-shadow: 0 4rpx 0 rgba(105, 104, 104, 0.1);
     background: #fff;
+}
+
+.uni-searchbar {
+    width: 600rpx;
 }
 
 .banner {
@@ -363,8 +401,8 @@ export default {
 }
 
 .category-icon {
-    width: 80rpx;
-    height: 80rpx;
+    width: 72rpx;
+    height: 72rpx;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -373,12 +411,12 @@ export default {
 }
 
 .icon-img {
-    width: 80rpx;
-    height: 80rpx;
+    width: 72rpx;
+    height: 72rpx;
 }
 
 .category-text {
-    font-size: 24rpx;
+    font-size: 26rpx;
     color: #333;
     margin-top: 8rpx;
 }
@@ -393,11 +431,11 @@ export default {
     flex-direction: row;
     background: #F9F9F9;
     border-radius: 16rpx;
+    align-items: center;
 }
 
 .notification-left-img {
-    height: 86rpx;
-    border-right: 2px solid #DDDDDD;
+    border-right: 1px solid #DDDDDD;
     padding: 0 20rpx;
 }
 
@@ -455,23 +493,21 @@ export default {
 
 .tab-item {
     padding: 20rpx 0;
-    text-align: center;
     font-size: 28rpx;
     color: #666;
-    transition: all 0.3s;
-    margin-right: 40rpx;
+    margin-right: 60rpx;
     position: relative;
     box-sizing: border-box;
 }
 
-.tab-item.active {
+.active {
     color: #333;
     font-weight: bold;
     font-size: 32rpx;
 }
 
 .content-scroll-container {
-    height: auto;
+    min-height: 320rpx;
     flex: 1;
     overflow-y: auto;
 }
@@ -543,5 +579,16 @@ export default {
     color: white;
     border-radius: 20rpx;
     font-size: 22rpx;
+}
+
+.no-data {
+    width: 190rpx;
+    height: 160rpx;
+    margin: 100rpx auto;
+}
+
+.no-data image {
+    width: 100%;
+    height: 100%;
 }
 </style>

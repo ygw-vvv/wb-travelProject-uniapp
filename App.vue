@@ -101,6 +101,7 @@ export default {
 							console.log('获取城市编码成功', res);
 							let cityCode = res.result.ad_info.adcode;
 							uni.setStorageSync("cityCode", String.prototype.slice.call(cityCode, 0, 4));
+							uni.setStorageSync("cityName", res.result.ad_info.province + res.result.ad_info.city);
 						}).catch((err) => {
 							console.error('获取城市编码失败', err);
 							uni.showToast({

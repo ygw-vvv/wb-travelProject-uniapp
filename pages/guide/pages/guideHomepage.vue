@@ -31,15 +31,25 @@
 						</text>
 					</view>
 					<view class="guide-tags">
-						<text class="tag" v-if="guide.isStatus">已认证</text>
+						<text class="tag" v-if="guide.isStatus">
+							<image class="tag-icon" src="/static/image/certification.png" />
+							<view class="tag-text">已认证</view>
+						</text>
 						<text class="tag">{{ guide.level }}级{{ guideTypeName }}向导</text>
 					</view>
 				</view>
 			</view>
 
+			<!-- 个人资料 / 评价 Tab -->
+			<view class="info-tabs">
+				<view class="tab-item" :class="{ active: infoActive === 0 }" @click="switchInfoTab(0)">个人详情</view>
+				<view class="tab-item " style="margin-left: 30rpx;" :class="{ active: infoActive === 1 }"
+					@click="switchInfoTab(1)">评价 <text class="badge" v-if="comments.length">({{ comments.length
+					}})</text></view>
+			</view>
+
 			<!-- 个人资料 -->
-			<view class="personal-info">
-				<view class="info-title">个人资料</view>
+			<view v-if="infoActive === 0" class="personal-info">
 				<view class="info-item">
 					<view class="info-content">
 						<view class="info-row">
@@ -54,8 +64,6 @@
 							<text class="label">电话：</text>
 							<text class="value">{{ guide.phone }}</text>
 						</view>
-					</view>
-					<view class="info-content" style="margin-left: 80rpx;">
 						<view class="info-row">
 							<text class="label">年龄：</text>
 							<text class="value">{{ guide.age }}</text>
@@ -65,17 +73,49 @@
 							<text class="value">{{ guide.weight }}kg</text>
 						</view>
 					</view>
+				 
 				</view>
 			</view>
 
+			<!-- 评价列表 -->
+			<view v-else class="reviews-section">
+				<view class="info-title">
+					<view class="">评价 ({{ comments.length }}) </view>
+					<view class="dropdown" @click="navigateToAllEvaluate">
+						<view class="">全部</view>
+						<image class="dropdown-icon" src="/static/icon/right.png" />
+					</view>
+				</view>
+				<view v-if="comments && comments.length > 0" class="reviews-list">
+					<view class="review-item" v-for="(c, idx) in comments" :key="idx">
+						<view class="review-left">
+							<image :src="c.avatar || '/static/default-avatar.png'" class="review-avatar"
+								mode="aspectFill"></image>
+						</view>
+						<view class="review-right">
+							<view class="review-header">
+								<text class="review-name">{{ c.nickName || c.name || '匿名' }}</text>
+								<text class="review-date">{{ c.createTime ? formatDate(c.createTime) : '' }}</text>
+							</view>
+							<view class="review-rating">
+								<uni-rate :readonly="true" :value="c.rating" allow-half />
+							</view>
+
+							<text class="review-content">{{ c.content || c.comment || '暂无评价内容' }}</text>
+						</view>
+					</view>
+				</view>
+				<view v-else class="no-reviews">暂无评价</view>
+			</view>
+
 			<!-- 自我介绍 -->
-			<view class="self-introduction">
+			<view class="self-introduction" v-if="infoActive === 0">
 				<view class="info-title">自我介绍</view>
-				<text class="introduction-text">{{ guide.description }}</text>
+				<text class="introduction-text">{{ guide.description || guide.signature || guide.introduction }}</text>
 			</view>
 
 			<!-- 我的相册 -->
-			<view class="photo-album">
+			<view class="photo-album" v-if="infoActive === 0">
 				<view class="info-title">相册</view>
 				<scroll-view class="album-grid" scroll-x="true" show-scrollbar="false"
 					v-if="guide.photos && guide.photos.length > 0">
@@ -87,7 +127,7 @@
 			</view>
 
 			<!-- 立即下单按钮 -->
-			<view class="order-button">
+			<view class="order-button" v-if="infoActive === 0">
 				<view class="btn-order" @click="placeOrder(guide)">立即下单</view>
 			</view>
 		</view>
@@ -122,7 +162,24 @@ export default {
 				guideTypeName: '' // 向导类型名称
 			},
 			guideId: '',
-			guideTypeName: '' // 向导类型名称（用于显示）
+			guideTypeName: '', // 向导类型名称（用于显示）
+			infoActive: 0, // 0 个人详情, 1 评价
+			comments: [
+				{
+					avatar: 'https://via.placeholder.com/100',
+					nickName: '用户A',
+					createTime: 1633046400000,
+					content: '服务非常好，时间也很方便！',
+					rating: 4.5
+				},
+				{
+					avatar: 'https://via.placeholder.com/100/0000FF',
+					nickName: '用户B',
+					createTime: 1633132800000,
+					content: '向导很专业，但是价格有点高。',
+					rating: 3.5
+				}
+			]
 		}
 	},
 	onLoad(option) {
@@ -148,13 +205,13 @@ export default {
 				delta: 1
 			})
 		},
-		guidedataGet() { //向导详情查询
+		guidedataGet() {
 			this.$http({
 				url: "/guide/" + this.guideId,
 				method: "GET",
 			}).then((res) => {
 				console.log(res, "8888888888")
-				this.guide = res
+				this.guide = res || {};
 			}).catch(error => {
 				console.error("获取向导详情失败:", error);
 				uni.showToast({
@@ -162,6 +219,37 @@ export default {
 					icon: 'none'
 				});
 			})
+		},
+		// 切换个人资料/评价 tab
+		switchInfoTab(index) {
+			if (this.infoActive === index) return;
+			this.infoActive = index;
+			if (index === 1 && (!this.comments || this.comments.length === 0)) {
+				this.fetchComments();
+			}
+		},
+		fetchComments() {
+			this.$http({
+				url: `/tripEvaluation/list/${this.guideId}`,
+				method: "GET"
+			}).then((res) => {
+				console.log(res, "9999999999")
+				this.comments = res?.rows || [];
+			}).catch(() => {
+			})
+		},
+		formatDate(ts) {
+			if (!ts) return '';
+			const d = new Date(ts);
+			const y = d.getFullYear();
+			const m = String(d.getMonth() + 1).padStart(2, '0');
+			const day = String(d.getDate()).padStart(2, '0');
+			return `${y}-${m}-${day}`;
+		},
+		navigateToAllEvaluate() {
+			uni.navigateTo({
+				url: `/pages/guide/pages/allEvaluate?guideId=${this.guideId}`
+			});
 		},
 	}
 }
@@ -231,7 +319,7 @@ export default {
 .guide-info-container {
 	position: relative;
 	top: -162rpx;
-	padding: 20rpx;
+	padding:0 50rpx 0 50rpx;
 	background-color: white;
 	border-radius: 40rpx;
 	margin-bottom: 20rpx;
@@ -265,11 +353,48 @@ export default {
 }
 
 .tag {
+	width: 136rpx;
+	height: 40rpx;
 	padding: 4rpx 10rpx;
 	background-color: #f0f0f0;
 	border-radius: 10rpx;
 	font-size: 24rpx;
 	color: #666;
+	display: flex;
+	align-items: center;
+	gap: 4rpx;
+}
+
+.tag-icon{
+	width: 26rpx;
+	height: 20rpx;
+}
+
+/* 新增：tabs 样式 */
+.info-tabs {
+	display: flex;
+	gap: 30rpx;
+	align-items: center;
+	margin-top: 10rpx;
+	margin-bottom: 20rpx;
+}
+
+.tab-item {
+	text-align: center;
+	height: 40rpx;
+	line-height: 40rpx;
+	font-size: 32rpx;
+	color: #666;
+	padding-bottom: 8rpx;
+	cursor: pointer;
+	font-weight: bold;
+}
+
+.tab-item.active {
+	height: 40rpx;
+	color: #333;
+	font-weight: bold;
+	border-bottom: 4rpx solid #333;
 }
 
 /* 个人资料 */
@@ -285,25 +410,28 @@ export default {
 
 .info-content {
 	display: flex;
-	flex-direction: column;
+	flex-direction: row;
+	flex-wrap: wrap;
 }
 
 .info-title {
-	font-size: 32rpx;
-	font-weight: bold;
+	font-size: 30rpx;
 	color: #333;
 	margin-bottom: 15rpx;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
 }
 
 .info-row {
 	display: flex;
 	margin-bottom: 15rpx;
+	width: 314rpx;
 }
 
 .label {
 	font-size: 28rpx;
 	color: #666;
-	width: 120rpx;
 }
 
 .value {
@@ -364,5 +492,91 @@ export default {
 	line-height: 70rpx;
 	border: none;
 	margin: 20rpx auto;
+}
+
+/* 评分/评论样式 */
+.reviews-section {
+	margin-bottom: 30rpx;
+}
+
+.reviews-list {
+	display: flex;
+	flex-direction: column;
+	gap: 20rpx;
+}
+
+.review-item {
+	display: flex;
+	gap: 20rpx;
+	padding: 10rpx 0;
+	border-bottom: 1rpx solid #f0f0f0;
+}
+
+.review-left {
+	width: 100rpx;
+}
+
+.review-avatar {
+	width: 80rpx;
+	height: 80rpx;
+	border-radius: 40rpx;
+}
+
+.review-right {
+	flex: 1;
+}
+
+.review-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 8rpx;
+}
+
+.review-name {
+	font-size: 28rpx;
+	color: #333;
+	font-weight: 600;
+}
+
+.review-date {
+	font-size: 22rpx;
+	color: #999;
+}
+
+.review-content {
+	font-size: 26rpx;
+	color: #666;
+	line-height: 1.5;
+}
+
+.no-reviews {
+	text-align: center;
+	color: #999;
+	padding: 20rpx 0;
+	font-size: 26rpx;
+}
+
+.badge {
+	font-size: 24rpx;
+	color: #999;
+	margin-left: 6rpx;
+}
+
+.dropdown {
+	width: 80rpx;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	color: #999;
+	font-size: 26rpx;
+}
+
+
+.dropdown-icon {
+	width: 13rpx;
+	height: 23rpx;
+	margin-right: 10rpx;
 }
 </style>
