@@ -27,11 +27,13 @@
 
             <!-- 分类导航 -->
             <view class="category-nav">
-                <swiper class="category-swiper" :indicator-dots="true" :autoplay="false" :circular="false" :current="currentPage" @change="onCategoryChange">
+                <swiper class="category-swiper" :indicator-dots="true" :autoplay="false" :circular="false"
+                    :current="currentPage" @change="onCategoryChange">
                     <swiper-item v-for="(page, pageIndex) in categoryPages" :key="pageIndex">
                         <view class="category-grid">
                             <view class="category-row" v-for="(row, rowIndex) in page" :key="rowIndex">
-                                <view class="category-item" v-for="(item, index) in row" :key="index" @click="goToCategory(item)">
+                                <view class="category-item" v-for="(item, index) in row" :key="index"
+                                    @click="goToCategory(item)">
                                     <view class="category-icon">
                                         <image :src="item.icon" class="icon-img" mode="aspectFit"></image>
                                     </view>
@@ -71,7 +73,8 @@
                 <!-- 内容区域 -->
                 <scroll-view class="content-scroll-container" scroll-y="true">
                     <view class="content-container">
-                        <view class="list-item" v-for="(item, index) in currentItems" :key="index" @click="navigateToDetail(item)">
+                        <view class="list-item" v-for="(item, index) in currentItems" :key="index"
+                            @click="navigateToDetail(item)">
                             <view class="item-avatar">
                                 <image :src="item.avatar" mode="aspectFill" class="avatar-img"></image>
                             </view>
@@ -84,7 +87,7 @@
                                 </view>
                                 <view class="item-tags">
                                     <view class="tag-item">
-                                        {{ item.wizardTypeName}}
+                                        {{ item.wizardTypeName }}
                                     </view>
                                 </view>
                             </view>
@@ -132,11 +135,23 @@ export default {
         });
         this.updateCategoryPages();
         this.getBanner();
-        this.getRecommend();
-        this.getRanking();
         this.getCategories();
+        this.getRecommend();
     },
     methods: {
+
+        // 切换tab
+        switchTab(index) {
+            this.activeTab = index;
+            // 根据tab索引调用对应的方法
+            if (index === 0) {
+                this.getRecommend();
+            } else if (index === 1) {
+                this.getRanking();
+            }
+        },
+
+        // 更新分类页面
         updateCategoryPages() {
             const itemsPerPage = 10;
             const pages = [];
@@ -165,21 +180,31 @@ export default {
         },
         // 获取热门推荐向导
         getRecommend() {
+            if (this.recommendList.length > 0) {
+                return;
+            }
             this.$http({
                 url: "/index/guide/list",
                 method: "GET"
             }).then((res) => {
-                this.recommendList = res
+                console.log(res, '热门推荐向导')
+                this.recommendList = res;
+                this.$forceUpdate();
             })
         },
         // 获取排行榜数据
         getRanking() {
+            if (this.rankingList.length > 0) {
+                return;
+            }
             this.$http({
                 url: "/guide/rank",
                 method: "GET"
             }).then((res) => {
-                this.rankingList = res.rows
-                console.log(res, '排行榜数据')
+                this.rankingList = res.rows;
+                console.log(res, '排行榜数据');
+                // 强制更新计算属性
+                this.$forceUpdate();
             })
         },
 
@@ -215,10 +240,6 @@ export default {
         // 指示器点击功能
         scrollToPage(index) {
             this.currentPage = index;
-        },
-
-        switchTab(index) {
-            this.activeTab = index;
         },
 
         goToCategory(item) {
@@ -294,6 +315,7 @@ export default {
     overflow: hidden;
     margin-left: 20rpx;
 }
+
 .category-swiper {
     width: 100%;
     height: 240rpx;
@@ -438,13 +460,14 @@ export default {
     color: #666;
     transition: all 0.3s;
     margin-right: 40rpx;
+    position: relative;
+    box-sizing: border-box;
 }
 
 .tab-item.active {
     color: #333;
     font-weight: bold;
     font-size: 32rpx;
-    position: relative;
 }
 
 .content-scroll-container {
@@ -521,4 +544,4 @@ export default {
     border-radius: 20rpx;
     font-size: 22rpx;
 }
-</style>.category-row
+</style>
