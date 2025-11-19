@@ -25,7 +25,7 @@
         </view>
         <view class="order-info">
           <text class="info-label">订单金额：</text>
-          <text class="info-value">¥{{ order.price/100 }}</text>
+          <text class="info-value">¥{{ order.price / 100 }}</text>
         </view>
 
         <view class="order-info" style="padding-bottom: 30rpx;">
@@ -171,20 +171,21 @@ export default {
     },
 
     navigateToDetail(order) {
+      console.log(order);
       uni.navigateTo({
-        url: '/order/pages/list/detailed?orderCode=' + order.orderCode
+        url: '/order/pages/list/detailed?orderNo=' + order.orderNo + '&status=' + order.status
       });
     },
 
     getStatusClass(status) {
       switch (status) {
-        case 0:
+        case "0":
           return 'status-unpaid';
-        case 2:
+        case "2":
           return 'status-processing';
-        case 3:
+        case "3":
           return 'status-completed';
-        case 4:
+        case "4":
           return 'status-cancelled';
         default:
           return '';
@@ -193,13 +194,13 @@ export default {
 
     getStatusName(status) {
       switch (status) {
-        case 0:
+        case "0":
           return '未付款';
-        case 2:
+        case "2":
           return '进行中';
-        case 3:
+        case "3":
           return '已完成';
-        case 4:
+        case "4":
           return '已取消';
         default:
           return '';
@@ -325,7 +326,7 @@ export default {
   margin-bottom: 10rpx;
   padding: 0 13rpx;
   gap: 20rpx;
-  
+
 }
 
 .info-label {

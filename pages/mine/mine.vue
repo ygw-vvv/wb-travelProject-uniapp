@@ -132,6 +132,15 @@
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
+
+			<view class="linkitem">
+				<view style="display: flex;align-items: center;" @click="onPayPassword()">
+					<image class="img" src="/static/image/mine/16.png" />
+					<view class="name">支付密码</view>
+				</view>
+				<uni-icons class="arrow" type="right" size="16"></uni-icons>
+			</view>
+
 			<view class="linkitem" @click="onRealName()">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/3.png" />
@@ -311,6 +320,12 @@ export default {
 		onAlbum() {
 			uni.navigateTo({
 				url: "/individual/pages/album/index"
+			})
+		},
+
+		onPayPassword() {
+			uni.navigateTo({
+				url: "/individual/pages/paypassword/index"
 			})
 		},
 	},

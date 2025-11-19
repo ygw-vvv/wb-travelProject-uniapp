@@ -31,11 +31,11 @@
 						</text>
 					</view>
 					<view class="guide-tags">
-						<text class="tag" v-if="guide.isStatus">
+						<view class="tag">
 							<image class="tag-icon" src="/static/image/certification.png" />
-							<view class="tag-text">已认证</view>
-						</text>
-						<text class="tag">{{ guide.level }}级{{ guideTypeName }}向导</text>
+							<view class="tag-text" style="margin-left: 10rpx;">已认证</view>
+						</view>
+						<view class="tag">{{ guide.level }}级{{ guideTypeName }}向导</view>
 					</view>
 				</view>
 			</view>
@@ -73,7 +73,7 @@
 							<text class="value">{{ guide.weight }}kg</text>
 						</view>
 					</view>
-				 
+
 				</view>
 			</view>
 
@@ -89,16 +89,17 @@
 				<view v-if="comments && comments.length > 0" class="reviews-list">
 					<view class="review-item" v-for="(c, idx) in comments" :key="idx">
 						<view class="review-left">
-							<image :src="c.avatar || '/static/default-avatar.png'" class="review-avatar"
+							<image :src="c.userActive || '/static/default-avatar.png'" class="review-avatar"
 								mode="aspectFill"></image>
 						</view>
 						<view class="review-right">
 							<view class="review-header">
-								<text class="review-name">{{ c.nickName || c.name || '匿名' }}</text>
+								<text class="review-name">{{ c.targetName || '匿名' }}</text>
 								<text class="review-date">{{ c.createTime ? formatDate(c.createTime) : '' }}</text>
 							</view>
 							<view class="review-rating">
-								<uni-rate :readonly="true" :value="c.rating" allow-half />
+								<uni-rate :readonly="true" :value="c.score" :max="5" :size="20" allow-half
+									touchable="false" />
 							</view>
 
 							<text class="review-content">{{ c.content || c.comment || '暂无评价内容' }}</text>
@@ -164,28 +165,14 @@ export default {
 			guideId: '',
 			guideTypeName: '', // 向导类型名称（用于显示）
 			infoActive: 0, // 0 个人详情, 1 评价
-			comments: [
-				{
-					avatar: 'https://via.placeholder.com/100',
-					nickName: '用户A',
-					createTime: 1633046400000,
-					content: '服务非常好，时间也很方便！',
-					rating: 4.5
-				},
-				{
-					avatar: 'https://via.placeholder.com/100/0000FF',
-					nickName: '用户B',
-					createTime: 1633132800000,
-					content: '向导很专业，但是价格有点高。',
-					rating: 3.5
-				}
-			]
+			comments: []
 		}
 	},
 	onLoad(option) {
 		console.log(option, "ddddddddddddddd")
 		this.guideId = option.guideId || option.id;
 		this.guidedataGet();
+		this.fetchComments();
 	},
 	methods: {
 		previewPhoto(index) {
@@ -210,7 +197,6 @@ export default {
 				url: "/guide/" + this.guideId,
 				method: "GET",
 			}).then((res) => {
-				console.log(res, "8888888888")
 				this.guide = res || {};
 			}).catch(error => {
 				console.error("获取向导详情失败:", error);
@@ -224,13 +210,14 @@ export default {
 		switchInfoTab(index) {
 			if (this.infoActive === index) return;
 			this.infoActive = index;
-			if (index === 1 && (!this.comments || this.comments.length === 0)) {
+			if (index === 1) {
 				this.fetchComments();
 			}
 		},
 		fetchComments() {
+			console.log("获取评价列表", this.guideId);
 			this.$http({
-				url: `/tripEvaluation/list/${this.guideId}`,
+				url: '/tripEvaluation/list/' + this.guideId,
 				method: "GET"
 			}).then((res) => {
 				console.log(res, "9999999999")
@@ -319,7 +306,7 @@ export default {
 .guide-info-container {
 	position: relative;
 	top: -162rpx;
-	padding:0 50rpx 0 50rpx;
+	padding: 0 50rpx 0 50rpx;
 	background-color: white;
 	border-radius: 40rpx;
 	margin-bottom: 20rpx;
@@ -353,7 +340,7 @@ export default {
 }
 
 .tag {
-	width: 136rpx;
+	width: 120rpx;
 	height: 40rpx;
 	padding: 4rpx 10rpx;
 	background-color: #f0f0f0;
@@ -365,12 +352,11 @@ export default {
 	gap: 4rpx;
 }
 
-.tag-icon{
+.tag-icon {
 	width: 26rpx;
 	height: 20rpx;
 }
 
-/* 新增：tabs 样式 */
 .info-tabs {
 	display: flex;
 	gap: 30rpx;

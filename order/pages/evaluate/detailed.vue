@@ -11,23 +11,35 @@
 
         <!-- 星级评分 -->
         <view class="star-rating">
-            <view class="star-item" v-for="(star, index) in stars" :key="index" @click="selectStar(index)">
-                <image
-                    :src="star.selected ? '/order/static/ing/pentagram.png' : '/order/static/ing/pentagram_active.png'"
-                    class="star-icon" mode="aspectFit"></image>
+            <!-- 已评价订单：只读显示 -->
+            <view v-if="isEvaluated" class="stars-read-only">
+                <uni-rate :readonly="true" :value="selectedStar" :max="5" :size="60" />
+            </view>
+
+            <!-- 待评价订单：可编辑 -->
+            <view v-else class="stars-editable">
+                <uni-rate :readonly="false" :value="selectedStar" :max="5" :size="60" @change="onStarChange"
+                    allow-half />
             </view>
         </view>
 
         <!-- 评论输入框 -->
         <view class="comment-box">
-            <textarea v-model="comment" placeholder="请您对本次向导留言..." class="comment-input" maxlength="200" />
+            <textarea v-model="comment" :disabled="isEvaluated" placeholder="请您对本次向导留言..." class="comment-input"
+                maxlength="200" />
             <text class="comment-count">{{ comment.length }}/200</text>
         </view>
 
         <!-- 提交按钮 -->
-        <button class="submit-btn" @click="submitEvaluation" :disabled="!selectedStar || !comment.trim()">
+        <button class="submit-btn" @click="submitEvaluation" :disabled="isEvaluated || !selectedStar || !comment.trim()"
+            v-if="!isEvaluated">
             提交
         </button>
+
+        <!-- 已评价提示 -->
+        <view v-if="isEvaluated" class="evaluated-tip">
+            您已完成评价
+        </view>
     </view>
 </template>
 
@@ -35,25 +47,58 @@
 export default {
     data() {
         return {
-            stars: Array(5).fill(null).map(() => ({ selected: false })),
-            selectedStar: null,
+            selectedStar: 0,
             comment: '',
-            orderId: '885533', // 假设订单ID
-            guideId: '123456', // 假设向导ID
+            sn: '',
+            isEvaluated: false, // 标识是否已评价
+            orderStatus: '',    // 订单状态
+            orderId: '',        // 订单ID
+            guideId: ''         // 向导ID
         }
     },
+    onLoad(options) {
+        this.sn = options.orderNo;
+        console.log('订单编号:', this.sn);
+        this.orderStatus = options.status;
+        this.guideId = options.guideId;
+        console.log('向导ID:', this.guideId);
+
+        // 判断是否已评价
+        this.isEvaluated = this.orderStatus == 1
+
+        this.getEvaluateDetail();
+    },
     methods: {
-        selectStar(index) {
-            // 点击哪个星星就点亮它和它前面的所有星星
-            const newStars = [];
-            for (let i = 0; i < this.stars.length; i++) {
-                newStars.push({
-                    selected: i <= index
-                });
-            }
-            this.stars = newStars;
-            this.selectedStar = index + 1;
+        // 星级改变事件
+        onStarChange(e) {
+            this.selectedStar = e.value;
         },
+
+        // 获取评价详情
+        getEvaluateDetail() {
+            this.$http({
+                url: `/tripEvaluation/BySn/${this.sn}`,
+                method: 'POST'
+            }).then(res => {
+                console.log('获取评价详情成功:', res);
+                if (res) {
+                    const evaluate = res;
+                    this.selectedStar = evaluate.avgScore;
+                    this.comment = evaluate.content || '';
+                } else {
+                    uni.showToast({
+                        title: res.message || '获取评价详情失败',
+                        icon: 'none'
+                    });
+                }
+            }).catch(() => {
+                uni.showToast({
+                    title: '获取评价详情失败，请重试',
+                    icon: 'none'
+                });
+            });
+        },
+
         submitEvaluation() {
             if (!this.selectedStar) {
                 uni.showToast({
@@ -70,26 +115,34 @@ export default {
                 });
                 return;
             }
-
+            console.log(this.sn)
             // 发送评价请求
             this.$http({
-                url: `/order/evaluate`,
+                url: `/tripEvaluation/addEvaluation`,
                 method: 'POST',
                 data: {
-                    orderId: this.orderId,
-                    guideId: this.guideId,
-                    rating: this.selectedStar,
-                    comment: this.comment
+                    sn: this.sn,
+                    targetUid: this.guideId,
+                    targetRole: 2,
+                    score: this.selectedStar,
+                    content: this.comment
                 }
-            }).then(() => {
-                uni.showToast({
-                    title: '评价成功',
-                    icon: 'success'
-                });
-                // 跳转回上一页或首页
-                setTimeout(() => {
-                    uni.navigateBack();
-                }, 1500);
+            }).then(res => {
+                if (res) {
+                    uni.showToast({
+                        title: '评价成功',
+                        icon: 'success'
+                    });
+                    // 返回上一页
+                    setTimeout(() => {
+                        uni.navigateBack();
+                    }, 1500);
+                } else {
+                    uni.showToast({
+                        title: res.message || '评价失败，请重试',
+                        icon: 'none'
+                    });
+                }
             }).catch(() => {
                 uni.showToast({
                     title: '评价失败，请重试',
@@ -130,21 +183,7 @@ export default {
     display: flex;
     justify-content: center;
     margin: 40rpx 0;
-}
-
-.star-item {
-    margin: 0 10rpx;
-    width: 81rpx;
-    height: 77rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
-
-.star-icon {
-    width: 81rpx;
-    height: 77rpx;
+    padding: 20rpx 0;
 }
 
 .comment-box {
@@ -165,6 +204,11 @@ export default {
     outline: none;
     resize: none;
     background-color: transparent;
+}
+
+.comment-input[disabled] {
+    background-color: #f5f5f5;
+    color: #666;
 }
 
 .comment-count {
@@ -190,5 +234,12 @@ export default {
 .submit-btn:disabled {
     background-color: #999;
     opacity: 0.7;
+}
+
+.evaluated-tip {
+    text-align: center;
+    color: #666;
+    font-size: 28rpx;
+    margin-top: 20rpx;
 }
 </style>

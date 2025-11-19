@@ -32,12 +32,14 @@
 
 									<!-- 信息-->
 									<view class="info-text">
-										{{ item.wizardName }} | ¥{{ item.price }}/小时
+										<view class="info-text-name">{{ item.wizardName }}</view>
+										<view class="info-text-price">¥{{ item.price }}/小时</view>
 									</view>
 
 									<!-- 按钮 -->
-									<!-- <view class="order-btn" @click.stop="navigateToOrder(item)">查看详情</view> -->
+									<view class="order-btn" @click.stop="navigateToOrder(item)">查看详情</view>
 								</view>
+
 							</view>
 
 							<!-- 加载更多提示 -->
@@ -289,19 +291,19 @@ export default {
 }
 
 .card-item {
-	width: 340rpx;
-	height: 400rpx;
+	width: 330rpx;
+	height: 480rpx;
 	border-radius: 16rpx;
 	margin-bottom: 20rpx;
 	position: relative;
 	overflow: hidden;
-	box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
-	border: 1px solid red;
 }
 
 .card-bg {
 	position: absolute;
 	width: 100%;
+	height: 406rpx;
+	border-radius: 35rpx;
 }
 
 .label-badge {
@@ -318,13 +320,37 @@ export default {
 .info-text {
 	padding: 20rpx;
 	font-size: 24rpx;
-	color: #333;
+	position: absolute;
+	z-index: 1;
+	bottom: 78rpx;
+	left: 0;
+	color: #fff;
+	font-weight: bold;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	width: 291rpx;
+	background: #000000;
+	opacity: 0.3;
+	border-radius: 0 0 35rpx 35rpx;
+}
+
+.info-text-name {
+	font-size: 24rpx;
+	border-right: 1px solid #fff;
+	padding-right: 20rpx;
+	margin-left: 80rpx;
+}
+
+.info-text-price {
+	font-size: 24rpx;
+	margin-left: 20rpx;
 }
 
 .order-btn {
 	position: absolute;
-	bottom: 20rpx;
-	right: 20rpx;
+	bottom: 5rpx;
+	right: 100rpx;
 	background-color: #333;
 	color: #fff;
 	font-size: 24rpx;

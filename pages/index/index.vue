@@ -147,6 +147,7 @@ export default {
         this.getCategories();
         // 获取当前位置
         this.getLocation();
+        this.getNoecitList()
 
     },
     methods: {
@@ -239,6 +240,20 @@ export default {
                 }));
                 this.updateCategoryPages();
             });
+        },
+
+        // 获取通知列表
+        getNoecitList(){
+            this.$http({
+                url:"/index/notice/page",
+                method:"GET",
+                data:{
+                    pageNum:1,
+                    pageSize:10
+                }
+            }).then(res=>{
+                console.log(res)
+            })
         },
         // 跳转到向导详情
         navigateToDetail(item) {

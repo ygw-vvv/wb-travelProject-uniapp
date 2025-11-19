@@ -11,11 +11,12 @@
         <!-- 订单列表 -->
         <scroll-view class="order-list" scroll-y @scrolltolower="onReachBottom" :refresher-enabled="true"
             :refresher-triggered="refreshing" @refresherrefresh="onPullDownRefresh">
-            <view v-for="(order, index) in filteredOrderList" :key="index" class="order-item">
+            <view v-for="(order, index) in orderList" :key="index" class="order-item"
+                @click="navigateToDetail(order)">
                 <view class="order-header">
                     <text class="order-title">订单编号：{{ order.sn || '暂无' }}</text>
-                    <text class="order-status" :class="getStatusClass(order.status)">
-                        {{ order.status }}
+                    <text class="order-status" :class="getStatusClass(order.isComment)">
+                        {{ order.isComment == 1 ? '已评价' : '待评价' }}
                     </text>
                 </view>
                 <view class="order-info">
@@ -34,14 +35,14 @@
             </view>
 
             <!-- 加载更多提示 -->
-            <view class="loading-more" v-if="filteredOrderList.length > 0">
+            <view class="loading-more" v-if="orderList.length > 0">
                 <text v-if="loadingMore">正在加载更多...</text>
                 <text v-else-if="noMoreData">没有更多数据了</text>
                 <text v-else>上拉加载更多</text>
             </view>
 
             <!-- 空状态 -->
-            <view v-if="filteredOrderList.length === 0 && !loadingMore" class="empty-state">
+            <view v-if="orderList.length === 0 && !loadingMore" class="empty-state">
                 <text class="empty-text">暂无订单</text>
             </view>
         </scroll-view>
@@ -55,9 +56,9 @@ export default {
         return {
             activeTab: 0,
             tabs: [
-                { name: '全部', status: 0 },
-                { name: '待评价', status: 1 },
-                { name: '已评价', status: 2 }
+                { name: '全部', status: null },
+                { name: '待评价', status: 0 },
+                { name: '已评价', status: 1 }
             ],
             orderList: [],
             pageNum: 1,
@@ -68,34 +69,15 @@ export default {
             noMoreData: false // 是否没有更多数据
         }
     },
-    computed: {
-        filteredOrderList() {
-            if (this.activeTab === 0) {
-                // 全部订单
-                return this.orderList;
-            } else {
-                // 根据tab筛选订单
-                if (this.activeTab === 1) {
-                    return this.orderList.filter(order => order.status === '待评价');
-                } else if (this.activeTab === 2) {
-                    return this.orderList.filter(order => order.status === '已评价');
-                }
-
-                return [];
-            }
-        }
-    },
     onLoad(options) {
         this.getEvaluateList()
     },
     methods: {
-
         formatTime(time) {
             if (!time) return '暂无';
             return formatDateTime(time);
         },
 
-        // 查询当前用户历史评价
         getEvaluateList(isRefresh = false) {
             const currentPage = isRefresh ? 1 : this.pageNum;
 
@@ -106,14 +88,19 @@ export default {
                 this.loadingMore = true;
             }
 
+            const requestData = {
+                pageNum: currentPage,
+                pageSize: this.pageSize
+            };
+
+            if (this.tabs[this.activeTab].status !== null) {
+                requestData.isComment = this.tabs[this.activeTab].status;
+            }
+
             this.$http({
-                url: '/tripEvaluation/myListEva',
-                method: 'POST',
-                data: {
-                    pageNum: currentPage,
-                    pageSize: this.pageSize,
-                    status: this.activeTab
-                }
+                url: '/order/my/complete/list',
+                method: 'GET',
+                data: requestData
             }).then(res => {
                 if (isRefresh) {
                     this.refreshing = false;
@@ -121,8 +108,8 @@ export default {
                     this.loadingMore = false;
                 }
 
-                if (res && res.code === 200) {
-                    // 刷新时清空原数据
+                if (res) {
+                    console.log('评价列表',res)
                     if (isRefresh) {
                         this.orderList = res.rows || [];
                         this.noMoreData = false;
@@ -133,8 +120,6 @@ export default {
 
                     this.total = res.total || 0;
                     this.pageNum = currentPage;
-
-                    // 判断是否还有更多数据
                     if (this.orderList.length >= this.total) {
                         this.noMoreData = true;
                     }
@@ -164,32 +149,38 @@ export default {
 
         // 上拉加载更多
         onReachBottom() {
-            // 如果没有更多数据或正在加载，则不执行
             if (this.noMoreData || this.loadingMore) {
                 return;
             }
-
-            // 增加页码并加载更多数据
             this.pageNum++;
             this.getEvaluateList();
         },
 
         switchTab(index) {
             this.activeTab = index;
-            // 切换tab时重新加载数据
             this.pageNum = 1;
             this.noMoreData = false;
+            this.orderList = []; // 清空当前列表
             this.getEvaluateList(true);
         },
+
         getStatusClass(status) {
-            switch (status) {
-                case '待评价':
+            const statusValue = typeof status === 'number' ? status : parseInt(status);
+            switch (statusValue) {
+                case 0:
                     return 'status-pending-eval';
-                case '已评价':
+                case 1:
                     return 'status-evaluated';
                 default:
                     return '';
             }
+        },
+
+        navigateToDetail(order) {
+            console.log(order);
+            uni.navigateTo({
+                url: '/order/pages/evaluate/detailed?orderNo=' + order.orderNo + '&status=' + order.isComment + '&guideId=' + order.guideId
+            });
         }
     }
 }
