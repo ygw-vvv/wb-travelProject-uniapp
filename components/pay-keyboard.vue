@@ -35,8 +35,35 @@ export default {
 </script>
 
 <style scoped>
-.keyboard { padding: 12px; }
-.row { display: flex; justify-content: space-between; margin-bottom: 8px; }
-.key { flex: 1; text-align: center; padding: 12px 0; margin: 0 6px; border-radius: 8px; background: #f5f5f5; font-size: 18px; }
-.key.gray { background: #e9e9e9; }
+.keyboard {
+  padding: 20px 12px;
+  background: #f8f8f8;
+  border-top: 1px solid #e0e0e0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.key {
+  flex: 1;
+  text-align: center;
+  padding: 18px 0;
+  margin: 0 8px;
+  border-radius: 12px;
+  background: #ffffff;
+  font-size: 22px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  font-weight: 500;
+}
+
+.key.gray {
+  background: #e9e9e9;
+}
+
+.key:active {
+  background: #e0e0e0;
+}
 </style>

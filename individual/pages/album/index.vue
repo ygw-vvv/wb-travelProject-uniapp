@@ -6,7 +6,7 @@
             <view class="image-item upload-item">
                 <image-upload :maxCount="9" :onSuccess="handleUploadSuccess" :onError="handleUploadError">
                     <view class="upload-button">
-                         <text class="add-text">+</text>
+                        <text class="add-text">+</text>
                         <text class="upload-text">上传照片</text>
                     </view>
                 </image-upload>
@@ -33,31 +33,62 @@ export default {
     },
     data() {
         return {
-            images: [
-                // 示例数据，实际应从服务器获取
-                // { url: 'https://example.com/image1.jpg' },
-                // { url: 'https://example.com/image2.jpg' }
-            ]
+            images: [],
+            uploadBatch: [], // 当前批次上传的图片
+            expectedUploadCount: 0 // 期望上传的图片数量
         }
     },
     methods: {
         // 处理上传成功的回调
         handleUploadSuccess(file, res) {
             if (res.code === 200) {
-                console.log(res,'312312');
-                this.images.unshift({
-                    
-                    url: res.data.originUrl // 假设返回的图片URL在data.originalUrl中
-                });
-                uni.showToast({
-                    title: '上传成功',
-                    icon: 'success'
-                });
+                console.log(res, '312312');
+                let uploadedImages = [];
+
+                if (Array.isArray(res.data)) {
+                    // 多张图片上传完成
+                    uploadedImages = res.data.map(item => ({
+                        url: item.originUrl
+                    }));
+                    this.expectedUploadCount = res.data.length;
+                } else if (res.data && res.data.originUrl) {
+                    // 单张图片上传完成
+                    uploadedImages = [{
+                        url: res.data.originUrl
+                    }];
+                    this.expectedUploadCount = this.expectedUploadCount > 0 ? this.expectedUploadCount : 1;
+                }
+
+                // 将新上传的图片添加到当前批次
+                this.uploadBatch.push(...uploadedImages);
+
+                // 检查是否所有图片都已上传完成
+                if (this.uploadBatch.length >= this.expectedUploadCount && this.expectedUploadCount > 0) {
+                    // 将批次图片添加到总图片列表
+                    this.images.unshift(...this.uploadBatch);
+
+                    // 调用服务器同步
+                    const imageUrls = this.images.map(img => img.url);
+                    this.uploadImagesToServer(imageUrls);
+
+                    uni.showToast({
+                        title: '上传成功',
+                        icon: 'success'
+                    });
+
+                    // 重置批次数据
+                    this.uploadBatch = [];
+                    this.expectedUploadCount = 0;
+                }
             } else {
                 uni.showToast({
                     title: res.message || '上传失败',
                     icon: 'none'
                 });
+
+                // 出错时重置批次数据
+                this.uploadBatch = [];
+                this.expectedUploadCount = 0;
             }
         },
 
@@ -68,6 +99,10 @@ export default {
                 icon: 'none'
             });
             console.error('上传失败:', error);
+
+            // 出错时重置批次数据
+            this.uploadBatch = [];
+            this.expectedUploadCount = 0;
         },
 
         // 预览图片
@@ -86,10 +121,11 @@ export default {
                 content: '确定要删除这张照片吗？',
                 success: (res) => {
                     if (res.confirm) {
-                        // this.deleteImageFromServer(this.images[index].id);
-
-                        // 本地删除
                         this.images.splice(index, 1);
+
+                        const imageUrls = this.images.map(img => img.url);
+                        this.uploadImagesToServer(imageUrls);
+
                         uni.showToast({
                             title: '删除成功',
                             icon: 'success'
@@ -99,23 +135,21 @@ export default {
             });
         },
 
-        // 从服务器删除图片（可选实现）
-        deleteImageFromServer(imageId) {
-            // 实现删除服务器图片的逻辑
-            // this.$http({
-            //   url: `/image/delete/${imageId}`,
-            //   method: 'DELETE'
-            // }).then(() => {
-            //   uni.showToast({
-            //     title: '删除成功',
-            //     icon: 'success'
-            //   });
-            // }).catch(() => {
-            //   uni.showToast({
-            //     title: '删除失败',
-            //     icon: 'none'
-            //   });
-            // });
+        // 上传图片到服务器
+        uploadImagesToServer(imageUrls) {
+            console.log('上传图片到服务器:', imageUrls);
+            this.$http({
+                url: '/user/image/upload',
+                method: 'POST',
+                data: imageUrls
+            }).then(() => {
+                console.log('图片信息已同步到服务器');
+            }).catch(() => {
+                uni.showToast({
+                    title: '上传失败',
+                    icon: 'none'
+                });
+            });
         }
     }
 }

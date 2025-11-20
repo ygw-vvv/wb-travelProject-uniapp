@@ -78,7 +78,7 @@
 
         <!-- 我的相册 -->
         <view class="album-section">
-            <text class="section-title">我的相册</text>
+            <text class="section-title">上传背景图</text>
             <view class="album-container">
                 <!-- 已上传的图片 -->
                 <view v-for="(image, index) in formInfo.albumImages" :key="index" class="album-item">

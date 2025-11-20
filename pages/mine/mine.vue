@@ -2,7 +2,11 @@
 	<view class="mine">
 		<view class="mine-content">
 			<view class="content" @click="onModifyInfo()">
-				<head-image :name="userInfo.nickName" :url="userInfo.headImage" :size="120"></head-image>
+				<view class="head-image">
+					<head-image :name="userInfo.nickName" :url="userInfo.headImage" :size="120"></head-image>
+					<view class="status-guide-online" v-if="isOnline == 1 && userInfo.isWizard"></view>
+					<view class="status-guideo-offline" v-else-if="!isOnline && userInfo.isWizard"></view>
+				</view>
 				<view class="info-item">
 					<view class="info-primary">
 						<text class="nick-name">
@@ -19,6 +23,12 @@
 							<text class="tag-text">普通用户</text>
 						</view>
 					</view>
+				</view>
+
+				<!-- 在线&&离线状态 -->
+				<view class="" @click.stop="onStatusClick()" v-if="userInfo.isWizard">
+					<view class="status-online" v-if="isOnline">在线</view>
+					<view class="status-offline" v-else>离线</view>
 				</view>
 			</view>
 
@@ -203,12 +213,12 @@
 </template>
 
 <script>
-import icon from 'uview-plus/components/u-icon/icon';
 
 export default {
 	data() {
 		return {
 			showRealNamePopup: false,
+			isOnline: 0,
 		}
 	},
 
@@ -217,6 +227,11 @@ export default {
 			return this.userStore.userInfo;
 		}
 	},
+
+	mounted() {
+		this.isOnline = this.userInfo.isOnline ? 1 : 0;
+	},
+
 	methods: {
 		onWallet() {
 			uni.navigateTo({
@@ -266,6 +281,23 @@ export default {
 				return;
 			}
 
+		},
+
+		//修改在线状态
+		onStatusClick() {
+			this.isOnline = this.isOnline == 0 ? 1 : 0
+			console.log('修改在线状态', this.isOnline)
+			this.$http({
+				url: "/guide/updateIsOpen/" + this.userInfo.id + '/' + this.isOnline,
+				method: "PUT",
+			}).then(res => {
+				console.log(res)
+				uni.showToast({
+					title: '修改成功',
+					icon: 'success',
+					duration: 2000
+				})
+			})
 		},
 
 		onOrder(status) {
@@ -325,7 +357,7 @@ export default {
 
 		onPayPassword() {
 			uni.navigateTo({
-				url: "/individual/pages/paypassword/index"
+				url: "/individual/pages/paypwd/index"
 			})
 		},
 	},
@@ -526,7 +558,7 @@ page {
 	width: 194rpx;
 	height: 40rpx;
 	font-size: 22rpx;
-	background-color: rgba(0, 0, 0, 0.2);
+	background: #e5e5e5;
 	border-radius: 30rpx;
 	display: flex;
 	align-items: center;
@@ -540,6 +572,7 @@ page {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
+
 }
 
 .identity-guide image {
@@ -615,5 +648,54 @@ page {
 	font-size: 30rpx;
 	color: #fff;
 	margin-top: 60rpx;
+}
+
+.status-online {
+	width: 140rpx;
+	height: 50rpx;
+	border-radius: 35rpx;
+	border: 1rpx solid #14AD79;
+	text-align: center;
+	line-height: 50rpx;
+	font-size: 30rpx;
+	color: #14AD79;
+	font-size: 24rpx;
+}
+
+.status-offline {
+	width: 140rpx;
+	height: 50rpx;
+	border-radius: 35rpx;
+	border: 1px solid #999999;
+	text-align: center;
+	line-height: 50rpx;
+	font-size: 30rpx;
+	color: #999999;
+	font-size: 24rpx;
+}
+
+.head-image {
+	position: relative;
+}
+
+.status-guide-online {
+	position: absolute;
+	bottom: 0;
+	right: 0;
+	width: 30rpx;
+	height: 30rpx;
+	background: #14AD79;
+	border-radius: 50%;
+}
+
+
+.status-guideo-offline {
+	position: absolute;
+	bottom: 0;
+	right: 0;
+	width: 30rpx;
+	height: 30rpx;
+	background: #999;
+	border-radius: 50%;
 }
 </style>

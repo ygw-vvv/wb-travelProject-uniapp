@@ -1,13 +1,22 @@
 <template>
   <view class="page">
-    <view class="title">设置支付密码</view>
-    <view class="section" v-if="step===2">
-      <text class="label">请输入6位数字密码</text>
-      <pay-password v-model="pwd1" @confirm="onConfirm1" />
+    <view class="header">
+      <view class="title">设置支付密码</view>
     </view>
-    <view class="section" v-if="step===2">
+
+    <view class="section" v-if="userInfo.hasPayPassword && step === 1">
+      <text class="label">请输入原密码</text>
+      <pay-password v-model="oldPwd" :is-password="true" @confirm="onOldPwdConfirm" />
+    </view>
+
+    <view class="section" v-if="(!userInfo.hasPayPassword && step === 1) || (userInfo.hasPayPassword && step === 2)">
+      <text class="label">请输入6位数字密码</text>
+      <pay-password v-model="newPwd" :is-password="true" @confirm="onNewPwdConfirm" />
+    </view>
+
+    <view class="section" v-if="(!userInfo.hasPayPassword && step === 2) || (userInfo.hasPayPassword && step === 3)">
       <text class="label">请再次输入以确认</text>
-      <pay-password v-model="pwd2" @confirm="onConfirm2" />
+      <pay-password v-model="confirmPwd" :is-password="true" @confirm="onConfirmPwd" />
     </view>
   </view>
 </template>
@@ -18,32 +27,114 @@ import request from '@/common/request.js'
 export default {
   components: { PayPassword },
   data() {
-    return { step:1, pwd1:'', pwd2:'' }
+    return {
+      step: 1,
+      oldPwd: '',
+      newPwd: '',
+      confirmPwd: '',
+      userInfo: {}
+    }
   },
+
+  onLoad() {
+    this.userInfo = this.userStore.userInfo;
+  },
+
   methods: {
-    onConfirm1() {
-      if (this.pwd1.length !== 6) return
-      this.step = 2
+    // 验证旧密码（只是确认输入了6位数字）
+    onOldPwdConfirm() {
+      if (this.oldPwd.length !== 6) return;
+      this.step = 2;
     },
-    async onConfirm2() {
-      if (this.pwd2 !== this.pwd1) {
-        uni.showToast({ title:'两次输入不一致', icon:'none' })
-        this.pwd2=''
-        return
+
+    // 新密码输入确认
+    onNewPwdConfirm() {
+      if (this.newPwd.length !== 6) return;
+      this.step = this.userInfo.hasPayPassword ? 3 : 2;
+    },
+
+    // 确认新密码
+    async onConfirmPwd() {
+      if (this.confirmPwd !== this.newPwd) {
+        uni.showToast({ title: '两次输入不一致', icon: 'none' });
+        this.confirmPwd = '';
+        return;
       }
+
       try {
-        await request({ url:'/user/wallet/password/set', method:'POST', data:{ password:this.pwd1 } })
-        uni.showToast({ title:'设置成功', icon:'success' })
-        setTimeout(()=>{ uni.navigateBack() }, 800)
-      } catch(e) {}
+        let res;
+        if (this.userInfo.hasPayPassword) {
+          // 如果已有支付密码，调用更新接口
+          res = await request({
+            url: '/wallet/password/update',
+            method: 'POST',
+            data: {
+              oldPassword: this.oldPwd,
+              password: this.newPwd
+            }
+          });
+        } else {
+          // 如果没有支付密码，调用设置接口
+          res = await request({
+            url: '/user/wallet/password/set',
+            method: 'POST',
+            data: {
+              password: this.newPwd
+            }
+          });
+        }
+
+        uni.showToast({ title: '设置成功', icon: 'success' });
+        setTimeout(() => {
+          uni.navigateBack({
+            delta: 1
+          });
+        }, 800);
+      } catch (e) {
+        // 根据错误类型显示不同的提示信息
+        if (e && e.message) {
+          uni.showToast({ title: e.message, icon: 'none' });
+        } else {
+          uni.showToast({ title: '设置失败', icon: 'none' });
+        }
+      }
     }
   }
 }
 </script>
 
 <style scoped>
-.page { padding: 16px; }
-.title { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
-.label { color:#666; margin-bottom: 8px; display:block; }
-.section { margin-bottom: 12px; }
+.page {
+  min-height: 100vh;
+  background: #fff;
+  padding: 20px;
+  padding-bottom: 0;
+  box-sizing: border-box;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+  margin-top: 20px;
+}
+
+.label {
+  color: #666;
+  margin-bottom: 30px;
+  display: block;
+  text-align: center;
+  font-size: 16px;
+  position: absolute;
+  z-index: 100000;
+  font-size: 30rpx;
+  right: 0;
+  left: 0;
+  top: 100rpx;
+}
 </style>
