@@ -5,22 +5,19 @@
 			<view class="chat-message" @click="switchChatTabBox('none')">
 				<scroll-view class="scroll-box" scroll-y="true" upper-threshold="200" @scrolltoupper="onScrollToTop"
 					@scroll="onScroll" :scroll-into-view="'chat-item-' + scrollMsgIdx" :scroll-top="scrollTop">
-						<view class="chat-main-card">
-							<!-- 订单资料 -->
-							<view class="chat-order-info">
-								<view class="chat-order-info-item">订单号：885533</view>
-								<view class="chat-order-info-item">订单金额：199</view>
-								<view class="chat-order-info-item">出发时间：2025/11/8</view>
-								<view class="chat-order-info-item">目的地：翠屏山</view>
-							</view>
-
-							<!-- 联系电话 -->
-							<view class="chat-contact-phone">
-								<view class="chat-contact-phone-item" @click="copyPhone('13800000000')">客户电话</view>
-								<view class="chat-contact-phone-item" @click="copyPhone('13800000001')">向导电话</view>
-								<view class="chat-contact-phone-item" @click="copyPhone('13800000002')">客服电话</view>
-							</view>
-						</view>
+                        <view v-if="orderDetail" class="chat-main-card">
+                            <view class="chat-order-info">
+                                <view class="chat-order-info-item">订单号：{{ orderDetail.orderNo }}</view>
+                                <view class="chat-order-info-item">订单金额：{{ (orderDetail.price/100).toFixed(2) }}</view>
+                                <view class="chat-order-info-item">出发时间：{{ $date.formatDateTime(orderDetail.departTime).substr(0,10) }}</view>
+                                <view class="chat-order-info-item">目的地：{{ orderDetail.destination }}</view>
+                            </view>
+                            <view class="chat-contact-phone">
+                                <view v-if="orderDetail.userPhone" class="chat-contact-phone-item" @click="copyPhone(orderDetail.userPhone)">客户电话</view>
+                                <view v-if="orderDetail.wizardPhone" class="chat-contact-phone-item" @click="copyPhone(orderDetail.wizardPhone)">向导电话</view>
+                                <view v-if="orderDetail.customerPhone" class="chat-contact-phone-item" @click="copyPhone(orderDetail.customerPhone)">客服电话</view>
+                            </view>
+                        </view>
 
 
 					<!-- 打赏 -->
@@ -146,19 +143,18 @@
 						<view class="tool-icon iconfont icon-receipt" :class="isReceipt ? 'active' : ''"></view>
 						<view class="tool-name">回执消息</view>
 					</view>
-					<view class="chat-tools-item" @click="switchReceipt()">
-						<view class="tool-icon iconfont icon-warning-circle-empty" :class="isReceipt ? 'active' : ''">
-						</view>
-						<view class="tool-name">一键报警</view>
-					</view>
-					<view class="chat-tools-item" @click="switchReceipt()">
-						<view class="tool-icon iconfont icon-receipt" :class="isReceipt ? 'active' : ''"></view>
-						<view class="tool-name">发送订单</view>
-					</view>
-					<view class="chat-tools-item" @click="switchReceipt()">
-						<view class="tool-icon iconfont icon-delete:before " :class="isReceipt ? 'active' : ''"></view>
-						<view class="tool-name">取消订单</view>
-					</view>
+                    <view class="chat-tools-item" @click="onAlarm()">
+                        <view class="tool-icon iconfont icon-warning-circle-empty"></view>
+                        <view class="tool-name">一键报警</view>
+                    </view>
+                    <view class="chat-tools-item" @click="onSendOrderCard()">
+                        <view class="tool-icon iconfont icon-receipt"></view>
+                        <view class="tool-name">发送订单</view>
+                    </view>
+                    <view class="chat-tools-item" @click="onCancelOrder()">
+                        <view class="tool-icon iconfont icon-delete"></view>
+                        <view class="tool-name">取消订单</view>
+                    </view>
 					<!-- #ifndef MP-WEIXIN -->
 					<!-- 音视频不支持小程序 -->
 					<view v-if="chat.type == 'PRIVATE'" class="chat-tools-item" @click="onPriviteVideo()">
@@ -201,14 +197,14 @@
 
 export default {
 	data() {
-		return {
-			chat: {},
-			userInfo: {},
-			group: {},
-			groupMembers: [],
-			isReceipt: false, // 是否回执消息
-			scrollMsgIdx: 0, // 滚动条定位为到哪条消息
-			chatTabBox: 'none',
+        return {
+            chat: {},
+            userInfo: {},
+            group: {},
+            groupMembers: [],
+            isReceipt: false, // 是否回执消息
+            scrollMsgIdx: 0, // 滚动条定位为到哪条消息
+            chatTabBox: 'none',
 			showRecord: false,
 			chatMainHeight: 800, // 聊天窗口高度
 			keyboardHeight: 290, // 键盘高度
@@ -232,8 +228,9 @@ export default {
 			userHeadImage: '#', // 用户头像路径
 			userName: '王小二', // 用户昵称
 			rewardAmounts: [5, 10, 15, 100, 120], // 打赏金额选项
-			selectedAmount: 10, // 默认选中的金额
-		}
+            selectedAmount: 10, // 默认选中的金额
+            orderDetail: null,
+        }
 	},
 	methods: {
 
@@ -329,12 +326,104 @@ export default {
 				url: `/pages/chat/chat-private-video?mode=video&friend=${friendInfo}&isHost=true`
 			})
 		},
-		onPriviteVoice() {
-			const friendInfo = encodeURIComponent(JSON.stringify(this.friend));
-			uni.navigateTo({
-				url: `/pages/chat/chat-private-video?mode=voice&friend=${friendInfo}&isHost=true`
-			})
-		},
+        onPriviteVoice() {
+            const friendInfo = encodeURIComponent(JSON.stringify(this.friend));
+            uni.navigateTo({
+                url: `/pages/chat/chat-private-video?mode=voice&friend=${friendInfo}&isHost=true`
+            })
+        },
+        getOrderNo() {
+            if (this.orderDetail && this.orderDetail.orderNo) {
+                return this.orderDetail.orderNo;
+            }
+            const name = this.group.showGroupName || this.group.name || '';
+            if (name.indexOf('订单-') === 0) {
+                return name.replace('订单-', '');
+            }
+            return '';
+        },
+        onAlarm() {
+            const orderNo = this.getOrderNo();
+            if (!orderNo) {
+                uni.showToast({ title: '未识别订单号', icon: 'none' });
+                return;
+            }
+            const localMsg = this.buildTmpMessage({
+                groupId: this.group.id,
+                type: this.$enums.MESSAGE_TYPE.TIP_TEXT,
+                content: `【一键报警】订单号:${orderNo}`
+            });
+            this.chatStore.insertMessage(localMsg, this.chat);
+            this.$http({
+                url: `/order/group/alarm`,
+                method: 'POST',
+                data: { orderOn: orderNo }
+            }).then(() => {
+                localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
+                uni.showToast({ title: '已报警', icon: 'success' });
+            });
+        },
+        onSendOrderCard() {
+            const orderNo = this.getOrderNo();
+            if (!orderNo) {
+                uni.showToast({ title: '未识别订单号', icon: 'none' });
+                return;
+            }
+            const card = {
+                orderNo,
+                price: this.orderDetail && this.orderDetail.price,
+                departTime: this.orderDetail && this.orderDetail.departTime,
+                destination: this.orderDetail && this.orderDetail.destination,
+                userPhone: this.orderDetail && this.orderDetail.userPhone,
+                wizardPhone: this.orderDetail && this.orderDetail.wizardPhone,
+                customerPhone: this.orderDetail && this.orderDetail.customerPhone
+            };
+            const localMsg = this.buildTmpMessage({
+                groupId: this.group.id,
+                type: this.$enums.MESSAGE_TYPE.ORDER_CARD,
+                content: JSON.stringify(card)
+            });
+            this.chatStore.insertMessage(localMsg, this.chat);
+            this.$http({
+                url: `/order/group/send`,
+                method: 'POST',
+                data: { orderOn: orderNo }
+            }).then(() => {
+                localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
+                uni.showToast({ title: '订单信息已发送', icon: 'success' });
+            });
+        },
+        onCancelOrder() {
+            const orderNo = this.getOrderNo();
+            if (!orderNo) {
+                uni.showToast({ title: '未识别订单号', icon: 'none' });
+                return;
+            }
+            uni.showModal({
+                title: '取消订单',
+                content: '确认取消该订单？',
+                success: (res) => {
+                    if (res.confirm) {
+                        const localMsg = this.buildTmpMessage({
+                            groupId: this.group.id,
+                            type: this.$enums.MESSAGE_TYPE.TIP_TEXT,
+                            content: `已发起取消订单`
+                        });
+                        this.chatStore.insertMessage(localMsg, this.chat);
+                        this.$http({
+                            url: `/order/cancel`,
+                            method: 'POST',
+                            data: { orderOn: orderNo }
+                        }).then(() => {
+                            localMsg.content = '已取消订单';
+                            localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
+                            uni.showToast({ title: '已取消订单', icon: 'success' });
+                            this.loadOrderCard(this.group);
+                        });
+                    }
+                }
+            })
+        },
 		onGroupVideo() {
 			// 邀请成员发起通话
 			let ids = [this.mine.id];
@@ -869,23 +958,37 @@ export default {
 			}
 			this.chatStore.resetUnreadCount(this.chat)
 		},
-		loadGroup(groupId) {
-			this.$http({
-				url: `/group/find/${groupId}`,
-				method: 'GET'
-			}).then((group) => {
-				this.group = group;
-				this.chatStore.updateChatFromGroup(group);
-				this.groupStore.updateGroup(group);
-			});
+        loadGroup(groupId) {
+            this.$http({
+                url: `/group/find/${groupId}`,
+                method: 'GET'
+            }).then((group) => {
+                this.group = group;
+                this.chatStore.updateChatFromGroup(group);
+                this.groupStore.updateGroup(group);
+                this.loadOrderCard(group);
+            });
 
 			this.$http({
 				url: `/group/members/${groupId}`,
 				method: 'GET'
-			}).then((groupMembers) => {
-				this.groupMembers = groupMembers;
-			});
-		},
+            }).then((groupMembers) => {
+                this.groupMembers = groupMembers;
+            });
+        },
+        loadOrderCard(group) {
+            const name = group.showGroupName || group.name;
+            if (!name || name.indexOf('订单-') !== 0) {
+                return;
+            }
+            const orderNo = name.replace('订单-', '');
+            this.$http({
+                url: `/order/group/detail?orderNo=${orderNo}`,
+                method: 'GET'
+            }).then((res) => {
+                this.orderDetail = res;
+            });
+        },
 		updateFriendInfo() {
 			if (this.isFriend) {
 				// store的数据不能直接修改，深拷贝一份store的数据
@@ -1495,6 +1598,7 @@ export default {
 	font-size: 28rpx;
 	padding: 10rpx;
 	color: #333333;
+	word-break: break-all;
 }
 
 .chat-contact-phone {

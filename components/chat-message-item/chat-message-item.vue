@@ -7,12 +7,12 @@
 			{{ $date.toTimeText(msgInfo.sendTime) }}
 		</view>
 		<view class="message-normal" v-else-if="isNormal" :class="{ 'message-mine': msgInfo.selfSend }">
-			<head-image class="avatar" @longpress.prevent="$emit('longPressHead')" :id="msgInfo.sendId" :url="headImage"
-				:name="showName" size="small"></head-image>
+            <head-image v-if="msgInfo.type != $enums.MESSAGE_TYPE.ORDER_CARD && msgInfo.type != $enums.MESSAGE_TYPE.ORDER_MODIFY_CARD" class="avatar" @longpress.prevent="$emit('longPressHead')" :id="msgInfo.sendId" :url="headImage"
+                :name="showName" size="small"></head-image>
 			<view class="content">
-				<view v-if="msgInfo.groupId && !msgInfo.selfSend" class="top">
-					<text>{{ showName }}</text>
-				</view>
+                <view v-if="(msgInfo.groupId && !msgInfo.selfSend) || msgInfo.type == $enums.MESSAGE_TYPE.ORDER_CARD || msgInfo.type == $enums.MESSAGE_TYPE.ORDER_MODIFY_CARD" class="top">
+                    <text>{{ showName }}</text>
+                </view>
 				<view class="bottom">
 					<view class="message-content-wrapper">
 						<view v-if="msgInfo.type == $enums.MESSAGE_TYPE.TEXT">
@@ -22,8 +22,35 @@
 									class="message-text" :showImgMenu="false" :content="nodesText"></up-parse>
 								<!-- rich-text支持显示emo表情以及消息换行，但是不支持点击a标签 -->
 								<rich-text v-else class="message-text" :nodes="nodesText"></rich-text>
-							</long-press-menu>
-						</view>
+                        </long-press-menu>
+                        </view>
+                        <view v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.ORDER_CARD" class="order-card">
+                            <view class="order-info">
+                                <view class="order-info-item">订单号：{{ contentData.orderNo }}</view>
+                                <view class="order-info-item">订单金额：{{ (contentData.price / 100).toFixed(2) }}</view>
+                                <view class="order-info-item">出发时间：{{ $date.formatDateTime(contentData.departTime).substr(0,10) }}</view>
+                                <view class="order-info-item">目的地：{{ contentData.destination }}</view>
+                            </view>
+                            <view class="order-contact">
+                                <view class="order-contact-item" v-if="contentData.userPhone" @click="dialPhone(contentData.userPhone)">客户电话</view>
+                                <view class="order-contact-item" v-if="contentData.wizardPhone" @click="dialPhone(contentData.wizardPhone)">向导电话</view>
+                                <view class="order-contact-item" v-if="contentData.customerPhone" @click="dialPhone(contentData.customerPhone)">客服电话</view>
+                            </view>
+                        </view>
+                        <view v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.ORDER_MODIFY_CARD" class="order-card">
+                            <view class="order-info">
+                                <view class="order-info-item">订单号：{{ contentData.orderNo }}</view>
+                                <view class="order-info-item" v-if="contentData.oldPrice">原金额：{{ (contentData.oldPrice/100).toFixed(2) }}</view>
+                                <view class="order-info-item" v-if="contentData.newPrice">新金额：{{ (contentData.newPrice/100).toFixed(2) }}</view>
+                                <view class="order-info-item" v-if="contentData.oldServiceTime">原时长：{{ contentData.oldServiceTime }}分钟</view>
+                                <view class="order-info-item" v-if="contentData.newServiceTime">新时长：{{ contentData.newServiceTime }}分钟</view>
+                                <view class="order-info-item" v-if="contentData.reason">原因：{{ contentData.reason }}</view>
+                            </view>
+                            <view class="order-contact">
+                                <view class="order-contact-item" @click="onApproveModify(contentData.modifyId)">确认</view>
+                                <view class="order-contact-item" @click="onRejectModify(contentData.modifyId)">拒绝</view>
+                            </view>
+                        </view>
 						<view class="message-image" v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.IMAGE">
 							<long-press-menu :items="menuItems" @select="onSelectMenu">
 								<view class="image-box">
@@ -116,15 +143,38 @@ export default {
 			}
 		}
 	},
-	methods: {
-		onSendFail() {
-			this.$emit("resend", this.msgInfo);
-		},
-		onPlayAudio() {
-			// 初始化音频播放器
-			if (!this.innerAudioContext) {
-				this.innerAudioContext = uni.createInnerAudioContext();
-				let url = this.contentData.url;
+    methods: {
+        onSendFail() {
+            this.$emit("resend", this.msgInfo);
+        },
+        dialPhone(phone) {
+            uni.makePhoneCall({ phoneNumber: phone })
+        },
+        onApproveModify(modifyId) {
+            if (!modifyId) { return }
+            this.$http({
+                url: `/order/modify/audit`,
+                method: 'POST',
+                data: { modifyId, auditStatus: '1' }
+            }).then(() => {
+                uni.showToast({ title: '已确认修改', icon: 'success' })
+            })
+        },
+        onRejectModify(modifyId) {
+            if (!modifyId) { return }
+            this.$http({
+                url: `/order/modify/audit`,
+                method: 'POST',
+                data: { modifyId, auditStatus: '2' }
+            }).then(() => {
+                uni.showToast({ title: '已拒绝修改', icon: 'success' })
+            })
+        },
+        onPlayAudio() {
+            // 初始化音频播放器
+            if (!this.innerAudioContext) {
+                this.innerAudioContext = uni.createInnerAudioContext();
+                let url = this.contentData.url;
 				this.innerAudioContext.src = url;
 				this.innerAudioContext.onEnded((e) => {
 					console.log('停止')
@@ -322,19 +372,19 @@ export default {
 						margin: 0 5rpx;
 					}
 
-					.message-text {
-						position: relative;
-						line-height: 1.6;
-						margin-top: 10rpx;
-						padding: 16rpx 24rpx;
-						background-color: $im-bg;
-						border-radius: 20rpx;
-						color: $im-text-color;
-						font-size: $im-font-size;
-						text-align: left;
-						display: block;
-						word-break: break-word;
-						white-space: pre-line;
+                    .message-text {
+                        position: relative;
+                        line-height: 1.6;
+                        margin-top: 10rpx;
+                        padding: 16rpx 24rpx;
+                        background-color: $im-bg;
+                        border-radius: 20rpx;
+                        color: $im-text-color;
+                        font-size: $im-font-size;
+                        text-align: left;
+                        display: block;
+                        word-break: break-word;
+                        white-space: pre-line;
 
 						&:after {
 							content: "";
@@ -347,7 +397,41 @@ export default {
 							border-color: $im-bg transparent transparent;
 							overflow: hidden;
 							border-width: 18rpx;
-						}
+                    }
+                    .order-card {
+                        width: 520rpx;
+                        background: #FFFFFF;
+                        box-shadow: 0 0 10rpx rgba(17, 17, 17, 0.19);
+                        border-radius: 20rpx;
+                        padding: 20rpx;
+                        .order-info {
+                            display: flex;
+                            flex-wrap: wrap;
+                            justify-content: space-between;
+                            .order-info-item {
+                                width: 48%;
+                                font-size: 28rpx;
+                                padding: 10rpx 0;
+                                color: #333333;
+                            }
+                        }
+                        .order-contact {
+                            display: flex;
+                            flex-direction: row;
+                            align-items: center;
+                            justify-content: space-around;
+                            margin-top: 20rpx;
+                            .order-contact-item {
+                                width: 160rpx;
+                                height: 60rpx;
+                                background: #333333;
+                                border-radius: 30rpx;
+                                color: #fff;
+                                line-height: 60rpx;
+                                text-align: center;
+                            }
+                        }
+                    }
 					}
 
 					.message-image {
@@ -431,6 +515,41 @@ export default {
 						.icon-voice-play {
 							font-size: 18px;
 							padding-right: 8px;
+						}
+					}
+
+					.order-card {
+						width: 520rpx;
+						background: #FFFFFF;
+						box-shadow: 0 0 10rpx rgba(17, 17, 17, 0.19);
+						border-radius: 20rpx;
+						padding: 20rpx;
+						.order-info {
+							display: flex;
+							flex-wrap: wrap;
+							justify-content: space-between;
+							.order-info-item {
+								width: 48%;
+								font-size: 28rpx;
+								padding: 10rpx 0;
+								color: #333333;
+							}
+						}
+						.order-contact {
+							display: flex;
+							flex-direction: row;
+							align-items: center;
+							justify-content: space-around;
+							margin-top: 20rpx;
+							.order-contact-item {
+								width: 160rpx;
+								height: 60rpx;
+								background: #333333;
+								border-radius: 30rpx;
+								color: #fff;
+								line-height: 60rpx;
+								text-align: center;
+							}
 						}
 					}
 				}
