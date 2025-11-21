@@ -145,9 +145,20 @@
 			<view class="person-info" v-else>暂无客服信息</view>
 		</view>
 
-		<!-- 立即付款按钮 -->
-		<view class="payBtn" v-if="status == '0'" @click="goPay">
-			立即付款
+		<view class="person-info-wrap" v-if="orderDetail.csName">
+
+			<!-- 取消订单按钮 -->
+			<view class="order-closebtn" v-if="status == '0'" @click="cancelOrder">
+				取消订单
+			</view>
+
+			<!-- 立即付款按钮 -->
+			<view class="payBtn" v-if="status == '0'" @click="goPay">
+				立即付款
+			</view>
+
+
+
 		</view>
 	</view>
 </template>
@@ -216,13 +227,18 @@ export default {
 	methods: {
 		// 获取订单详情
 		getOrderDetail() {
+			uni.showLoading({
+				title: '取消中...'
+			});
 			this.$http({
 				url: '/order/' + this.orderId,
 				method: 'GET',
 			}).then(res => {
 				if (res) {
+					uni.hideLoading();
 					this.orderDetail = res
 					console.log('订单详情:', this.orderDetail)
+					this.orderNo = res.orderNo;
 				} else {
 					uni.showToast({
 						title: res.message || '获取订单详情失败',
@@ -238,10 +254,42 @@ export default {
 			});
 		},
 		goPay() {
+			console.log('去支付', this.orderNo);
 			uni.navigateTo({
 				url: '/pages/guide/pages/appointment?orderNo=' + this.orderNo
 			});
 		},
+		// 取消订单
+		cancelOrder() {
+			uni.showModal({
+				title: '确认取消订单吗？',
+				success: (res) => {
+					if (res.confirm) {
+						this.$http({
+							url: '/order/cancel',
+							method: 'POST',
+							data: {
+								orderOn: this.orderId
+							}
+						}).then(res => {
+							if (res) {
+								uni.showToast({
+									title: '取消订单成功',
+									icon: 'success'
+								});
+								this.navigateBack();
+							} else {
+								uni.showToast({
+									title: res.message || '取消订单失败',
+									icon: 'none'
+								});
+							}
+						});
+					}
+				}
+			});
+		},
+
 		// 格式化订单时间
 		formatOrderTime(time) {
 			if (!time) return '暂无';
@@ -467,8 +515,15 @@ export default {
 	justify-content: space-between;
 }
 
+.person-info-wrap {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	align-items: center;
+}
+
 .payBtn {
-	width: 588rpx;
+	width: 288rpx;
 	height: 80rpx;
 	background-color: #333333;
 	color: #fff;
@@ -480,7 +535,18 @@ export default {
 	line-height: 80rpx;
 }
 
-
+.order-closebtn {
+	width: 288rpx;
+	height: 80rpx;
+	border: 1rpx solid #FF4D4F;
+	color: #FF4D4F;
+	font-size: 32rpx;
+	font-weight: bold;
+	border-radius: 40rpx;
+	margin: 0 auto;
+	text-align: center;
+	line-height: 80rpx;
+}
 
 .status-unpaid {
 	background-color: #EB545E;

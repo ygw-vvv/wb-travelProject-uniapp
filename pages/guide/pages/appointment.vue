@@ -2,26 +2,26 @@
 	<view class="appointment-page">
 		<!-- 页面标题 -->
 		<!-- <view class="fixed-title">
-			返回按钮
-			<view class="back-btn" @click="navigateBack">
-				<image src="/static/icon/back.png" mode="aspectFill" class="back-icon"></image>
-			</view>
+      返回按钮
+      <view class="back-btn" @click="navigateBack">
+        <image src="/static/icon/back.png" mode="aspectFill" class="back-icon"></image>
+      </view>
 
-			<view class="title">
-				预约下单
-			</view>
-		</view> -->
+      <view class="title">
+        预约下单
+      </view>
+    </view> -->
 
 		<!-- 用户信息 -->
 		<view class="user-info">
-			<image :src="userInfo.img" class="avatar"></image>
+			<image :src="userInfo.img || orderDetail.guideAvatar" class="avatar"></image>
 			<view class="user-details">
-				<text class="name">{{ userInfo.wizardName }}</text>
+				<text class="name">{{ userInfo.wizardName || orderDetail.guideName }}</text>
 				<view class="tags">
-					<text class="tag">{{ userInfo.level }}级向导</text>
-					<text class="tag">{{ userInfo.age }}岁</text>
-					<text class="tag">{{ userInfo.height }}cm</text>
-					<text class="tag">{{ userInfo.weight }}kg</text>
+					<text class="tag">{{ (userInfo.level || orderDetail.guideLevel || 0) }}级向导</text>
+					<text class="tag">{{ (userInfo.age || orderDetail.guideAge) }}岁</text>
+					<text class="tag">{{ (userInfo.height || orderDetail.guideHeight) }}cm</text>
+					<text class="tag">{{ (userInfo.weight || orderDetail.guideWeight) }}kg</text>
 				</view>
 			</view>
 		</view>
@@ -29,13 +29,13 @@
 		<!-- 目的地 -->
 		<view class="form-item" @click="showMapSelector">
 			<text class="label">目的地</text>
-			<text class="input location-input">{{ destination || '请输入选择目的地' }}</text>
+			<text class="input location-input">{{ destination || orderDetail.destination || '请输入选择目的地' }}</text>
 		</view>
 
 		<!-- 联系电话 -->
 		<view class="form-item">
 			<text class="label">联系电话</text>
-			<text class="value">{{ phone }}</text>
+			<text class="value">{{ phone || orderDetail.phone }}</text>
 		</view>
 
 		<!-- 预约时长 -->
@@ -45,7 +45,7 @@
 				<view class="btn-minus" @click="decreaseDuration" :class="{ disabled: duration <= minDuration }">
 					<image src="/static/icon/reduce.png" mode="aspectFill" class="reduce-icon"></image>
 				</view>
-				<text class="duration-text">{{ duration }}小时</text>
+				<text class="duration-text">{{ duration || orderDetail.serviceTime }}小时</text>
 				<view class="btn-plus" @click="increaseDuration">
 					<image src="/static/icon/plus.png" mode="aspectFill" class="plus-icon"></image>
 				</view>
@@ -75,7 +75,7 @@
 		<!-- 车费 -->
 		<view class="form-item">
 			<text class="label">车费</text>
-			<text class="price">¥{{ fee }}</text>
+			<text class="price">¥{{ fee || orderDetail.fare / 100 }}</text>
 		</view>
 
 		<!-- 保险 -->
@@ -89,7 +89,7 @@
 
 		<!-- 总价与支付按钮 -->
 		<view class="total-section">
-			<text class="total-price">¥{{ totalPrice }}</text>
+			<text class="total-price">¥{{ totalPrice || orderDetail.price }}</text>
 			<view class="pay-btn" @click="onPay">去支付</view>
 		</view>
 
@@ -151,7 +151,7 @@
 
 				<view class="amount-info">
 					<text class="amount-label">支付金额：</text>
-					<text class="amount-value">¥{{ totalPrice }}</text>
+					<text class="amount-value">¥{{ totalPrice || orderDetail.price }}</text>
 				</view>
 
 				<view class="password-input-container">
@@ -180,7 +180,7 @@ export default {
 			minDate: '', // 最小可选日期（今天）
 			maxDate: '2030-12-31', // 最大可选日期
 			duration: '',
-			projects: ['哈哈哈哈哈哈哈哈哈哈哈', '景点', '景点', '景点', '景点', '景点', '景点', '景点', '景点', '景点'],
+			projects: [],
 			selectedProject: 0,
 			fee: 258,
 			insurancePrice: 258,
@@ -197,21 +197,66 @@ export default {
 			isPasswordFocus: false, // 密码输入框是否聚焦
 			orderOn: '', // 订单编号
 			orderId: '', // 订单ID
+			orderNo: '', // 订单编号(获取回显数据用)
+			orderDetail: {} // 订单详情数据
 		}
 	},
 	onLoad(option) {
-		this.guideId = option.guideId;
-		this.guidedataGet();
-		this.phone = this.userStore.userInfo.phone
-		this.getServiceList();
-		this.getCurrentLocation()
+		console.log(option,'dadadadadada');
+		if (option.orderNo) {
+			this.orderNo = option.orderNo;
+			this.orderDetailGet();
+		} else {
+			this.guideId = option.guideId;
+			this.phone = this.userStore.userInfo.phone
+			this.orderNo = option.orderNo;
+			this.guidedataGet();
+			this.getServiceList();
+			this.getCurrentLocation()
+		}
 
 	},
 	mounted() {
 		const now = new Date();
 		this.minDate = now.toISOString().split('T')[0];
+
 	},
 	methods: {
+
+		// 获取订单详情
+		orderDetailGet() {
+			this.$http({
+				url: '/order/' + this.orderNo,
+				method: 'GET',
+			}).then(res => {
+				console.log('回显数据，订单详情', res);
+				this.orderDetail = res || {};
+
+				// 回显数据到表单
+				this.destination = this.orderDetail.destination || '';
+				this.phone = this.orderDetail.phone || '';
+				this.duration = this.orderDetail.serviceTime || '';
+				this.minDuration = this.orderDetail.serviceTime || '';
+				this.fee = this.orderDetail.fare || '';
+				this.totalPrice = this.orderDetail.price || '';
+				this.serviceId = this.orderDetail.serviceId || '';
+
+				// 设置预约日期
+				if (this.orderDetail.scheduledDate) {
+					this.selectedDate = new Date(this.orderDetail.scheduledDate);
+				}
+
+				// 设置项目选择
+				if (this.projects.length > 0 && this.orderDetail.serviceId) {
+					const index = this.projects.findIndex(item => item.serviceId === this.orderDetail.serviceId);
+					if (index !== -1) {
+						this.selectedProject = index;
+					}
+				}
+			});
+		},
+
+
 		// 获取当前位置信息
 		getCurrentLocation() {
 			wx.getLocation({
@@ -245,9 +290,12 @@ export default {
 			}).then(res => {
 				console.log(res, '服务项目')
 				this.projects = res;
-				this.duration = this.projects[0].serviceTime
-				this.minDuration = this.projects[0].serviceTime
-				this.serviceId = this.projects[0].serviceId
+				// 如果没有订单详情，设置默认值
+				if (!this.orderNo) {
+					this.duration = this.projects[0].serviceTime
+					this.minDuration = this.projects[0].serviceTime
+					this.serviceId = this.projects[0].serviceId
+				}
 			})
 		},
 		// 根据目的地经纬度与预约时长，计算车费、保险费、服务费及总计
@@ -421,7 +469,7 @@ export default {
 					});
 					console.log('支付成功', this.orderId);
 					uni.navigateTo({
-						url: '/order/pages/list/detailed?orderId=' + this.orderId,
+						url: '/order/pages/list/detailed?orderId=' + (this.orderId || this.orderNo),
 						success: function (res) {
 							console.log(res, '跳转成功')
 						},
@@ -493,9 +541,12 @@ export default {
 			this.$refs.payMethodPopup.open();
 		},
 
-		// 支付
 		onPay() {
-			console.log(this.guideId, 'guideId')
+			if (this.orderNo) {
+				this.showPayMethodSelector(this.orderNo);
+				return;
+			}
+
 			uni.showLoading({
 				title: '正在创建订单...'
 			});
@@ -508,6 +559,7 @@ export default {
 			} else {
 				formattedScheduledDate = this.selectedDate;
 			}
+
 			// 创建订单
 			this.$http({
 				url: "/order/create",
@@ -525,7 +577,6 @@ export default {
 			}).then(res => {
 				uni.hideLoading();
 				console.log('创建订单成功', res)
-				// 创建订单成功，打开支付方式选择弹窗
 				this.showPayMethodSelector(res.orderNo);
 				this.orderId = res.orderNo;
 			})

@@ -34,12 +34,21 @@
         </view>
 
 
-        <view class="order-info order-btn" v-if="order.status === 2">
+        <view class="order-info order-btn" v-if="order.status == 1">
           <view class="" style="margin: 0 auto;">
             进入群聊
           </view>
         </view>
+
+        <!-- <view class="order-info order-closebtn" v-if="order.status == 0">
+          <view class="" style="margin: 0 auto;">
+            取消订单
+          </view>
+        </view> -->
       </view>
+
+
+
 
       <!-- 加载更多提示 -->
       <view class="loading-more" v-if="loading && filteredOrderList.length > 0">
@@ -93,6 +102,10 @@ export default {
     }
     this.loadData();
   },
+  onShow() {
+    this.loadData(true);
+  },
+
   methods: {
     // 获取我的订单
     loadData(refresh = false) {
@@ -364,6 +377,20 @@ export default {
 
 .order-btn {
   background-color: #14AD79;
+  color: #fff;
+  font-size: 24rpx;
+  font-weight: bold;
+  border-radius: 0 0 20rpx 20rpx;
+  line-height: 70rpx;
+  width: 691rpx;
+  height: 70rpx;
+  text-align: center;
+  margin-top: 20rpx;
+}
+
+
+.order-closebtn {
+  background-color: #EB545E;
   color: #fff;
   font-size: 24rpx;
   font-weight: bold;
