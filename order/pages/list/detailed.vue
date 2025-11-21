@@ -46,7 +46,7 @@
 				<!-- 标题 -->
 				<view class="person-title">向导信息</view>
 				<view class=""
-					v-if="orderDetail.guideAvatar && orderDetail.guideName && orderDetail.guideAge && orderDetail.guideHeight && orderDetail.guideWeight">
+					v-if="orderDetail.guideAvatar || orderDetail.guideName || orderDetail.guideAge || orderDetail.guideHeight || orderDetail.guideWeight">
 					<view class="person-info">
 						<!-- 头像 -->
 						<view class="person-avatar">
@@ -86,7 +86,7 @@
 		<view class="person-card">
 			<!-- 标题 -->
 			<view class="person-title">客户信息</view>
-			<view class="" v-if="orderDetail.customerAvatar && orderDetail.customerName">
+			<view class="" v-if="orderDetail.customerAvatar || orderDetail.customerName">
 				<view class="person-info">
 					<!-- 头像 -->
 					<view class="person-avatar">
@@ -119,7 +119,7 @@
 		<view class="person-card">
 			<!-- 标题 -->
 			<view class="person-title">客服信息</view>
-			<view class="" v-if="orderDetail.csAvatar && orderDetail.csName">
+			<view class="" v-if="orderDetail.csAvatar || orderDetail.csName">
 				<view class="person-info">
 					<!-- 头像 -->
 					<view class="person-avatar">
@@ -163,7 +163,7 @@ export default {
 				selectedDate: '',
 				fee: 253,
 				insurancePrice: 60,
-				projects: ['景点', '景点', '景点', '景点', '景点', '景点'],
+				projects: [],
 				orderPerson: [
 					{
 						title: '向导详情',
