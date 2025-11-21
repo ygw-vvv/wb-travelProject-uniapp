@@ -200,19 +200,24 @@ export default {
 			},
 			orderNo: '',
 			status: "",
+			orderId: '',
 
 		};
 	},
 	onLoad(options) {
+		console.log('路由参数:', options);
 		this.orderNo = options.orderNo;
 		this.status = options.status;
+		if (options.orderId) {
+			this.orderId = options.orderId;
+		}
 		this.getOrderDetail();
 	},
 	methods: {
 		// 获取订单详情
 		getOrderDetail() {
 			this.$http({
-				url: '/order/' + this.orderNo,
+				url: '/order/' + this.orderId,
 				method: 'GET',
 			}).then(res => {
 				if (res) {
@@ -246,6 +251,8 @@ export default {
 			switch (status) {
 				case "0":
 					return 'status-unpaid';
+				case "1":
+					return 'status-completed';
 				case "2":
 					return 'status-processing';
 				case "3":
@@ -261,6 +268,8 @@ export default {
 			switch (status) {
 				case "0":
 					return '未付款';
+				case "1":
+					return '已付款';
 				case "2":
 					return '进行中';
 				case "3":

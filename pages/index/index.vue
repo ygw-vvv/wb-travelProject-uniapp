@@ -74,7 +74,7 @@
                         <view class="list-item" v-for="(item, index) in currentItems" :key="index"
                             @click="navigateToDetail(item)">
                             <view class="item-avatar">
-                                <image :src="item.avatar" mode="aspectFill" class="avatar-img"></image>
+                                <image :src="item.img" mode="aspectFill" class="avatar-img"></image>
                             </view>
                             <view class="item-content">
                                 <view class="item-header">

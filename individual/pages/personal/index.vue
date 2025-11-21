@@ -57,7 +57,7 @@
         </view>
 
         <!-- 自我介绍 -->
-        <view class="info-item">
+        <view class="info-item introduction-item">
             <text class="label">自我介绍</text>
             <textarea style="height: 200rpx;" class="value" v-model="formInfo.introduction" :maxlength="100"
                 placeholder="请输入自我介绍"></textarea>
@@ -68,8 +68,8 @@
             <view class="avatar-title">
                 <text class="label">向导标签</text>
                 <view class="uni-list-cell-db">
-                    <picker @change="bindTagChange" :value="formInfo.tagIndex" :range="tagArray">
-                        <view class="uni-input">{{ tagArray[formInfo.tagIndex] }}</view>
+                    <picker @change="bindTagChange" :value="formInfo.tagIndex" :range="tagArray" range-key="label">
+                        <view class="uni-input">{{ tagArray[formInfo.tagIndex]?.label || '' }}</view>
                     </picker>
                 </view>
             </view>
@@ -122,7 +122,7 @@ export default {
                 albumImages: []
             },
             genderArray: ['女', '男'],
-            tagArray: ['景点向导', '美食向导', '娱乐向导']
+            tagArray: []
         }
     },
     computed: {
@@ -137,7 +137,6 @@ export default {
             const now = new Date();
             return `${now.getFullYear() - 18}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}`;
         },
-        // 表单验证：检查必填项是否完整
         isFormValid() {
             return (
                 (this.formInfo.avatarUrl || this.userInfo.headImage) &&
@@ -149,11 +148,40 @@ export default {
         }
     },
     onLoad() {
-        // 初始化表单数据
+        this.getGuideTypes();
         this.initFormData();
         console.log(this.userInfo);
+
+        console.log('提交数据:', this.userInfo);
+
     },
     methods: {
+
+        // 获取向导分类
+        getGuideTypes() {
+            this.$http({
+                url: '/index/wizardType/page',
+                method: 'GET',
+                data: {
+                    pageNum: 1,
+                    pageSize: 100,
+                }
+            }).then(res => {
+                console.log("获取向导分类成功：", res);
+                if (res) {
+                    this.tagArray = res.records.map(item => {
+                        return {
+                            label: item.typeName,
+                            value: item.wizardTypeId
+                        }
+                    });
+                    console.log('转换后的tagArray:', this.tagArray);
+                }
+            }).catch(e => {
+                console.log("获取向导分类失败：", e);
+            })
+        },
+
         initFormData() {
             // 根据userInfo初始化表单
             this.formInfo.avatarUrl = this.userInfo.headImage || '';
@@ -179,7 +207,6 @@ export default {
             }
         },
         removeAlbumImage(index) {
-            // 删除指定索引的图片
             this.formInfo.albumImages.splice(index, 1);
         },
         bindGenderChange(e) {
@@ -187,7 +214,6 @@ export default {
         },
         bindDateChange(e) {
             this.formInfo.birthday = e.detail.value;
-            // 计算年龄
             const birthYear = new Date(this.formInfo.birthday).getFullYear();
             const currentYear = new Date().getFullYear();
             this.formInfo.age = currentYear - birthYear;
@@ -203,27 +229,43 @@ export default {
                 });
                 return;
             }
-
+            
             // 构造提交数据
             const submitData = {
-                avatarUrl: this.formInfo.avatarUrl,
-                userName: this.formInfo.userName,
-                sex: this.formInfo.sex,
-                age: this.formInfo.age,
-                height: this.formInfo.height,
-                weight: this.formInfo.weight,
-                introduction: this.formInfo.introduction,
-                guideTag: this.tagArray[this.formInfo.tagIndex],
-                albumImages: this.formInfo.albumImages
+                id: this.userInfo.id,// 用户id
+                img: this.formInfo.avatarUrl, // 头像
+                wizardName: this.formInfo.userName, // 姓名
+                sex: this.formInfo.sex, // 性别
+                age: this.formInfo.age, // 年龄
+                height: this.formInfo.height, // 身高
+                weight: this.formInfo.weight, // 体重
+                description: this.formInfo.introduction,// 简介
+                wizardType: this.tagArray[this.formInfo.tagIndex].value,// 向导标签
+                backgroundImgs: this.formInfo.albumImages.join(','),// 相册图片
             };
 
-            console.log('提交数据:', submitData);
+            this.$http({
+                url: '/authen/update',
+                data: submitData,
+                method: 'POST'
+            }).then(res => {
+                console.log(res);
+                if (res) {
+                    uni.showToast({
+                        title: '提交成功',
+                        icon: 'success'
+                    });
 
-            // 这里可以调用实际的提交接口
-            uni.showToast({
-                title: '提交成功',
-                icon: 'success'
-            });
+                   setTimeout(() => {
+                        uni.navigateBack({delta: 1,});
+                    }, 1000);
+                } else {
+                    uni.showToast({
+                        title: '提交失败',
+                        icon: 'none'
+                    });
+                }
+            })
         }
     }
 }
@@ -392,5 +434,12 @@ export default {
 
 .subBth:disabled {
     opacity: 0.6;
+}
+
+
+.introduction-item {
+    display: flex;
+    flex-direction: row;
+    align-items: start !important;
 }
 </style>

@@ -14,11 +14,11 @@
 
 		<!-- 用户信息 -->
 		<view class="user-info">
-			<image :src="userInfo.avatar" class="avatar"></image>
+			<image :src="userInfo.img" class="avatar"></image>
 			<view class="user-details">
 				<text class="name">{{ userInfo.wizardName }}</text>
 				<view class="tags">
-					<text class="tag">{{ userInfo.level }}</text>
+					<text class="tag">{{ userInfo.level }}级向导</text>
 					<text class="tag">{{ userInfo.age }}岁</text>
 					<text class="tag">{{ userInfo.height }}cm</text>
 					<text class="tag">{{ userInfo.weight }}kg</text>
@@ -173,14 +173,7 @@ export default {
 	data() {
 		return {
 			mapSelectorVisible: false,
-			userInfo: {
-				avatar: '#',
-				name: '王小二',
-				level: '五级美食向导',
-				age: 30,
-				height: 168,
-				weight: 60
-			},
+			userInfo: {},
 			destination: '',
 			phone: '14725883699',
 			selectedDate: '', // 当前选择的日期
@@ -420,6 +413,7 @@ export default {
 						title: '支付成功',
 						icon: 'success'
 					});
+					console.log('支付成功', this.orderId);
 					uni.navigateTo({
 						url: '/order/pages/list/detailed?orderId=' + this.orderId,
 						success: function (res) {
@@ -438,7 +432,7 @@ export default {
 			}).catch(err => {
 				uni.hideLoading();
 				uni.showToast({
-					title: '支付失败',
+					title: err,
 					icon: 'none'
 				});
 				console.error('支付失败:', err);
@@ -515,7 +509,7 @@ export default {
 				}
 			}).then(res => {
 				uni.hideLoading();
-				console.log(res)
+				console.log('创建订单成功',res)
 				// 创建订单成功，打开支付方式选择弹窗
 				this.showPayMethodSelector(res.orderNo);
 				this.orderId = res.orderNo;

@@ -23,7 +23,7 @@
                         <view class="guide-item" v-for="(item, index) in guideList" :key="index"
                             @click="handleClick(item)">
                             <view class="guide-avatar">
-                                <image :src="item.avatar" mode="aspectFill" class="avatar-img"></image>
+                                <image :src="item.img" mode="aspectFill" class="avatar-img"></image>
                             </view>
                             <view class="guide-content">
                                 <view class="guide-header">

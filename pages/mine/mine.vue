@@ -159,7 +159,7 @@
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 
-			<view class="linkitem" @click="onPersonalInfo()">
+			<view class="linkitem" @click="onPersonalInfo()" v-if="userInfo.isWizard">	
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/12.png" />
 					<view class="name">个人资料</view>
@@ -229,7 +229,7 @@ export default {
 	},
 
 	mounted() {
-		this.isOnline = this.userInfo.isOnline ? 1 : 0;
+		this.isOnline = this.userInfo.online ? 1 : 0;
 	},
 
 	methods: {

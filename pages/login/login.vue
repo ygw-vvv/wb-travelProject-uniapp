@@ -62,7 +62,8 @@ export default {
 				terminal: 1, // APP终端
 				userName: '',
 				password: ''
-			}
+			},
+			isAgree: true	
 		}
 	},
 	methods: {
@@ -84,7 +85,7 @@ export default {
 				data: this.dataForm,
 				method: 'POST'
 			}).then(loginInfo => {
-				console.log("登录成功,自动跳转到聊天页面...")
+				console.log("登录成功...")
 				uni.setStorageSync("userName", this.dataForm.userName);
 				uni.setStorageSync("password", this.dataForm.password);
 				uni.setStorageSync("isAgree", this.isAgree);

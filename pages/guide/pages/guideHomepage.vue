@@ -14,7 +14,7 @@
 
 		<!-- 轮播图 -->
 		<swiper class="swiper" autoplay interval="3000" duration="500">
-			<swiper-item v-for="(item, index) in swiperImages" :key="index">
+			<swiper-item v-for="(item, index) in this.guide.backgroundImgs.split(',')" :key="index">
 				<image :src="item" mode="aspectFill" class="swiper-image"></image>
 			</swiper-item>
 		</swiper>
@@ -23,7 +23,7 @@
 		<view class="guide-info-container">
 			<!-- 头像和基本信息 -->
 			<view class="guide-header">
-				<image :src="guide.avatar" mode="aspectFill" class="avatar"></image>
+				<image :src="guide.img" mode="aspectFill" class="avatar"></image>
 				<view class="">
 					<view class="guide-name">
 						<text class="guide-name">
@@ -119,8 +119,8 @@
 			<view class="photo-album" v-if="infoActive === 0">
 				<view class="info-title">相册</view>
 				<scroll-view class="album-grid" scroll-x="true" show-scrollbar="false"
-					v-if="guide.photos && guide.photos.length > 0">
-					<image v-for="(photo, index) in guide.photos" :key="index" :src="photo" mode="aspectFill"
+					v-if="guide.wizardAlbums && guide.wizardAlbums.length > 0">
+					<image v-for="(photo, index) in guide.wizardAlbums" :key="index" :src="photo" mode="aspectFill"
 						class="album-photo" @click="previewPhoto(index)"></image>
 				</scroll-view>
 
@@ -140,13 +140,6 @@ export default {
 	name: "GuideHomepage",
 	data() {
 		return {
-			// 轮播图数据
-			swiperImages: [
-				'https://via.placeholder.com/750x300',
-				'https://via.placeholder.com/750x300/FF0000',
-				'https://via.placeholder.com/750x300/00FF00'
-			],
-
 			// 向导信息
 			guide: {
 				avatar: '', // 对应 headImage 或默认头像
@@ -198,6 +191,7 @@ export default {
 				method: "GET",
 			}).then((res) => {
 				this.guide = res || {};
+				
 			}).catch(error => {
 				console.error("获取向导详情失败:", error);
 				uni.showToast({
@@ -306,7 +300,7 @@ export default {
 .guide-info-container {
 	position: relative;
 	top: -162rpx;
-	padding: 0 50rpx 0 50rpx;
+	padding: 15rpx 50rpx 0 50rpx;
 	background-color: white;
 	border-radius: 40rpx;
 	margin-bottom: 20rpx;
