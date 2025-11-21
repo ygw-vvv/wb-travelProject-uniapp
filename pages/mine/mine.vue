@@ -38,7 +38,7 @@
 					<view>钱包余额</view>
 					<view style="margin-top: 15rpx;">
 						<text style="font-weight: bold;font-size: 32rpx;">{{
-							userInfo.balance
+							userInfo.balance/100
 						}}
 						</text>
 						元
@@ -49,7 +49,7 @@
 					<view>赏金余额</view>
 					<view style="margin-top: 15rpx;">
 						<text style="font-weight: bold;font-size: 32rpx;">{{
-							userInfo.rewardBalance
+							userInfo.rewardBalance/100
 						}}
 						</text>
 						元
@@ -62,7 +62,7 @@
 					<view>账户余额</view>
 					<view style="margin-top: 15rpx;">
 						<text style="font-weight: bold;font-size: 32rpx;">{{
-							userInfo.balance
+							userInfo.balance/100
 						}}
 						</text>
 						元
@@ -105,8 +105,8 @@
 			</view>
 		</view>
 		<view class="linkcontent">
-			<view class="linkitem">
-				<view style="display: flex;align-items: center;" @click="onContact()">
+			<view class="linkitem" @click="onContact()">
+				<view style="display: flex;align-items: center;" >
 					<image class="img" src="/static/image/mine/1.png" />
 					<view class="name">联系客服</view>
 				</view>
@@ -121,30 +121,30 @@
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 
-			<view class="linkitem">
-				<view style="display: flex;align-items: center;" @click="onCoupon()">
+			<view class="linkitem" @click="onCoupon()">
+				<view style="display: flex;align-items: center;" >
 					<image class="img" src="/static/icon/coupon.png" />
 					<view class="name">优惠券</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
-			<view class="linkitem">
-				<view style="display: flex;align-items: center;" @click="onResetPwd()">
+			<view class="linkitem" @click="onResetPwd()">
+				<view style="display: flex;align-items: center;" >
 					<image class="img" src="/static/image/mine/10.png" />
 					<view class="name">重置密码</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
-			<view class="linkitem">
-				<view style="display: flex;align-items: center;" @click="onBalance()">
+			<view class="linkitem" @click="onBalance()">
+				<view style="display: flex;align-items: center;" >
 					<image class="img" src="/static/image/mine/2.png" />
 					<view class="name">余额充值</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 
-			<view class="linkitem">
-				<view style="display: flex;align-items: center;" @click="onPayPassword()">
+			<view class="linkitem" @click="onPayPassword()">
+				<view style="display: flex;align-items: center;" >
 					<image class="img" src="/static/image/mine/16.png" />
 					<view class="name">支付密码</view>
 				</view>
@@ -181,8 +181,8 @@
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
-			<view class="linkitem">
-				<view style="display: flex;align-items: center;" @click="onPrivacy()">
+			<view class="linkitem"  @click="onPrivacy()">
+				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/4.png" />
 					<view class="name">隐私政策及服务协议</view>
 				</view>

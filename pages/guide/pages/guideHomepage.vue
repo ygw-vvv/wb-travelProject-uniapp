@@ -1,16 +1,16 @@
 <template>
 	<view class="guide-homepage">
 		<!-- 页面标题 -->
-		<view class="fixed-title">
+		<!-- <view class="fixed-title"> -->
 			<!-- 返回按钮 -->
-			<view class="back-btn" @click="navigateBack">
+			<!-- <view class="back-btn" @click="navigateBack">
 				<image src="/static/icon/back.png" mode="aspectFill" class="back-icon"></image>
 			</view>
 
 			<view class="title">
 				向导详情
 			</view>
-		</view>
+		</view> -->
 
 		<!-- 轮播图 -->
 		<swiper class="swiper" autoplay interval="3000" duration="500">
@@ -283,7 +283,7 @@ export default {
 
 /* 轮播图样式 */
 .swiper {
-	margin-top: 180rpx;
+	/* margin-top: 180rpx; */
 	width: 100%;
 	height: 600rpx;
 	border-radius: 20rpx;

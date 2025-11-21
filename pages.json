@@ -116,13 +116,16 @@
 		{
 			"path": "pages/guide/pages/guideHomepage",
 			"style": {
-				"navigationStyle": "custom"
+				"navigationBarTitleText": "向导主页",
+				"enablePullDownRefresh": true,
+				"onReachBottomDistance": 150
 			}
 		},
 		{
 			"path": "pages/guide/pages/appointment",
 			"style": {
-				"navigationStyle": "custom"
+				// "navigationStyle": "custom"
+				"navigationBarTitleText": "预约下单"
 			}
 		},
 		{

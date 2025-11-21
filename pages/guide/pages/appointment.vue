@@ -1,8 +1,8 @@
 <template>
 	<view class="appointment-page">
 		<!-- 页面标题 -->
-		<view class="fixed-title">
-			<!-- 返回按钮 -->
+		<!-- <view class="fixed-title">
+			返回按钮
 			<view class="back-btn" @click="navigateBack">
 				<image src="/static/icon/back.png" mode="aspectFill" class="back-icon"></image>
 			</view>
@@ -10,7 +10,7 @@
 			<view class="title">
 				预约下单
 			</view>
-		</view>
+		</view> -->
 
 		<!-- 用户信息 -->
 		<view class="user-info">
@@ -55,8 +55,8 @@
 		<!-- 预约日期 -->
 		<view class="form-item">
 			<text class="label">预约日期</text>
-			<uni-datetime-picker v-model="selectedDate" type="date" :start="minDate" :end="maxDate"
-				placeholder="请选择预约日期" @change="onDateChange" :border="false" />
+			<uni-datetime-picker v-model="selectedDate" type="datetime" returnType="date" :start="minDate"
+				:end="maxDate" placeholder="请选择预约日期和时间" @change="onDateChange" :border="false" />
 		</view>
 
 		<!-- 项目选择 -->
@@ -168,7 +168,7 @@
 </template>
 
 <script>
-
+import { formatDateTime } from '@/common/date.js';
 export default {
 	data() {
 		return {
@@ -281,8 +281,14 @@ export default {
 			this.getPrice(this.destLat, this.destLng, this.duration);
 		},
 		onDateChange(e) {
-			console.log(e.detail.date);
-			this.selectedDate = e.detail.date;
+			if (e.detail && e.detail.date) {
+				this.selectedDate = e.detail.date;
+			} else if (e.detail && typeof e.detail === 'string') {
+				this.selectedDate = e.detail;
+			} else if (e instanceof Date) {
+				this.selectedDate = e;
+			}
+			console.log('选择的日期时间:', this.selectedDate);
 		},
 		selectProject(item, index) {
 			this.selectedProject = index;
@@ -471,7 +477,7 @@ export default {
 
 						success: (res) => {
 							console.log(res, '微信支付成功')
-							uni.showLoading({ title: '支付成功' }); 
+							uni.showLoading({ title: '支付成功' });
 						},
 					})
 				}
@@ -493,6 +499,15 @@ export default {
 			uni.showLoading({
 				title: '正在创建订单...'
 			});
+
+			// 格式化预约日期
+			let formattedScheduledDate = '';
+			if (this.selectedDate instanceof Date) {
+				formattedScheduledDate = formatDateTime(this.selectedDate);
+				formattedScheduledDate = formattedScheduledDate.replace(/\//g, '-');
+			} else {
+				formattedScheduledDate = this.selectedDate;
+			}
 			// 创建订单
 			this.$http({
 				url: "/order/create",
@@ -501,7 +516,7 @@ export default {
 					guideId: this.guideId, // 向导ID
 					phone: this.phone, // 客户联系电话
 					destination: this.destination, // 目的地
-					scheduledDate: this.selectedDate,// 预约日期
+					scheduledDate: formattedScheduledDate,// 预约日期
 					appointmentHours: this.duration,// 预约时长
 					serviceId: this.serviceId,// 服务项目ID
 					destLat: this.destLat, // 目的地纬度
@@ -509,7 +524,7 @@ export default {
 				}
 			}).then(res => {
 				uni.hideLoading();
-				console.log('创建订单成功',res)
+				console.log('创建订单成功', res)
 				// 创建订单成功，打开支付方式选择弹窗
 				this.showPayMethodSelector(res.orderNo);
 				this.orderId = res.orderNo;
@@ -570,7 +585,7 @@ export default {
 	padding: 20rpx;
 	background-color: white;
 	border-radius: 12rpx;
-	margin-top: 180rpx;
+	/* margin-top: 180rpx; */
 }
 
 .avatar {
