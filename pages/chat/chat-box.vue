@@ -1576,7 +1576,7 @@ export default {
 	right: 0;
 	left: 0;
 	width: 688rpx;
-	height: 265rpx;
+	height: 367rpx;
 	background: #FFFFFF;
 	box-shadow: 0rpx 0rpx 10rpx 0rpx rgba(17, 17, 17, 0.19);
 	border-radius: 20rpx;
@@ -1586,7 +1586,9 @@ export default {
 
 
 .chat-order-info {
-	display: flex;
+	width: 100%;
+	padding: 30rpx;
+	// display: flex;
 	flex-direction: row;
 	justify-content: center;
 	align-items: center;
@@ -1594,7 +1596,7 @@ export default {
 }
 
 .chat-order-info-item {
-	width: 300rpx;
+	// width: 300rpx;
 	font-size: 28rpx;
 	padding: 10rpx;
 	color: #333333;
@@ -1606,7 +1608,7 @@ export default {
 	flex-direction: row;
 	align-items: center;
 	justify-content: space-around;
-	margin-top: 40rpx;
+	// margin-top: 40rpx;
 }
 
 .chat-contact-phone-item {

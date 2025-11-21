@@ -57,9 +57,9 @@
 						<view class="person-detail">
 							<view class="person-name">{{ orderDetail.guideName }}</view>
 							<view class="person-info-item">
-								<view class="">{{ orderDetail.guideAge }}</view>
-								<view class="item-height">{{ orderDetail.guideHeight }}</view>
-								<view class="">{{ orderDetail.guideWeight }}</view>
+								<view class="">{{ orderDetail.guideAge }}岁</view>
+								<view class="item-height">{{ orderDetail.guideHeight }}cm</view>
+								<view class="">{{ orderDetail.guideWeight }}kg</view>
 							</view>
 						</view>
 					</view>
@@ -206,7 +206,7 @@ export default {
 	},
 	onLoad(options) {
 		console.log('路由参数:', options);
-		this.orderNo = options.orderNo;
+		this.orderId = options.orderNo;
 		this.status = options.status;
 		if (options.orderId) {
 			this.orderId = options.orderId;

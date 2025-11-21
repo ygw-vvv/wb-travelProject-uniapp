@@ -28,7 +28,7 @@
           <text class="info-value">¥{{ order.price / 100 }}</text>
         </view>
 
-        <view class="order-info" style="padding-bottom: 30rpx;">
+        <view class="order-info">
           <text class="info-label">目的地：</text>
           <text class="info-value">{{ order.destination || '暂无' }}</text>
         </view>
@@ -181,6 +181,8 @@ export default {
       switch (status) {
         case "0":
           return 'status-unpaid';
+        case "1":
+          return 'status-completed';
         case "2":
           return 'status-processing';
         case "3":
@@ -196,6 +198,8 @@ export default {
       switch (status) {
         case "0":
           return '未付款';
+        case "1":
+          return '已付款';
         case "2":
           return '进行中';
         case "3":
@@ -267,7 +271,7 @@ export default {
 .order-item {
   background-color: white;
   margin: 20rpx;
-  /* padding: 30rpx; */
+  padding: 20rpx;
   border-radius: 20rpx;
   position: relative;
 }
@@ -276,11 +280,10 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20rpx;
 }
 
 .order-title {
-  font-size: 32rpx;
+  font-size: 28rpx;
   color: #333;
   font-weight: bold;
   font-family: Microsoft YaHei;
@@ -293,12 +296,12 @@ export default {
   font-size: 24rpx;
   border-radius: 0rpx 20rpx 0rpx 20rpx;
   text-align: center;
-  line-height: 60rpx;
+  line-height: 40rpx;
   position: absolute;
   top: 0;
   right: 0;
-  width: 150rpx;
-  height: 60rpx;
+  width: 80rpx;
+  height: 40rpx;
 }
 
 .status-unpaid {
@@ -330,11 +333,13 @@ export default {
 }
 
 .info-label {
+  width: 140rpx;
   color: #999;
   font-size: 26rpx;
 }
 
 .info-value {
+  margin-left: -20rpx;
   color: #333;
   font-size: 26rpx;
 }
