@@ -54,7 +54,7 @@
 
                     <view class="notification-right-text">
                         <text
-                            class="notification-text">欢迎来到江语客，请开始你的旅行欢迎来到江语客，请开始你的旅行欢迎来到江语客，请开始你的旅行欢迎来到江语客，请开始你的旅行欢迎来到江语客，请开始你的旅行欢迎来到江语客，请开始你的旅行欢迎来到江语客，请开始你的旅行</text>
+                            class="notification-text" >{{notice[0].noticeTitle}}</text>
                     </view>
                 </view>
             </view>
@@ -125,7 +125,8 @@ export default {
             rankingList: [
             ],
             // 位置
-            currentCity: ''
+            currentCity: '',
+			notice:[]
         }
     },
     computed: {
@@ -252,8 +253,9 @@ export default {
                     pageSize:10
                 }
             }).then(res=>{
-                console.log(res)
-            })
+                console.log('啊实打实大师大师',res)
+				this.notice = res.rows          
+			})
         },
         // 跳转到向导详情
         navigateToDetail(item) {

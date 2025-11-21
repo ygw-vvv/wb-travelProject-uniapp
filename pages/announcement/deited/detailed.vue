@@ -89,7 +89,21 @@ export default {
             const hh = String(d.getHours()).padStart(2, "0");
             const mm = String(d.getMinutes()).padStart(2, "0");
             return `${y}-${m}-${day} ${hh}:${mm}`;
+        },
+         // 获取公告列表
+        getAnnounById(){
+            this.$http({
+                url:"/index/notice/",
+                methods:"GET",
+                data:{
+                    pageNum:"1", 
+                    pageSize:"10"
+                }}).then(res=>{
+                    console.log('哈哈哈哈哈',res)
+                    this.items = res.rows
+                })
         }
+
     }
 }
 </script>

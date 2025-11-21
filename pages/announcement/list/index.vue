@@ -5,12 +5,12 @@
                 <view class="card-row">
                     <view class="card-content">
                         <view class="title-row">
-                            <text class="title">{{ item.title }}</text>
+                            <text class="title">{{ item.noticeTitle }}</text>
                             <view class="dot" v-if="item.unread"></view>
                         </view>
-                        <text class="excerpt">{{ item.excerpt }}</text>
+                        <view class="excerpt" v-html="item.noticeContent"></view>
                         <view class="meta-row">
-                            <text class="date">{{ formatDate(item.time) }}</text>
+                            <text class="date">{{ formatDate(item.createTime) }}</text>
                             <view class="view-detail" @click.stop="openDetail(item)">
                                 <text>查看详情</text>
                                 <image src="/static/icon/right.png" class="arrow" mode="aspectFill" />
@@ -49,9 +49,18 @@ export default {
             ]
         }
     },
+
+    // onload(){
+    //     this.getAnnounList()
+    // },
+
+    mounted(){
+        this.getAnnounList()
+    },
+    
     methods: {
         openDetail(item) {
-            uni.navigateTo({ url: `/pages/announcement/deited/detailed?id=${item.id}` });
+            uni.navigateTo({ url: `/pages/announcement/deited/detailed?id=${item.noticeId}` });
         },
         formatDate(ts) {
             if (!ts) return "";
@@ -62,12 +71,26 @@ export default {
             const hh = String(d.getHours()).padStart(2, "0");
             const mm = String(d.getMinutes()).padStart(2, "0");
             return `${y}-${m}-${day} ${hh}:${mm}`;
+        },
+
+        // 获取公告列表
+        getAnnounList(){
+            this.$http({
+                url:"/index/notice/page",
+                methods:"GET",
+                data:{
+                    pageNum:"1", 
+                    pageSize:"10"
+                }}).then(res=>{
+                    console.log('哈哈哈哈哈',res)
+                    this.items = res.rows
+                })
         }
     }
 }
 </script>
 
-<style scoped>
+<style scoped>F
 .announcement-page {
     background: #F9F9F9;
     min-height: 100vh;
@@ -115,10 +138,10 @@ export default {
     font-size: 26rpx;
     color: #666;
     line-height: 38rpx;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    /* 只显示一行 */
+    white-space: nowrap;
     overflow: hidden;
+    text-overflow: ellipsis;
     margin-bottom: 18rpx;
     border-bottom: 1px solid #E5E5E5;
     padding-bottom: 18rpx;
