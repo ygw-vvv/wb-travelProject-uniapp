@@ -32,7 +32,7 @@
 								:class="{ 'popup-height': type === 'left' || type === 'right' }">
 								<view class="popup-order">
 									<!-- 订单状态 -->
-									<view class="popup-order-status">订单未完成</view>
+							<view class="popup-order-status">{{ popupOrderStatusText }}</view>
 									<!-- 关闭弹框 -->
 									<view class="popup-close" @close="dialogClose">
 										<image class="close-icon" src="/static/icon/close.png" />
@@ -113,13 +113,13 @@
 		<view class="chat-tab-bar">
 			<scroll-view v-if="chatTabBox == 'tools'" class="chat-tools" :style="{ height: keyboardHeight + 'px' }">
 				<view class="chat-tools-list">
-					<view class="chat-tools-item">
+					<!-- <view class="chat-tools-item">
 						<file-upload ref="fileUpload" :onBefore="onUploadFileBefore" :onSuccess="onUploadFileSuccess"
 							:onError="onUploadFileFail">
 							<view class="tool-icon iconfont icon-folder"></view>
 						</file-upload>
 						<view class="tool-name">文件</view>
-					</view>
+					</view> -->
 					<view class="chat-tools-item">
 						<image-upload :maxCount="9" sourceType="album" :onBefore="onUploadImageBefore"
 							:onSuccess="onUploadImageSuccess" :onError="onUploadImageFail">
@@ -138,11 +138,11 @@
 						<view class="tool-icon iconfont icon-microphone"></view>
 						<view class="tool-name">语音消息</view>
 					</view>
-					<view v-if="chat.type == 'GROUP' && memberSize <= 500" class="chat-tools-item"
+					<!-- <view v-if="chat.type == 'GROUP' && memberSize <= 500" class="chat-tools-item"
 						@click="switchReceipt()">
 						<view class="tool-icon iconfont icon-receipt" :class="isReceipt ? 'active' : ''"></view>
 						<view class="tool-name">回执消息</view>
-					</view>
+					</view> -->
                     <view class="chat-tools-item" @click="onAlarm()">
                         <view class="tool-icon iconfont icon-warning-circle-empty"></view>
                         <view class="tool-name">一键报警</view>
@@ -155,9 +155,17 @@
                         <view class="tool-icon iconfont icon-delete"></view>
                         <view class="tool-name">取消订单</view>
                     </view>
+                    <view class="chat-tools-item" v-if="isWizardOfOrder" @click="onStartOrder()">
+                        <view class="tool-icon iconfont icon-play"></view>
+                        <view class="tool-name">开始订单</view>
+                    </view>
+                    <view class="chat-tools-item" @click="onFinishOrder()">
+                        <view class="tool-icon iconfont icon-success"></view>
+                        <view class="tool-name">结束订单</view>
+                    </view>
 					<!-- #ifndef MP-WEIXIN -->
 					<!-- 音视频不支持小程序 -->
-					<view v-if="chat.type == 'PRIVATE'" class="chat-tools-item" @click="onPriviteVideo()">
+					<!-- <view v-if="chat.type == 'PRIVATE'" class="chat-tools-item" @click="onPriviteVideo()">
 						<view class="tool-icon iconfont icon-video"></view>
 						<view class="tool-name">视频通话</view>
 					</view>
@@ -168,7 +176,7 @@
 					<view v-if="chat.type == 'GROUP'" class="chat-tools-item" @click="onGroupVideo()">
 						<view class="tool-icon iconfont icon-call"></view>
 						<view class="tool-name">语音通话</view>
-					</view>
+					</view> -->
 					<!-- #endif -->
 				</view>
 			</scroll-view>
@@ -196,8 +204,8 @@
 <script>
 
 export default {
-	data() {
-        return {
+		data() {
+			return {
             chat: {},
             userInfo: {},
             group: {},
@@ -230,9 +238,11 @@ export default {
 			rewardAmounts: [5, 10, 15, 100, 120], // 打赏金额选项
             selectedAmount: 10, // 默认选中的金额
             orderDetail: null,
-        }
-	},
-	methods: {
+            type: 'center',
+            popupOrderStatusText: '订单未完成'
+			}
+		},
+		methods: {
 
 		// 关闭弹窗
 		dialogClose() {
@@ -242,31 +252,71 @@ export default {
 		selectReward(amount) {
 			this.selectedAmount = amount;
 		},
-		// 确认打赏
-		confirmReward() {
-			if (this.selectedAmount > 0) {
-				// 发送打赏请求
-				this.$http({
-					url: `/reward/send`,
-					method: 'POST',
-					data: {
-						amount: this.selectedAmount,
-						userId: this.chat.targetId
-					}
-				}).then(() => {
-					uni.showToast({
-						title: '打赏成功！',
-						icon: 'success'
-					});
-					this.toggle('none'); // 关闭弹窗
-				}).catch(() => {
-					uni.showToast({
-						title: '打赏失败，请重试',
-						icon: 'none'
-					});
-				});
-			}
-		},
+        // 确认打赏
+        confirmReward() {
+            const orderNo = this.getOrderNo();
+            if (!orderNo) {
+                uni.showToast({ title: '未识别订单号', icon: 'none' });
+                return;
+            }
+            if (this.selectedAmount > 0) {
+                const amount = Math.round(Number(this.selectedAmount) * 100);
+                this.$http({
+                    url: `/order/reward`,
+                    method: 'POST',
+                    data: {
+                        orderOn: orderNo,
+                        amount: amount,
+                        payType: '3'
+                    }
+                }).then((res) => {
+                    uni.showToast({
+                        title: '打赏成功',
+                        icon: 'success'
+                    });
+                    this.toggle('none');
+                }).catch((e) => {
+                    uni.showToast({
+                        title: '打赏失败，请重试',
+                        icon: 'none'
+                    });
+                });
+            }
+        },
+        onStartOrder() {
+            const orderNo = this.getOrderNo();
+            if (!orderNo) {
+                uni.showToast({ title: '未识别订单号', icon: 'none' });
+                return;
+            }
+            uni.showModal({
+                title: '开始订单',
+                content: '确认现在开始本次服务？',
+                success: (res) => {
+                    if (res.confirm) {
+                        const localMsg = this.buildTmpMessage({
+                            groupId: this.group.id,
+                            type: this.$enums.MESSAGE_TYPE.TIP_TEXT,
+                            content: `已发起开始订单`
+                        });
+                        this.chatStore.insertMessage(localMsg, this.chat);
+                        this.$http({
+                            url: `/order/start`,
+                            method: 'POST',
+                            data: { orderOn: orderNo }
+                        }).then(() => {
+                            localMsg.content = '服务已开始';
+                            localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
+                            uni.showToast({ title: '服务已开始', icon: 'success' });
+                            this.popupOrderStatusText = '订单服务中';
+                            this.loadOrderCard(this.group);
+                        }).catch(() => {
+                            uni.showToast({ title: '开始订单失败', icon: 'none' });
+                        });
+                    }
+                }
+            })
+        },
 		toggle(type) {
 			this.type = type
 			// open 方法传入参数 等同在 uni-popup 组件上绑定 type属性
@@ -419,6 +469,41 @@ export default {
                             localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
                             uni.showToast({ title: '已取消订单', icon: 'success' });
                             this.loadOrderCard(this.group);
+                        });
+                    }
+                }
+            })
+        },
+        onFinishOrder() {
+            const orderNo = this.getOrderNo();
+            if (!orderNo) {
+                uni.showToast({ title: '未识别订单号', icon: 'none' });
+                return;
+            }
+            uni.showModal({
+                title: '结束订单',
+                content: '确认服务已完成并结束订单？',
+                success: (res) => {
+                    if (res.confirm) {
+                        const localMsg = this.buildTmpMessage({
+                            groupId: this.group.id,
+                            type: this.$enums.MESSAGE_TYPE.TIP_TEXT,
+                            content: `已发起结束订单`
+                        });
+                        this.chatStore.insertMessage(localMsg, this.chat);
+                        this.$http({
+                            url: `/order/finish`,
+                            method: 'POST',
+                            data: { orderOn: orderNo }
+                        }).then(() => {
+                            localMsg.content = '订单已完成';
+                            localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
+                            uni.showToast({ title: '订单已完成', icon: 'success' });
+                            this.popupOrderStatusText = '订单已完成';
+                            this.toggle('center');
+                            this.loadOrderCard(this.group);
+                        }).catch(() => {
+                            uni.showToast({ title: '结束订单失败', icon: 'none' });
                         });
                     }
                 }
@@ -1213,10 +1298,17 @@ export default {
 			});
 		},
 	},
-	computed: {
-		mine() {
-			return this.userStore.userInfo;
-		},
+    computed: {
+        mine() {
+            return this.userStore.userInfo;
+        },
+        isWizardOfOrder() {
+            try {
+                return this.orderDetail && this.orderDetail.wizardUserId && this.mine && this.mine.id === this.orderDetail.wizardUserId;
+            } catch (e) {
+                return false;
+            }
+        },
 		friend() {
 			return this.friendStore.findFriend(this.userInfo.id);
 		},

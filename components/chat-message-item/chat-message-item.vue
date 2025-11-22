@@ -7,10 +7,10 @@
 			{{ $date.toTimeText(msgInfo.sendTime) }}
 		</view>
 		<view v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.ORDER_CARD">
-			<MessageOrderCard :msgInfo="msgInfo"/>
+			<MessageOrderCard :msgInfo="msgInfo" @dial="dialPhone" />
 		</view>
 		<view v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.ORDER_MODIFY_CARD">
-			<MessageOrderModifyCard :msgInfo="msgInfo"/>
+			<MessageOrderModifyCard :msgInfo="msgInfo" @approve="onApproveModify" @reject="onRejectModify" />
 		</view>
 		<view class="message-normal" v-else-if="isNormal" :class="{ 'message-mine': msgInfo.selfSend }">
 			<head-image class="avatar" @longpress.prevent="$emit('longPressHead')" :id="msgInfo.sendId" :url="headImage"
@@ -18,9 +18,32 @@
 			<view class="content">
 				<view class="bottom">
 					<view class="message-content-wrapper">
-						<component v-if="contentComponent" :is="contentComponent" v-bind="contentProps" @select="onSelectMenu"
-						           @preview="onShowFullImage" @dial="dialPhone" @approve="onApproveModify" @reject="onRejectModify"
-						           @call="$emit('call')" @play="onPlayAudio"/>
+					<MessageText
+						v-if="msgInfo.type == $enums.MESSAGE_TYPE.TEXT"
+						v-bind="contentProps"
+						@select="onSelectMenu"
+					/>
+					<MessageImage
+						v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.IMAGE"
+						v-bind="contentProps"
+						@select="onSelectMenu"
+						@preview="onShowFullImage"
+					/>
+					<MessageFile
+						v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.FILE"
+						v-bind="contentProps"
+						@select="onSelectMenu"
+					/>
+					<MessageAudio
+						v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.AUDIO"
+						v-bind="contentProps"
+						@play="onPlayAudio"
+					/>
+					<MessageAction
+						v-else-if="$msgType.isAction(msgInfo.type)"
+						v-bind="contentProps"
+						@call="$emit('call')"
+					/>
 						<view v-if="sending && isTextMessage" class="sending">
 							<loading :size="40" icon-color="#656adf" :mask="false"></loading>
 						</view>
