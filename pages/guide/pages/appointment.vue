@@ -179,7 +179,8 @@ export default {
 			selectedDate: '', // 当前选择的日期
 			minDate: '', // 最小可选日期（今天）
 			maxDate: '2030-12-31', // 最大可选日期
-			duration: '',
+			duration: '', // 当前选择的时长
+			minDurations: [], // 存储每个项目的最小预约时长
 			projects: [],
 			selectedProject: 0,
 			fee: 258,
@@ -202,7 +203,7 @@ export default {
 		}
 	},
 	onLoad(option) {
-		console.log(option,'dadadadadada');
+		console.log(option, 'dadadadadada');
 		if (option.orderNo) {
 			this.orderNo = option.orderNo;
 			this.orderDetailGet();
@@ -236,10 +237,6 @@ export default {
 				this.destination = this.orderDetail.destination || '';
 				this.phone = this.orderDetail.phone || '';
 				this.duration = this.orderDetail.serviceTime || '';
-				this.minDuration = this.orderDetail.serviceTime || '';
-				this.fee = this.orderDetail.fare || '';
-				this.totalPrice = this.orderDetail.price || '';
-				this.serviceId = this.orderDetail.serviceId || '';
 
 				// 设置预约日期
 				if (this.orderDetail.scheduledDate) {
@@ -251,8 +248,15 @@ export default {
 					const index = this.projects.findIndex(item => item.serviceId === this.orderDetail.serviceId);
 					if (index !== -1) {
 						this.selectedProject = index;
+						// 设置该项目的最小预约时长
+						this.minDurations = this.projects.map(project => project.serviceTime);
 					}
 				}
+
+				// 设置费用信息
+				this.fee = this.orderDetail.fare || '';
+				this.totalPrice = this.orderDetail.price || '';
+				this.serviceId = this.orderDetail.serviceId || '';
 			});
 		},
 
@@ -283,25 +287,23 @@ export default {
 		},
 		// 获取向导服务项目
 		getServiceList() {
-			// 调用
 			this.$http({
 				url: "/service/selectlist",
 				method: "GET",
 			}).then(res => {
 				console.log(res, '服务项目')
 				this.projects = res;
-				// 如果没有订单详情，设置默认值
-				if (!this.orderNo) {
-					this.duration = this.projects[0].serviceTime
-					this.minDuration = this.projects[0].serviceTime
-					this.serviceId = this.projects[0].serviceId
+				this.minDurations = this.projects.map(project => project.serviceTime);
+				if (!this.orderNo && this.projects.length > 0) {
+					this.duration = this.projects[0].serviceTime;
+					this.serviceId = this.projects[0].serviceId;
 				}
 			})
 		},
 		// 根据目的地经纬度与预约时长，计算车费、保险费、服务费及总计
 		getPrice(destLat, destLng, appointmentHours) {
 			this.$http({
-				url: "/order/preorder/price",
+				url: "/order/preorder/price?t=" + new Date().getTime(),
 				method: "POST",
 				data: {
 					guideId: this.guideId, // 向导ID
@@ -318,12 +320,16 @@ export default {
 			})
 		},
 
+		// 减少预约时长
 		decreaseDuration() {
-			if (this.duration > this.minDuration) {
+			const currentMinDuration = this.minDurations[this.selectedProject];
+			if (this.duration > currentMinDuration) {
 				this.duration--;
 				this.getPrice(this.destLat, this.destLng, this.duration);
 			}
 		},
+
+		// 增加预约时长
 		increaseDuration() {
 			this.duration++;
 			this.getPrice(this.destLat, this.destLng, this.duration);
@@ -338,11 +344,14 @@ export default {
 			}
 			console.log('选择的日期时间:', this.selectedDate);
 		},
+
+		// 选择项目
 		selectProject(item, index) {
 			this.selectedProject = index;
-			this.duration = item.serviceTime
-			this.serviceId = item.serviceId
-			console.log(item)
+			this.duration = this.minDurations[index]; // 使用该项目的最小预约时长
+			this.serviceId = item.serviceId;
+			console.log(item);
+			this.getPrice(this.destLat, this.destLng, this.duration);
 		},
 		// 打开地图选择器
 		showMapSelector() {
@@ -496,7 +505,7 @@ export default {
 		// 微信支付
 		wechatPay() {
 			uni.showLoading({
-				title: '正在调起微信支付...'
+				title: '正在加载...'
 			});
 
 			this.$http({

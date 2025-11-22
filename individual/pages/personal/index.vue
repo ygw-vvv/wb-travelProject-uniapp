@@ -151,12 +151,9 @@ export default {
         this.getGuideTypes();
         this.initFormData();
         console.log(this.userInfo);
-
         console.log('提交数据:', this.userInfo);
-
     },
     methods: {
-
         // 获取向导分类
         getGuideTypes() {
             this.$http({
@@ -176,10 +173,57 @@ export default {
                         }
                     });
                     console.log('转换后的tagArray:', this.tagArray);
+                    // 获取向导详情
+                    this.getGuideInfo();
                 }
             }).catch(e => {
                 console.log("获取向导分类失败：", e);
             })
+        },
+
+        // 获取向导详情
+        getGuideInfo() { 
+            let guideId = this.userInfo.guideId;
+            console.log('向导id：', guideId);
+            this.$http({
+                url: '/guide/' + guideId,
+                method: 'GET',
+            }).then(res => { 
+                console.log("获取向导详情成功：", res);
+                if (res) {
+                    this.fillFormData(res);
+                }
+            }).catch(e => {
+                console.log("获取向导详情失败：", e);
+            })
+        },
+
+        // 填充表单数据
+        fillFormData(data) {
+            this.formInfo = {
+                ...this.formInfo,
+                avatarUrl: data.img || '',
+                userName: data.wizardName || '',
+                sex: data.sex !== undefined ? data.sex : 0,
+                age: data.age || '',
+                height: data.height || '',
+                weight: data.weight || '',
+                introduction: data.description || '',
+                albumImages: data.backgroundImgs ? data.backgroundImgs.split(',') : []
+            };
+            
+            // 设置生日日期（如果需要）
+            if (data.age) {
+                const currentYear = new Date().getFullYear();
+                const birthYear = currentYear - data.age;
+                this.formInfo.birthday = `${birthYear}-01-01`; // 默认设置为年初
+            }
+            
+            // 设置向导标签
+            if (data.wizardType && this.tagArray.length > 0) {
+                const tagIndex = this.tagArray.findIndex(tag => tag.value === data.wizardType);
+                this.formInfo.tagIndex = tagIndex >= 0 ? tagIndex : 0;
+            }
         },
 
         initFormData() {
@@ -187,12 +231,6 @@ export default {
             this.formInfo.avatarUrl = this.userInfo.headImage || '';
             this.formInfo.userName = this.userInfo.userName || '';
             this.formInfo.sex = this.userInfo.sex || 0;
-
-            // 设置向导标签
-            if (this.userInfo.guideTypeName) {
-                const index = this.tagArray.findIndex(tag => tag === this.userInfo.guideTypeName);
-                this.formInfo.tagIndex = index >= 0 ? index : 0;
-            }
         },
 
         handleAvatarUpload(file, res) {
@@ -435,7 +473,6 @@ export default {
 .subBth:disabled {
     opacity: 0.6;
 }
-
 
 .introduction-item {
     display: flex;

@@ -2,8 +2,8 @@
 	<view class="guide-homepage">
 		<!-- 页面标题 -->
 		<!-- <view class="fixed-title"> -->
-			<!-- 返回按钮 -->
-			<!-- <view class="back-btn" @click="navigateBack">
+		<!-- 返回按钮 -->
+		<!-- <view class="back-btn" @click="navigateBack">
 				<image src="/static/icon/back.png" mode="aspectFill" class="back-icon"></image>
 			</view>
 
@@ -169,9 +169,11 @@ export default {
 	},
 	methods: {
 		previewPhoto(index) {
+			console.log(index, "index")
+			console.log(this.guide, "photos")
 			uni.previewImage({
 				current: index,
-				urls: this.guide.photos
+				urls: this.guide.wizardAlbums
 			});
 		},
 
@@ -191,7 +193,7 @@ export default {
 				method: "GET",
 			}).then((res) => {
 				this.guide = res || {};
-				
+
 			}).catch(error => {
 				console.error("获取向导详情失败:", error);
 				uni.showToast({

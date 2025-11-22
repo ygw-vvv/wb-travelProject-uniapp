@@ -22,7 +22,7 @@
 				</view>
 				<view class="detail-item">
 					<text class="label">车费</text>
-					<text class="value">¥{{ orderDetail.fare || '' }}</text>
+					<text class="value">¥{{ orderDetail.fare/100 || '' }}</text>
 				</view>
 				<view class="detail-item">
 					<text class="label">保险</text>
@@ -432,7 +432,7 @@ export default {
 }
 
 .order-person {
-	padding: 20rpx 0;
+	margin-top: 20rpx;
 }
 
 .person-card {
