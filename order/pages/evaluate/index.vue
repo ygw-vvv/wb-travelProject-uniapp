@@ -73,11 +73,14 @@ export default {
         this.getEvaluateList()
     },
     methods: {
+
+        // 时间格式化
         formatTime(time) {
             if (!time) return '暂无';
             return formatDateTime(time);
         },
 
+        // 获取评价列表
         getEvaluateList(isRefresh = false) {
             const currentPage = isRefresh ? 1 : this.pageNum;
 

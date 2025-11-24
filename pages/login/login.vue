@@ -90,7 +90,6 @@ export default {
 				uni.setStorageSync("password", this.dataForm.password);
 				uni.setStorageSync("isAgree", this.isAgree);
 				uni.setStorageSync("loginInfo", loginInfo);
-				// 调用App.vue的初始化方法
 				getApp().$vm.init()
 				// 跳转到聊天页面   
 				uni.switchTab({

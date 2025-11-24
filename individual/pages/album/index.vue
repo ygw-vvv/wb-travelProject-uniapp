@@ -429,16 +429,11 @@ export default {
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(0, 0, 0, 0.3);
     border-radius: 10rpx;
     display: flex;
     justify-content: flex-end;
     align-items: flex-start;
     z-index: 10;
-}
-
-.select-overlay.selected {
-    background-color: rgba(0, 122, 255, 0.3);
 }
 
 .checkmark {

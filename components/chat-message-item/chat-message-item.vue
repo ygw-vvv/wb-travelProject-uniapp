@@ -3,6 +3,18 @@
 		<view class="message-tip" v-if="msgInfo.type == $enums.MESSAGE_TYPE.TIP_TEXT">
 			{{ msgInfo.content }}
 		</view>
+
+		<!-- 位置消息的显示 -->
+		<view v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.LOCATION" class="message-location">
+			<view class="location-header">
+				<text class="location-name">{{ locationData.name }}</text>
+				<text class="location-address">{{ locationData.address }}</text>
+			</view>
+			<view class="location-map">
+				<image :src="mapImageUrl" class="map-image" @click="openMap" mode="aspectFill" />
+			</view>
+		</view>
+
 		<view class="message-tip" v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.TIP_TIME">
 			{{ $date.toTimeText(msgInfo.sendTime) }}
 		</view>
@@ -14,40 +26,25 @@
 		</view>
 		<view class="message-normal" v-else-if="isNormal" :class="{ 'message-mine': msgInfo.selfSend }">
 			<head-image class="avatar" @longpress.prevent="$emit('longPressHead')" :id="msgInfo.sendId" :url="headImage"
-			            :name="showName" size="small"></head-image>
+				:name="showName" size="small"></head-image>
 			<view class="content">
 				<view class="bottom">
 					<view class="message-content-wrapper">
-					<MessageText
-						v-if="msgInfo.type == $enums.MESSAGE_TYPE.TEXT"
-						v-bind="contentProps"
-						@select="onSelectMenu"
-					/>
-					<MessageImage
-						v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.IMAGE"
-						v-bind="contentProps"
-						@select="onSelectMenu"
-						@preview="onShowFullImage"
-					/>
-					<MessageFile
-						v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.FILE"
-						v-bind="contentProps"
-						@select="onSelectMenu"
-					/>
-					<MessageAudio
-						v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.AUDIO"
-						v-bind="contentProps"
-						@play="onPlayAudio"
-					/>
-					<MessageAction
-						v-else-if="$msgType.isAction(msgInfo.type)"
-						v-bind="contentProps"
-						@call="$emit('call')"
-					/>
+						<MessageText v-if="msgInfo.type == $enums.MESSAGE_TYPE.TEXT" v-bind="contentProps"
+							@select="onSelectMenu" />
+						<MessageImage v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.IMAGE" v-bind="contentProps"
+							@select="onSelectMenu" @preview="onShowFullImage" />
+						<MessageFile v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.FILE" v-bind="contentProps"
+							@select="onSelectMenu" />
+						<MessageAudio v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.AUDIO" v-bind="contentProps"
+							@play="onPlayAudio" />
+						<MessageAction v-else-if="$msgType.isAction(msgInfo.type)" v-bind="contentProps"
+							@call="$emit('call')" />
 						<view v-if="sending && isTextMessage" class="sending">
 							<loading :size="40" icon-color="#656adf" :mask="false"></loading>
 						</view>
-						<view v-else-if="sendFail" @click="onSendFail" class="send-fail iconfont icon-warning-circle-fill"></view>
+						<view v-else-if="sendFail" @click="onSendFail"
+							class="send-fail iconfont icon-warning-circle-fill"></view>
 					</view>
 					<view class="message-status" v-if="!isAction && msgInfo.selfSend && !msgInfo.groupId">
 						<text class="chat-readed" v-if="msgInfo.status == $enums.MESSAGE_STATUS.READED">已读</text>
@@ -112,11 +109,20 @@ export default {
 		}
 	},
 	methods: {
+		openMap() {
+			uni.openLocation({
+				latitude: this.locationData.latitude,
+				longitude: this.locationData.longitude,
+				name: this.locationData.name,
+				address: this.locationData.address
+			})
+		},
+
 		onSendFail() {
 			this.$emit("resend", this.msgInfo);
 		},
 		dialPhone(phone) {
-			uni.makePhoneCall({phoneNumber: phone})
+			uni.makePhoneCall({ phoneNumber: phone })
 		},
 		onApproveModify(modifyId) {
 			if (!modifyId) {
@@ -125,9 +131,9 @@ export default {
 			this.$http({
 				url: `/order/modify/audit`,
 				method: 'POST',
-				data: {modifyId, auditStatus: '1'}
+				data: { modifyId, auditStatus: '1' }
 			}).then(() => {
-				uni.showToast({title: '已确认修改', icon: 'success'})
+				uni.showToast({ title: '已确认修改', icon: 'success' })
 			})
 		},
 		onRejectModify(modifyId) {
@@ -137,9 +143,9 @@ export default {
 			this.$http({
 				url: `/order/modify/audit`,
 				method: 'POST',
-				data: {modifyId, auditStatus: '2'}
+				data: { modifyId, auditStatus: '2' }
 			}).then(() => {
-				uni.showToast({title: '已拒绝修改', icon: 'success'})
+				uni.showToast({ title: '已拒绝修改', icon: 'success' })
 			})
 		},
 		onPlayAudio() {
@@ -194,6 +200,14 @@ export default {
 				this.innerAudioContext = null;
 				this.audioPlayState = "STOP"
 			}
+		},
+		openMap() {
+			uni.openLocation({
+				latitude: this.locationData.latitude,
+				longitude: this.locationData.longitude,
+				name: this.locationData.name,
+				address: this.locationData.address
+			})
 		}
 	},
 	computed: {
@@ -328,15 +342,30 @@ export default {
 				}
 			}
 			if (t == this.$enums.MESSAGE_TYPE.ACT_RT_VOICE || t == this.$enums.MESSAGE_TYPE.ACT_RT_VIDEO) {
-				return {menuItems: this.menuItems, msgInfo: this.msgInfo, isMine: this.msgInfo.selfSend}
+				return { menuItems: this.menuItems, msgInfo: this.msgInfo, isMine: this.msgInfo.selfSend }
 			}
 			if (t == this.$enums.MESSAGE_TYPE.ORDER_CARD) {
-				return {contentData: this.contentData}
+				return { contentData: this.contentData }
 			}
 			if (t == this.$enums.MESSAGE_TYPE.ORDER_MODIFY_CARD) {
-				return {contentData: this.contentData}
+				return { contentData: this.contentData }
 			}
 			return {}
+		},
+		locationData() {
+			return JSON.parse(this.msgInfo.content)
+		},
+		mapImageUrl() {
+			return `https://apis.map.qq.com/ws/staticmap/v2/?center=${this.locationData.latitude},${this.locationData.longitude}&zoom=14&size=400*200&maptype=roadmap&markers=size:large|color:FFCCFF|label:1|${this.locationData.latitude},${this.locationData.longitude}&key=ZHHBZ-Q34KW-MQRRI-Y23WI-PRMRF-RQBWR`
+		},
+		locationData() {
+			return JSON.parse(this.msgInfo.content)
+		},
+		mapImageUrl() {
+			if (this.locationData && this.locationData.latitude && this.locationData.longitude) {
+				return `https://apis.map.qq.com/ws/staticmap/v2/?center=${this.locationData.latitude},${this.locationData.longitude}&zoom=14&size=400*200&maptype=roadmap&markers=size:large|color:FFCCFF|label:1|${this.locationData.latitude},${this.locationData.longitude}&key=ZHHBZ-Q34KW-MQRRI-Y23WI-PRMRF-RQBWR`;
+			}
+			return '';
 		}
 	}
 }
@@ -345,7 +374,7 @@ export default {
 <style scoped lang="scss">
 .chat-message-item {
 	padding: 2rpx 20rpx;
-	
+
 	.message-tip {
 		line-height: 60rpx;
 		text-align: center;
@@ -353,22 +382,22 @@ export default {
 		font-size: $im-font-size-smaller-extra;
 		padding: 10rpx;
 	}
-	
+
 	.message-normal {
 		position: relative;
 		margin-bottom: 22rpx;
 		padding-left: 110rpx;
 		min-height: 80rpx;
-		
+
 		.avatar {
 			position: absolute;
 			top: 0;
 			left: 0;
 		}
-		
+
 		.content {
 			text-align: left;
-			
+
 			.top {
 				width: 100%;
 				display: flex;
@@ -379,32 +408,32 @@ export default {
 				height: $im-font-size-smaller;
 				text-align: center;
 			}
-			
+
 			.bottom {
 				display: inline-block;
 				padding-right: 80rpx;
 				margin-top: 5rpx;
-				
+
 				.message-content-wrapper {
 					position: relative;
 					display: flex;
 					align-items: center;
-					
+
 					.sending {
 						position: relative;
 						margin: 0 6rpx;
-						
+
 						.icon-loading {
 							color: $im-color-primary;
 						}
 					}
-					
+
 					.send-fail {
 						color: #e60c0c;
 						font-size: 50rpx;
 						margin: 0 5rpx;
 					}
-					
+
 					:deep(.message-text) {
 						position: relative;
 						line-height: 1.6;
@@ -418,7 +447,7 @@ export default {
 						display: block;
 						word-break: break-word;
 						white-space: pre-line;
-						
+
 						&:after {
 							content: "";
 							position: absolute;
@@ -431,19 +460,19 @@ export default {
 							overflow: hidden;
 							border-width: 18rpx;
 						}
-						
+
 						:deep(.order-card) {
 							width: 520rpx;
 							background: #FFFFFF;
 							box-shadow: 0 0 10rpx rgba(17, 17, 17, 0.19);
 							border-radius: 20rpx;
 							padding: 20rpx;
-							
+
 							.order-info {
 								display: flex;
 								flex-wrap: wrap;
 								justify-content: space-between;
-								
+
 								.order-info-item {
 									width: 48%;
 									font-size: 28rpx;
@@ -451,14 +480,14 @@ export default {
 									color: #333333;
 								}
 							}
-							
+
 							.order-contact {
 								display: flex;
 								flex-direction: row;
 								align-items: center;
 								justify-content: space-around;
 								margin-top: 20rpx;
-								
+
 								.order-contact-item {
 									width: 160rpx;
 									height: 60rpx;
@@ -471,16 +500,16 @@ export default {
 							}
 						}
 					}
-					
+
 					:deep(.message-image) {
 						display: flex;
 						flex-wrap: nowrap;
 						flex-direction: row;
 						align-items: center;
-						
+
 						.image-box {
 							position: relative;
-							
+
 							.send-image {
 								cursor: pointer;
 								border-radius: 10rpx;
@@ -488,7 +517,7 @@ export default {
 								border: 6rpx solid $im-color-primary-light-5;
 							}
 						}
-						
+
 						.send-fail {
 							color: $im-color-danger;
 							font-size: $im-font-size;
@@ -496,14 +525,14 @@ export default {
 							margin: 0 20px;
 						}
 					}
-					
+
 					:deep(.message-file) {
 						display: flex;
 						flex-wrap: nowrap;
 						flex-direction: row;
 						align-items: center;
 						cursor: pointer;
-						
+
 						.file-box {
 							position: relative;
 							display: flex;
@@ -513,27 +542,27 @@ export default {
 							border-radius: 4px;
 							padding: 10px 15px;
 							box-shadow: $im-box-shadow-dark;
-							
+
 							.file-info {
 								flex: 1;
 								height: 100%;
 								text-align: left;
 								font-size: 14px;
 								width: 300rpx;
-								
+
 								.file-name {
 									font-weight: 600;
 									margin-bottom: 15px;
 									word-break: break-all;
 								}
 							}
-							
+
 							.file-icon {
 								font-size: 80rpx;
 								color: #d42e07;
 							}
 						}
-						
+
 						.send-fail {
 							color: #e60c0c;
 							font-size: 50rpx;
@@ -541,33 +570,33 @@ export default {
 							margin: 0 20rpx;
 						}
 					}
-					
+
 					:deep(.message-audio) {
 						display: flex;
 						align-items: center;
-						
+
 						.chat-audio-text {
 							padding-right: 8px;
 						}
-						
+
 						.icon-voice-play {
 							font-size: 18px;
 							padding-right: 8px;
 						}
 					}
-					
+
 					.order-card {
 						width: 520rpx;
 						background: #FFFFFF;
 						box-shadow: 0 0 10rpx rgba(17, 17, 17, 0.19);
 						border-radius: 20rpx;
 						padding: 20rpx;
-						
+
 						.order-info {
 							display: flex;
 							flex-wrap: wrap;
 							justify-content: space-between;
-							
+
 							.order-info-item {
 								width: 48%;
 								font-size: 28rpx;
@@ -575,14 +604,14 @@ export default {
 								color: #333333;
 							}
 						}
-						
+
 						.order-contact {
 							display: flex;
 							flex-direction: row;
 							align-items: center;
 							justify-content: space-around;
 							margin-top: 20rpx;
-							
+
 							.order-contact-item {
 								width: 160rpx;
 								height: 60rpx;
@@ -595,38 +624,38 @@ export default {
 						}
 					}
 				}
-				
+
 				:deep(.chat-realtime) {
 					display: flex;
 					align-items: center;
-					
+
 					.iconfont {
 						font-size: 20px;
 						padding-right: 8px;
 					}
 				}
-				
+
 				.message-status {
 					line-height: $im-font-size-smaller-extra;
 					font-size: $im-font-size-smaller-extra;
 					padding-top: 2rpx;
-					
+
 					.chat-readed {
 						display: block;
 						padding-top: 2rpx;
 						color: $im-text-color-lighter;
 					}
-					
+
 					.chat-unread {
 						color: $im-color-danger;
 					}
 				}
-				
+
 				.chat-receipt {
 					font-size: $im-font-size-smaller;
 					color: $im-text-color-lighter;
 					font-weight: 600;
-					
+
 					.icon-ok {
 						font-size: 20px;
 						color: $im-color-success;
@@ -634,57 +663,57 @@ export default {
 				}
 			}
 		}
-		
+
 		&.message-mine {
 			text-align: right;
 			padding-left: 0;
 			padding-right: 110rpx;
-			
+
 			.avatar {
 				left: auto;
 				right: 0;
 			}
-			
+
 			.content {
 				text-align: right;
-				
+
 				.bottom {
 					padding-left: 80rpx;
 					padding-right: 0;
-					
+
 					.message-content-wrapper {
 						flex-direction: row-reverse;
 					}
-					
+
 					:deep(.message-text) {
 						margin-left: 10px;
 						background-color: $im-color-primary-light-2;
 						color: #fff;
-						
+
 						&:after {
 							left: auto;
 							right: -9px;
 							border-top-color: $im-color-primary-light-2;
 						}
 					}
-					
+
 					:deep(.message-audio) {
 						flex-direction: row-reverse;
-						
+
 						.chat-audio-text {
 							padding-right: 0;
 							padding-left: 8px;
 						}
-						
+
 						.icon-voice-play {
 							transform: rotateY(180deg);
 						}
 					}
-					
+
 					:deep(.chat-realtime) {
 						display: flex;
 						flex-direction: row-reverse;
-						
+
 						.iconfont {
 							transform: rotateY(180deg);
 						}
@@ -692,6 +721,45 @@ export default {
 				}
 			}
 		}
+	}
+}
+
+.message-location {
+	position: relative;
+	margin-bottom: 22rpx;
+	padding-left: 110rpx;
+	min-height: 80rpx;
+
+	.location-header {
+		display: flex;
+		flex-direction: column;
+		margin-bottom: 10rpx;
+
+		.location-name {
+			font-size: 30rpx;
+			color: #333333;
+			font-weight: bold;
+		}
+
+		.location-address {
+			font-size: 24rpx;
+			color: #666666;
+		}
+	}
+
+	.location-map {
+		width: 520rpx;
+		height: 300rpx;
+		background: #f0f0f0;
+		border-radius: 20rpx;
+		overflow: hidden;
+	}
+
+	.map-image {
+		width: 100%;
+		height: 100%;
+		border-radius: 20rpx;
+		cursor: pointer;
 	}
 }
 </style>

@@ -1,6 +1,5 @@
 <template>
     <view class="guide-page">
-
         <!-- 头像 -->
         <view class="avatar-wrap">
             <image-upload :maxCount="1" :thumbSize="120" :onSuccess="handleAvatarUpload">
@@ -82,16 +81,34 @@
                 <image class="arrow" src="/individual/static/icon/right.png" />
             </view>
 
+            <!-- 上传营业执照 -->
+            <view class="list-item-img upload-row">
+                <text class="label">上传营业执照</text>
+                <view class="bg-list">
+                    <view v-for="(img, idx) in businessLicenseImages" :key="'license' + idx" class="bg-item">
+                        <image class="bg-img" :src="img" mode="aspectFill" />
+                        <view class="del" @click.stop="removeBusinessLicenseImage(idx)">×</view>
+                    </view>
+
+                    <image-upload :maxCount="1" :thumbSize="200"
+                        :onSuccess="(file, res) => handleBusinessLicenseUpload(res)">
+                        <view class="add-box">
+                            <text class="plus">+</text>
+                        </view>
+                    </image-upload>
+                </view>
+            </view>
+
             <!-- 上传背景图 / 相册 -->
             <view class="list-item-img upload-row">
                 <text class="label">上传背景图</text>
                 <view class="bg-list">
-                    <view v-for="(img, idx) in albumImages" :key="idx" class="bg-item">
+                    <view v-for="(img, idx) in albumImages" :key="'album' + idx" class="bg-item">
                         <image class="bg-img" :src="img" mode="aspectFill" />
                         <view class="del" @click.stop="removeAlbumImage(idx)">×</view>
                     </view>
 
-                    <image-upload :maxCount="1" :thumbSize="200" :onSuccess="(file, res) => handleAlbumUpload(res)">
+                    <image-upload :maxCount="5" :thumbSize="200" :onSuccess="(file, res) => handleAlbumUpload(res)">
                         <view class="add-box">
                             <text class="plus">+</text>
                         </view>
@@ -129,7 +146,8 @@ export default {
             introduction: '',
             tagArray: [],
             tagIndex: 0,
-            albumImages: [],
+            albumImages: [], // 背景图数组
+            businessLicenseImages: [], // 营业执照数组
             locationText: '',
             phone: '',
             locationLng: '',
@@ -145,7 +163,7 @@ export default {
             return `${now.getFullYear() - 18}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}`;
         },
         isFormValid() {
-            return this.avatarUrl && this.name.trim();
+            return this.avatarUrl && this.name.trim() && this.businessLicenseImages.length > 0;
         }
     },
     mounted() {
@@ -203,13 +221,29 @@ export default {
             }
         },
 
+        // 上传营业执照
+        handleBusinessLicenseUpload(res) {
+            if (res && res.data && res.data.originUrl) {
+                if (this.businessLicenseImages.length < 1) {
+                    this.businessLicenseImages.push(res.data.originUrl);
+                } else {
+                    uni.showToast({ title: '只能上传一张营业执照', icon: 'none' });
+                }
+            }
+        },
+
+        // 删除营业执照
+        removeBusinessLicenseImage(index) {
+            this.businessLicenseImages.splice(index, 1);
+        },
+
         // 上传背景图
         handleAlbumUpload(res) {
             if (res && res.data && res.data.originUrl) {
                 if (this.albumImages.length < 5) {
                     this.albumImages.push(res.data.originUrl);
                 } else {
-                    uni.showToast({ title: '最多上传5张', icon: 'none' });
+                    uni.showToast({ title: '最多上传5张背景图', icon: 'none' });
                 }
             }
         },
@@ -272,6 +306,7 @@ export default {
                 wizardTypeId: this.tagArray[this.tagIndex].value,
                 locationName: this.locationText,
                 backgroundImages: this.albumImages.join(','),
+                businessLicense: this.businessLicenseImages.join(','), // 添加营业执照字段
                 locationLng: this.locationLng,
                 locationLat: this.locationLat
             };

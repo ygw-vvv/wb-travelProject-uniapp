@@ -122,6 +122,7 @@ export default {
 
 			}
 		},
+		// 加载数据
 		loadStore() {
 			return this.userStore.loadUser().then(() => {
 				const promises = [];
@@ -420,7 +421,7 @@ export default {
 			wsApi.close(3099);
 			uni.removeStorageSync("loginInfo");
 			uni.reLaunch({
-				url: "/pages/login/login"
+				url: "/pages/login/login2"
 			})
 			this.unloadStore();
 		},
@@ -521,7 +522,7 @@ export default {
 		}).catch(() => {
 			// 跳转到登录页
 			uni.navigateTo({
-				url: "/pages/login/login"
+				url: "/pages/login/login2"
 			})
 		})
 

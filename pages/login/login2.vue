@@ -1,24 +1,44 @@
 <template>
-    <view class="page">
+    <view class="login-page">
         <text class="brand">江语客</text>
 
         <view class="center">
             <view class="avatar">
-                <image class="avatar" src="/static/test/1.jpg" />
+                <image class="avatar" :src="userInfo.avatarUrl || '/static/test/1.jpg'" />
             </view>
             <view class="welcome-box">
                 <text class="welcome">欢迎登录江语客</text>
                 <view class="welcome-bg"></view>
             </view>
 
-            <button class="wx-btn" @click="wxLogin">
+            <!-- 登录按钮 -->
+            <button class="wx-btn" @click="handleLoginClick" @getphonenumber="onGetPhoneNumber"
+                open-type="getPhoneNumber" :disabled="loggingIn">
                 <view class="wx-inner">
                     <view class="wx-icon" aria-hidden>
                         <image class="wx-icon-image" src="/static/icon/weixin.png" />
                     </view>
-                    <text class="wx-text">微信授权登录</text>
+                    <text class="wx-text">
+                        {{ loggingIn ? '登录中...' : '微信授权登录' }}
+                    </text>
                 </view>
             </button>
+
+            <!-- 手机号授权弹窗 -->
+            <!-- <view class="phone-modal" v-if="showPhoneModal">
+                <view class="modal-content">
+                    <view class="modal-header">
+                        <text class="modal-title">获取手机号</text>
+                        <text class="modal-desc">为了更好的服务体验，请授权获取您的手机号</text>
+                    </view>
+                    <view class="modal-buttons">
+                        <button class="cancel-btn" @click="cancelPhoneAuth">取消</button>
+                        <button class="confirm-btn" open-type="getPhoneNumber" @getphonenumber="onGetPhoneNumber">
+                            授权手机号
+                        </button>
+                    </view>
+                </view>
+            </view> -->
 
             <view class="agreement" @click="toggleAgree">
                 <view class="chk">
@@ -36,68 +56,257 @@
 </template>
 
 <script>
+let p = [];
+
 export default {
     name: 'login2',
     data() {
         return {
-            agree: true
+            agree: true,
+            loggingIn: false,
+            userInfo: {},
+            loginTempData: null,
+            showPhoneModal: false // 控制手机号授权弹窗显示
         };
     },
     methods: {
         toggleAgree() {
             this.agree = !this.agree;
         },
-        wxLogin() {
-            if (!this.agree) {
-                uni.showToast({ title: '请先同意协议', icon: 'none' });
+
+        // 登录点击事件
+        async handleLoginClick(e) {
+            p = new Promise(async (resolve, reject) => {
+                if (!this.agree) {
+                    uni.showToast({ title: '请先同意协议', icon: 'none' });
+                    return;
+                }
+
+                this.loggingIn = true;
+
+                try {
+                    // 1. 获取用户基本信息
+                    const userInfo = await this.getUserProfile(e);
+                    this.userInfo = userInfo;
+
+                    // 2. 获取微信登录code
+                    const loginCode = await this.getWechatCode();
+
+                    // 3. 获取openid
+                    const openIdResult = await this.getOpenId(loginCode);
+                    // 4. 保存临时数据
+                    this.loginTempData = {
+                        userInfo: userInfo,
+                        openId: openIdResult,
+                        code: loginCode
+                    };
+                    // p.push(...[openIdResult, loginCode, userInfo]);
+
+                    // 5. 显示手机号授权弹窗
+                    this.showPhoneModal = true;
+                    this.loggingIn = false;
+
+                } catch (error) {
+                    console.error('登录准备失败:', error);
+                    uni.showToast({
+                        title: error.message || '登录准备失败',
+                        icon: 'none'
+                    });
+                    this.loggingIn = false;
+                }
+
+                resolve(this.loginTempData);
+            })
+        },
+
+        // 取消手机号授权
+        cancelPhoneAuth() {
+            this.showPhoneModal = false;
+            this.loginTempData = null;
+            uni.showToast({
+                title: '需要手机号才能登录',
+                icon: 'none'
+            });
+        },
+
+        // 获取手机号
+        async onGetPhoneNumber(e) {
+            p.then(res => {
+                if (!this.loginTempData) {
+                    uni.showToast({
+                        title: '系统错误，请稍后再试',
+                        icon: 'none'
+                    });
+                    this.loggingIn = false;
+                    return;
+                }
+
+                this.showPhoneModal = false;
+                this.loggingIn = true;
+
+                try {
+                    let phoneInfo = {
+                        iv: '',
+                        encryptedData: ''
+                    };
+
+                    if (e.detail.errMsg === 'getPhoneNumber:ok') {
+                        // 成功获取手机号
+                        phoneInfo = {
+                            iv: e.detail.iv,
+                            encryptedData: e.detail.encryptedData
+                        };
+                    } else {
+                        // 用户拒绝授权手机号
+                        console.warn('用户拒绝授权手机号');
+                        uni.showToast({
+                            title: '未获取手机号',
+                            icon: 'none'
+                        });
+                    }
+
+                    // 继续完成登录流程
+                    this.completeLogin(phoneInfo);
+
+                } catch (error) {
+                    console.error('登录失败:', error);
+                    uni.showToast({
+                        title: error.message || '登录失败',
+                        icon: 'none'
+                    });
+                } finally {
+                    this.loggingIn = false;
+                }
+            })
+
+        },
+
+        // 完成登录流程
+        async completeLogin(phoneInfo) {
+            // 增加空值检查
+            if (!this.loginTempData) {
+                uni.showToast({
+                    title: '系统错误，请稍后再试',
+                    icon: 'none'
+                });
+                this.loggingIn = false;
                 return;
             }
-   
-            uni.getSetting({
-                success: (res) => {
-                    if (res.authSetting['scope.userInfo']) {
-                        this.getUserInfo();
-                    } else {
-                        this.showAuthDialog();
+
+            try {
+                const { userInfo, openId } = this.loginTempData;
+
+                // 获取token
+                const tokenResult = await this.getUserToken({
+                    headimgurl: userInfo.avatarUrl,
+                    nickname: userInfo.nickName,
+                    iv: phoneInfo.iv,
+                    encryptedData: phoneInfo.encryptedData,
+                    openid: openId.openId || openId.openid // 增加兼容性处理
+                });
+                
+                this.handleLoginSuccess(tokenResult);
+                // 登录成功后再清除临时数据
+                this.loginTempData = null;
+
+            } catch (error) {
+                console.error('获取token失败:', error);
+                uni.showToast({
+                    title: error.message || '登录失败',
+                    icon: 'none'
+                });
+            }
+        },
+
+        // 获取用户基本信息
+        getUserProfile(e) {
+            return new Promise((resolve, reject) => {
+                uni.getUserProfile({
+                    desc: '用于获取头像，昵称等信息',
+                    success: (res) => {
+                        console.log('用户基本信息:', res.userInfo);
+                        resolve(res.userInfo);
+                    },
+                    fail: (err) => {
+                        console.error('获取用户基本信息失败:', err);
+                        reject(new Error('获取用户信息失败'));
                     }
-                },
-                fail: () => {
-                    this.showAuthDialog();
-                }
+                });
             });
         },
 
-        showAuthDialog() {
-            uni.getUserProfile({
-                desc: '用于获取头像，位置',
-                success: (res) => {
-                    const userInfo = res.userInfo;
-                    console.log('用户信息2323:', userInfo);
-                },
-                fail: (err) => {
-                    console.error('授权失败:', err);
-                    uni.showToast({ title: '授权失败', icon: 'none' });
-                }
+        // 获取微信登录code
+        getWechatCode() {
+            return new Promise((resolve, reject) => {
+                uni.login({
+                    provider: 'weixin',
+                    success: (res) => {
+                        console.log('获取微信code成功:', res.code);
+                        resolve(res.code);
+                    },
+                    fail: (err) => {
+                        console.error('获取微信code失败:', err);
+                        reject(new Error('获取登录凭证失败'));
+                    }
+                });
+            });
+        },
+        // 获取openid
+        getOpenId(code) {
+            return new Promise((resolve, reject) => {
+                this.$http({
+                    url: '/wx/getOpenId?code=' + code,
+                    method: 'GET'
+                }).then((res) => {
+                    console.log('获取openid响应:', res);
+                    resolve(res);
+                }).catch((err) => {
+                    console.error('获取openid失败:', err);
+                    reject(new Error('获取openid失败'));
+                });
             });
         },
 
-        getUserInfo() {
-            uni.getUserInfo({
-                success: (res) => {
-                    console.log('用户信息:', res.userInfo);
-                    // 处理用户信息...
-                },
-                fail: (err) => {
-                    console.error('获取用户信息失败:', err);
-                }
+        // 获取用户token
+        getUserToken(data) {
+            return new Promise((resolve, reject) => {
+                this.$http({
+                    url: '/wx/login',
+                    method: 'POST',
+                    data: data
+                }).then((res) => {
+                    console.log('获取token响应:', res);
+                    resolve(res);
+                }).catch((err) => {
+                    console.error('获取token失败:', err);
+                    reject(new Error('获取token失败'));
+                });
             });
+        },
+
+        // 登录成功处理
+        handleLoginSuccess(result) {
+            console.log("登录成功...")
+            // uni.setStorageSync("userName", this.dataForm.userName);
+            // uni.setStorageSync("password", this.dataForm.password);
+            uni.setStorageSync("isAgree", 1);
+            uni.setStorageSync("loginInfo", result);
+            console.log(result, uni.getStorageSync("loginInfo"), 'loginingf');
+            
+            getApp().$vm.init()
+            // 跳转到聊天页面   
+            uni.switchTab({
+                url: "/pages/index/index"
+            })
+            // 清理数据，防止缓存未失效
+            getApp().$vm.unloadStore();
         }
     }
 };
 </script>
 
 <style scoped>
-.page {
+.login-page {
     background: #ffffff;
     min-height: 100vh;
     display: flex;
@@ -167,6 +376,10 @@ export default {
     border: none;
     box-shadow: 0 6rpx 18rpx rgba(18, 183, 106, 0.12);
     margin-top: 120rpx;
+}
+
+.wx-btn[disabled] {
+    background: #a0d8c5;
 }
 
 .wx-inner {
@@ -239,5 +452,73 @@ export default {
     /* color: #2b6eff; */
     font-size: 22rpx;
     /* text-decoration: underline; */
+}
+
+/* 手机号授权弹窗样式 */
+.phone-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+}
+
+.modal-content {
+    width: 540rpx;
+    background: #fff;
+    border-radius: 20rpx;
+    padding: 40rpx;
+}
+
+.modal-header {
+    text-align: center;
+    margin-bottom: 40rpx;
+}
+
+.modal-title {
+    font-size: 36rpx;
+    font-weight: bold;
+    color: #333;
+    display: block;
+    margin-bottom: 20rpx;
+}
+
+.modal-desc {
+    font-size: 28rpx;
+    color: #666;
+    display: block;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 20rpx;
+}
+
+.cancel-btn,
+.confirm-btn {
+    flex: 1;
+    height: 70rpx;
+    border-radius: 35rpx;
+    font-size: 30rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cancel-btn {
+    background: #f5f5f5;
+    color: #666;
+    border: none;
+}
+
+.confirm-btn {
+    background: #14AD79;
+    color: #fff;
+    border: none;
 }
 </style>

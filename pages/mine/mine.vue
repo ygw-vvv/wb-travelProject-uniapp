@@ -219,13 +219,13 @@ export default {
 		return {
 			showRealNamePopup: false,
 			isOnline: 0,
+			userInfo: {},
 		}
 	},
 
-	computed: {
-		userInfo() {
-			return this.userStore.userInfo;
-		}
+	onLoad() { 
+		console.log('onLoad')
+		this.getUserInfo()
 	},
 
 	mounted() {
@@ -233,6 +233,18 @@ export default {
 	},
 
 	methods: {
+
+		// 获取用户信息
+		getUserInfo() {
+			this.$http({
+				url: "/user/self",
+				method: "GET",
+			}).then(res => {
+				console.log('获取用户信息',res)
+				this.userInfo = res
+			})
+		},
+
 		onWallet() {
 			uni.navigateTo({
 				url: "/individual/pages/wallet/index"
@@ -264,6 +276,7 @@ export default {
 				success: (res) => {
 					if (res.confirm) {
 						getApp().$vm.exit()
+						uni.clearStorageSync()
 					}
 				}
 			});
@@ -279,6 +292,13 @@ export default {
 				console.log('未实名认证')
 				this.$refs.realNamePopup.open();
 				return;
+			} else if (this.userInfo.authentication?.status == 0) {
+				console.log('实名认证审核中')
+				uni.showToast({
+					title: '实名认证审核中~~~',
+					icon: 'none',
+					duration: 2000
+				})
 			}
 
 		},

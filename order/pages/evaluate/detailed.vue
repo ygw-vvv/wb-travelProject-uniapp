@@ -65,10 +65,11 @@ export default {
 
         // 判断是否已评价
         this.isEvaluated = this.orderStatus == 1
-
+        // 获取评价详情
         this.getEvaluateDetail();
     },
     methods: {
+
         // 星级改变事件
         onStarChange(e) {
             this.selectedStar = e.value;
