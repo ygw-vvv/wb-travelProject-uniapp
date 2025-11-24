@@ -14,14 +14,14 @@
         <view class="order-info-item" v-if="contentData.serviceTime">服务时长：{{ contentData.serviceTime }}小时</view>
         <view class="order-info-item" v-if="contentData.wizardName">向导：{{ contentData.wizardName }}</view>
       </view>
-      <view class="order-contact">
+      <!-- <view class="order-contact">
         <view class="order-contact-item" v-if="contentData.userPhone" @click="$emit('dial', contentData.userPhone)">客户电话
         </view>
         <view class="order-contact-item" v-if="contentData.wizardPhone" @click="$emit('dial', contentData.wizardPhone)">
           向导电话</view>
         <view class="order-contact-item" v-if="contentData.customerPhone"
           @click="$emit('dial', contentData.customerPhone)">客服电话</view>
-      </view>
+      </view> -->
     </view>
   </view>
 </template>
@@ -73,6 +73,7 @@ export default {
   box-shadow: 0 0 10rpx rgba(17, 17, 17, 0.19);
   border-radius: 20rpx;
   padding: 20rpx;
+  margin-bottom: 20rpx;
 }
 
 .order-card .order-info {

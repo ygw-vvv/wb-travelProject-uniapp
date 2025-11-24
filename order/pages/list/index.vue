@@ -34,7 +34,7 @@
         </view>
 
 
-        <view class="order-info order-btn" v-if="order.status == 1">
+        <view class="order-info order-btn" v-if="order.status == 1" @click.stop="enterGroupChat(order)">
           <view class="" style="margin: 0 auto;">
             进入群聊
           </view>
@@ -188,6 +188,56 @@ export default {
       uni.navigateTo({
         url: '/order/pages/list/detailed?orderNo=' + order.orderNo + '&status=' + order.status
       });
+    },
+
+    enterGroupChat(order) {
+      if (!order || !order.orderNo) {
+        uni.showToast({
+          title: '订单号缺失',
+          icon: 'none'
+        });
+        return;
+      }
+      const orderNo = order.orderNo;
+      const groupName = '订单-' + orderNo;
+      let group = null;
+      if (this.groupStore && Array.isArray(this.groupStore.groups)) {
+        group = this.groupStore.groups.find(g => (g.showGroupName === groupName || g.name === groupName) && !g.quit);
+      }
+      const openChatWithGroup = (grp) => {
+        const chat = {
+          type: 'GROUP',
+          targetId: grp.id,
+          showName: grp.showGroupName || grp.name,
+          headImage: grp.headImageThumb,
+          isDnd: grp.isDnd
+        };
+        this.chatStore.openChat(chat);
+        const chatIdx = this.chatStore.findChatIdx(chat);
+        uni.navigateTo({
+          url: '/pages/chat/chat-box?chatIdx=' + chatIdx
+        });
+      };
+      if (group) {
+        openChatWithGroup(group);
+      } else if (this.groupStore && typeof this.groupStore.loadGroup === 'function') {
+        this.groupStore.loadGroup().then(() => {
+          const fresh = this.groupStore.groups.find(g => (g.showGroupName === groupName || g.name === groupName) && !g.quit);
+          if (fresh) {
+            openChatWithGroup(fresh);
+          } else {
+            uni.showToast({
+              title: '群聊未找到',
+              icon: 'none'
+            });
+          }
+        });
+      } else {
+        uni.showToast({
+          title: '群聊未找到',
+          icon: 'none'
+        });
+      }
     },
 
     getStatusClass(status) {
@@ -382,7 +432,7 @@ export default {
   font-weight: bold;
   border-radius: 0 0 20rpx 20rpx;
   line-height: 70rpx;
-  width: 691rpx;
+  /* width: 691rpx; */
   height: 70rpx;
   text-align: center;
   margin-top: 20rpx;

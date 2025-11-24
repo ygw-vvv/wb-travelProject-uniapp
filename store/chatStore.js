@@ -410,13 +410,13 @@ export default defineStore('chatStore', {
 						if (withColdMessage) {
 							let coldChat = Object.assign({}, chat);
 							coldChat.messages = chat.messages.slice(0, chat.hotMinIdx);
-							uni.setStorageSync(chatKey, coldChat)
+							// uni.setStorageSync(chatKey, coldChat)
 						}
 						// 存储热消息
 						let hotKey = chatKey + '-hot';
 						let hotChat = Object.assign({}, chat);
 						hotChat.messages = chat.messages.slice(chat.hotMinIdx)
-						uni.setStorageSync(hotKey, hotChat);
+						// uni.setStorageSync(hotKey, hotChat);
 					}
 					chat.stored = true;
 				}
