@@ -33,7 +33,7 @@
 									<!-- 信息-->
 									<view class="info-text">
 										<view class="info-text-name">{{ item.wizardName }}</view>
-										<view class="info-text-price">¥{{ item.price }}/小时</view>
+										<view class="info-text-price">¥{{ item.price / 100 }}/小时</view>
 										
 									</view>
 
