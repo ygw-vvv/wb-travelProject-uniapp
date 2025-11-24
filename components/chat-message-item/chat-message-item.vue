@@ -22,38 +22,28 @@
 			<MessageInsuranceCard v-if="isOwnerOfOrder" :msgInfo="msgInfo" />
 		</view>
 		<view class="message-normal" v-else-if="isNormal" :class="{ 'message-mine': msgInfo.selfSend }">
-			<head-image class="avatar" @longpress.prevent="$emit('longPressHead')" :id="msgInfo.sendId" :url="headImage"
-				:name="showName" size="small"></head-image>
-			<view class="content">
-				<view class="bottom">
-					<view class="message-content-wrapper">
-						<MessageText v-if="msgInfo.type == $enums.MESSAGE_TYPE.TEXT" v-bind="contentProps"
-							@select="onSelectMenu" />
-						<MessageImage v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.IMAGE" v-bind="contentProps"
-							@select="onSelectMenu" @preview="onShowFullImage" />
-						<MessageFile v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.FILE" v-bind="contentProps"
-							@select="onSelectMenu" />
-						<MessageAudio v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.AUDIO" v-bind="contentProps"
-							@play="onPlayAudio" />
-						<MessageAction v-else-if="$msgType.isAction(msgInfo.type)" v-bind="contentProps"
-							@call="$emit('call')" />
-						<!-- 位置消息的显示 -->
-						<view v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.LOCATION" class="message-location">
-							{{ msgInfo }}
-							<view class="location-header">
-								<text class="location-name">{{ locationData.name }}</text>
-								<text class="location-address">{{ locationData.address }}</text>
-							</view>
-							<view class="location-map">
-								<image :src="mapImageUrl" class="map-image" @click="openMap" mode="aspectFill" />
-							</view>
-						</view>
-						<view v-if="sending && isTextMessage" class="sending">
-							<loading :size="40" icon-color="#656adf" :mask="false"></loading>
-						</view>
-						<view v-else-if="sendFail" @click="onSendFail"
-							class="send-fail iconfont icon-warning-circle-fill"></view>
-					</view>
+            <head-image class="avatar" @longpress.prevent="$emit('longPressHead')" :id="msgInfo.sendId" :url="headImage"
+                :name="showName" size="small"></head-image>
+            <view class="content">
+              <view class="bottom">
+                <view class="message-content-wrapper">
+                  <MessageText v-if="msgInfo.type == $enums.MESSAGE_TYPE.TEXT" v-bind="contentProps"
+                    @select="onSelectMenu" />
+                  <MessageImage v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.IMAGE" v-bind="contentProps"
+                    @select="onSelectMenu" @preview="onShowFullImage" />
+                  <MessageFile v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.FILE" v-bind="contentProps"
+                    @select="onSelectMenu" />
+                  <MessageAudio v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.AUDIO" v-bind="contentProps"
+                    @play="onPlayAudio" />
+                  <MessageAction v-else-if="$msgType.isAction(msgInfo.type)" v-bind="contentProps"
+                    @call="$emit('call')" />
+                  <MessageLocation v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.LOCATION" v-bind="contentProps" />
+                  <view v-if="sending && isTextMessage" class="sending">
+                    <loading :size="40" icon-color="#656adf" :mask="false"></loading>
+                  </view>
+                  <view v-else-if="sendFail" @click="onSendFail"
+                    class="send-fail iconfont icon-warning-circle-fill"></view>
+                </view>
 					<view class="message-status" v-if="!isAction && msgInfo.selfSend && !msgInfo.groupId">
 						<text class="chat-readed" v-if="msgInfo.status == $enums.MESSAGE_STATUS.READED">已读</text>
 						<text class="chat-unread" v-else>未读</text>
@@ -79,6 +69,7 @@ import MessageOrderCard from '@/components/chat-message-item/MessageOrderCard.vu
 import MessageOrderModifyCard from '@/components/chat-message-item/MessageOrderModifyCard.vue'
 import MessageInsuranceCard from '@/components/chat-message-item/MessageInsuranceCard.vue'
 import MessageRewardPromptCard from '@/components/chat-message-item/MessageRewardPromptCard.vue'
+import MessageLocation from '@/components/chat-message-item/MessageLocation.vue'
 
 export default {
 	name: "chat-message-item",
@@ -116,7 +107,8 @@ export default {
 		MessageOrderCard,
 		MessageOrderModifyCard,
 		MessageInsuranceCard,
-		MessageRewardPromptCard
+    MessageRewardPromptCard,
+    MessageLocation
 	},
 
 	data() {
@@ -130,14 +122,7 @@ export default {
 		}
 	},
 	methods: {
-		openMap() {
-			uni.openLocation({
-				latitude: this.locationData.latitude,
-				longitude: this.locationData.longitude,
-				name: this.locationData.name,
-				address: this.locationData.address
-			})
-		},
+    
 
 		onSendFail() {
 			this.$emit("resend", this.msgInfo);
@@ -222,14 +207,6 @@ export default {
 				this.audioPlayState = "STOP"
 			}
 		},
-		openMap() {
-			uni.openLocation({
-				latitude: this.locationData.latitude,
-				longitude: this.locationData.longitude,
-				name: this.locationData.name,
-				address: this.locationData.address
-			})
-		}
 	},
 	computed: {
 		sending() {
@@ -378,12 +355,15 @@ export default {
 			if (t == this.$enums.MESSAGE_TYPE.ORDER_CARD) {
 				return { contentData: this.contentData }
 			}
-			if (t == this.$enums.MESSAGE_TYPE.ORDER_MODIFY_CARD) {
-				return { contentData: this.contentData }
-			}
-			return {}
-		}
-	}
+      if (t == this.$enums.MESSAGE_TYPE.ORDER_MODIFY_CARD) {
+        return { contentData: this.contentData }
+      }
+      if (t == this.$enums.MESSAGE_TYPE.LOCATION) {
+        return { content: this.msgInfo.content, isMine: this.msgInfo.selfSend }
+      }
+      return {}
+    }
+  }
 }
 </script>
 
@@ -469,7 +449,7 @@ export default {
 
 			.bottom {
 				display: inline-block;
-				padding-right: 80rpx;
+				// padding-right: 80rpx;
 				margin-top: 5rpx;
 
 				.message-content-wrapper {
@@ -736,7 +716,7 @@ export default {
 				text-align: right;
 
 				.bottom {
-					padding-left: 80rpx;
+					// padding-left: 80rpx;
 					padding-right: 0;
 
 					.message-content-wrapper {
@@ -785,7 +765,7 @@ export default {
 .message-location {
 	position: relative;
 	margin-bottom: 22rpx;
-	padding-left: 110rpx;
+	// padding-left: 110rpx;
 	min-height: 80rpx;
 
 	.location-header {

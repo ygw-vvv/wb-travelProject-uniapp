@@ -552,7 +552,7 @@ export default {
 		 * @returns {string} 静态地图URL
 		 */
 		generateMapImageUrl(latitude, longitude) {
-			return `https://apis.map.qq.com/ws/staticmap/v2/?center=${latitude},${longitude}&zoom=14&size=400*200&maptype=roadmap&markers=size:large|color:FFCCFF|label:1|${latitude},${longitude}&key=ZHHBZ-Q34KW-MQRRI-Y23WI-PRMRF-RQBWR`;
+			return `https://apis.map.qq.com/ws/staticmap/v2/?center=${latitude},${longitude}&zoom=14&size=400*200&maptype=roadmap&markers=size:large|color:0xFFCCFF|label:1|${latitude},${longitude}&key=ZHHBZ-Q34KW-MQRRI-Y23WI-PRMRF-RQBWR`;
 		},
 		onFinishOrder() {
 			const orderNo = this.getOrderNo();
