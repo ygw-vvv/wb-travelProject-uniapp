@@ -155,6 +155,10 @@
                         <view class="tool-icon iconfont icon-delete"></view>
                         <view class="tool-name">取消订单</view>
                     </view>
+					<view class="chat-tools-item" @click="onSendLocation">
+						<view class="tool-icon iconfont icon-setting"></view>
+						<view class="tool-name">发送定位</view>
+					</view>
                     <view class="chat-tools-item" v-if="isWizardOfOrder" @click="onStartOrder()">
                         <view class="tool-icon iconfont icon-play"></view>
                         <view class="tool-name">开始订单</view>
@@ -474,6 +478,50 @@ export default {
                 }
             })
         },
+		onSendLocation () {
+			uni.showToast({ title: '获取定位', mask: true});
+			
+			uni.chooseLocation({
+				success: (res) => {
+					console.log('用户选择的位置',res);
+					const payload = {
+					name: res.name || '位置',
+					address: res.address || '',
+					latitude: res.latitude,
+					longitude: res.longitude,
+			};
+			const localMsg = this.buildTmpMessage({
+				groupId: this.group.id,
+				type: this.$enums.MESSAGE_TYPE.LOCATION,
+				content: JSON.stringify(payload),
+			});
+			this.chatStore.insertMessage(localMsg, this.chat);
+
+			this.$http({
+				url: `/message/send`,
+				method: 'POST',
+				data: {
+					groupId: this.group.id,
+					msgType: 'LOCATION',
+					...payload
+					},
+				})
+				.then(() => {
+					// 发送消息成功，更新消息状态
+					localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
+				})
+				.catch(() => {
+					// 更新消息
+					localMsg.status = this.$enums.MESSAGE_STATUS.FAILED;
+					uni.showToast({ title: '发送位置失败', icon: 'none'});
+				});
+		},
+			fail: (err) => {
+				console.error('选择位置失败', err);
+				uni.showToast({ title: '选择位置失败', icon: 'none' });
+			}
+		});
+		},
         onFinishOrder() {
             const orderNo = this.getOrderNo();
             if (!orderNo) {
