@@ -1,3 +1,11 @@
+/*
+ * @Author: 仙人板板你站到 1802607417@qq.com
+ * @Date: 2025-11-24 20:53:43
+ * @LastEditors: 仙人板板你站到 1802607417@qq.com
+ * @LastEditTime: 2025-11-24 20:57:05
+ * @FilePath: \im-uniapp\common\enums.js
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 
 const MESSAGE_TYPE = {
 	TEXT: 0,
@@ -7,6 +15,7 @@ const MESSAGE_TYPE = {
 	VIDEO: 4,
 	ORDER_CARD: 5,
 	ORDER_MODIFY_CARD: 6,
+	LOCATION: 7,
 	REWARD_PROMPT_CARD: 8,
 	INSURANCE_CARD: 9,
 	RECALL: 10,
