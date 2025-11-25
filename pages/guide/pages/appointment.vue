@@ -442,6 +442,7 @@ export default {
 						destLat: destLat, // 目的地纬度
 						destLng: destLng, // 目的地经度
 						appointmentHours: appointmentHours,// 预约时长
+						serviceId: this.serviceId // 服务项目ID
 					}
 				}).then(res => {
 					this.fee = res.taxiFeeStr
@@ -894,26 +895,27 @@ export default {
 		},
 
 		// 带优惠券的获取价格方法
-		getPriceWithCoupon() {
-			this.$http({
-				url: "/order/preorder/price?t=" + new Date().getTime(),
-				method: "POST",
-				data: {
-					guideId: this.guideId, // 向导ID
-					destLat: this.destLat, // 目的地纬度
-					destLng: this.destLng, // 目的地经度
-					appointmentHours: this.duration, // 预约时长
-					couponId: this.selectedCouponId // 优惠券ID
-				}
-			}).then(res => {
-				this.fee = res.taxiFeeStr
-				this.insurancePrice = res.insuranceFeeStr
-				this.totalPrice = res.totalFeeStr
-				this.couponDiscount = res.discountFee
-			}).catch(err => {
-				console.log(err)
-			})
-		},
+			getPriceWithCoupon() {
+				this.$http({
+					url: "/order/preorder/price?t=" + new Date().getTime(),
+					method: "POST",
+					data: {
+						guideId: this.guideId, // 向导ID
+						destLat: this.destLat, // 目的地纬度
+						destLng: this.destLng, // 目的地经度
+						appointmentHours: this.duration, // 预约时长
+						serviceId: this.serviceId, // 服务项目ID
+						couponId: this.selectedCouponId // 优惠券ID
+					}
+				}).then(res => {
+					this.fee = res.taxiFeeStr
+					this.insurancePrice = res.insuranceFeeStr
+					this.totalPrice = res.totalFeeStr
+					this.couponDiscount = res.discountFee
+				}).catch(err => {
+					console.log(err)
+				})
+			},
 
 		// 格式化优惠券时间
 		formatCouponTime(time) {
