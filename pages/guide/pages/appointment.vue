@@ -428,6 +428,7 @@ export default {
 						destLat: destLat, // 目的地纬度
 						destLng: destLng, // 目的地经度
 						appointmentHours: appointmentHours,// 预约时长
+						serviceId: this.serviceId,// 服务ID
 					}
 				}).then(res => {
 					this.fee = res.taxiFeeStr

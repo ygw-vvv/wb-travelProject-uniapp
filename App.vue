@@ -592,7 +592,7 @@ page {
 	// #endif
 
 	color: $im-text-color;
-	background: $im-bg-linear;
+	background: #fff;
 	font-size: $im-font-size;
 	font-family: $font-family;
 }

@@ -113,7 +113,8 @@
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 
-			<view class="linkitem" @click="onGuide()" v-if="!userInfo.isWizard">
+			<view class="linkitem" @click="onGuide()"
+				v-if="!userInfo.isWizard && userInfo.authentication?.status !== 1">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/icon/guide.png" />
 					<view class="name">向导入驻</view>
@@ -191,12 +192,14 @@
 		</view>
 
 		<!-- 实名认证提示框 -->
-		<uni-popup type="center" ref="realNamePopup" @confirm="onRealNameConfirm" background-color="#fff">
+		<uni-popup type="center" ref="realNamePopup" background-color="#fff">
 			<view class="popup-content">
 				<view class="popup-title">温馨提示</view>
 				<view class="popup-main">
-					<view class="uni-popup-text">您还没有进行实名认证，暂不能入驻向导</view>
-					<view class="uni-popup-button" @click="onRealName()">去认证</view>
+					<view class="uni-popup-text">{{ popupText }}</view>
+					<view class="uni-popup-button" :class="{ 'disabled': popupBtnDisabled }" @click="onRealNameConfirm">
+						{{ btnText }}
+					</view>
 				</view>
 			</view>
 		</uni-popup>
@@ -220,7 +223,10 @@ export default {
 			showRealNamePopup: false,
 			isOnline: 0,
 			userInfo: {},
-			isRrdealName: true
+			isRrdealName: true,
+			btnText: '去认证',
+			popupText: '您还没有进行实名认证，暂不能入驻向导',
+			popupBtnDisabled: false
 		}
 	},
 
@@ -233,12 +239,13 @@ export default {
 	onShow() {
 		console.log('onShow')
 		this.getUserInfo()
-		if(this.userInfo.authentication?.status == 1) {
-			this.isRrdealName = true;
-		} else {
+		if (this.userInfo.authentication?.status == 1) {
 			this.isRrdealName = false;
+		} else if (this.userInfo.authentication?.status == 2) {
+			this.btnText = '审核被拒，请重试';
+		} else if (this.userInfo.authentication?.status == 0) {
+			this.btnText = '审核中，请耐心等待';
 		}
-
 	},
 
 	mounted() {
@@ -304,24 +311,62 @@ export default {
 
 		onGuide() {
 			console.log('onGuide')
-			if (this.userInfo.authentication?.status == 1) {
-				
-				uni.navigateTo({
-					url: "/pages/mine/guide"
-				})
-			} else if (this.userInfo.authentication == null) {
-				console.log('未实名认证')
+			// 用户未实名认证
+			if (!this.userInfo.authentication) {
+				this.popupText = '您还没有进行实名认证，暂不能入驻向导';
+				this.btnText = '去认证';
+				this.popupBtnDisabled = false;
 				this.$refs.realNamePopup.open();
 				return;
-			} else if (this.userInfo.authentication?.status == 0) {
-				console.log('实名认证审核中')
-				uni.showToast({
-					title: '实名认证审核中~~~',
-					icon: 'none',
-					duration: 2000
-				})
 			}
 
+			// 实名认证状态为0（认证中）
+			if (this.userInfo.authentication.status == 0) {
+				this.popupText = '您的实名认证正在审核中，请耐心等待';
+				this.btnText = '认证中，请等待';
+				this.popupBtnDisabled = true;
+				this.$refs.realNamePopup.open();
+				return;
+			}
+
+			// 实名认证状态为2（审核被拒）
+			if (this.userInfo.authentication.status == 2) {
+				this.popupText = '您的实名认证审核被拒，请重新提交认证';
+				this.btnText = '审核被拒，请重试';
+				this.popupBtnDisabled = false;
+				this.$refs.realNamePopup.open();
+				return;
+			}
+
+			// 实名认证状态为1（已认证）- 直接跳转
+			if (this.userInfo.authentication.status == 1) {
+				uni.navigateTo({
+					url: "/pages/mine/guide?status=" + this.userInfo.authentication.status
+				})
+				return;
+			}
+		},
+		// 确认实名认证
+		onRealNameConfirm() {
+			if (this.popupBtnDisabled) return;
+
+			if (!this.userInfo.authentication ||
+				this.userInfo.authentication.status == 2 ||
+				this.userInfo.authentication.status == 0) {
+				uni.navigateTo({
+					url: "/individual/pages/realname/index?status=" + this.userInfo.authentication.status
+				})
+				this.$refs.realNamePopup.close();
+			}
+		},
+
+		// 
+		onRealName() {
+			if (this.userInfo.authentication == null || this.userInfo.authentication?.status == 2) {
+				uni.navigateTo({
+					url: "/individual/pages/realname/index?status=" + this.userInfo.authentication?.status
+				})
+			}
 		},
 
 		//修改在线状态
@@ -349,11 +394,6 @@ export default {
 		onevaluate() {
 			uni.navigateTo({
 				url: "/order/pages/evaluate/index"
-			})
-		},
-		onRealName() {
-			uni.navigateTo({
-				url: "/individual/pages/realname/index"
 			})
 		},
 		onPersonalInfo() {
@@ -680,7 +720,7 @@ page {
 }
 
 .uni-popup-button {
-	width: 197rpx;
+	width: 100%;
 	height: 70rpx;
 	background: #333333;
 	border-radius: 35rpx;
@@ -738,5 +778,10 @@ page {
 	height: 30rpx;
 	background: #999;
 	border-radius: 50%;
+}
+
+.disabled {
+	opacity: 0.6;
+	pointer-events: none;
 }
 </style>

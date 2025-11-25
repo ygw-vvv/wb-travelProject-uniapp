@@ -15,12 +15,19 @@
 
 		<!-- 内容区域 -->
 		<view class="content-wrapper">
-			<scroll-view class="content-scroll" scroll-x="true" :scroll-left="contentScrollLeft"
-				@scroll="onContentScroll" :scroll-with-animation="true" enhanced="true" :show-scrollbar="false">
-				<view class="content-container" :style="{ width: contentWidth + 'px' }">
-					<view class="content-page" v-for="(page, pageIndex) in tabs" :key="pageIndex"
-						:style="{ width: windowWidth + 'px' }">
-						<scroll-view class="page-scroll" scroll-y="true" @scrolltolower="loadMore(pageIndex)">
+			<swiper class="content-swiper" :current="activeTab" @change="onSwiperChange" :duration="300">
+				<swiper-item v-for="(page, pageIndex) in tabs" :key="pageIndex">
+					<scroll-view class="page-scroll" scroll-y="true" @scrolltolower="loadMore(pageIndex)"
+						refresher-enabled refresher-triggered="refreshing[pageIndex]"
+						@refresherrefresh="onRefresh(pageIndex)">
+
+						<!-- 下拉刷新状态 -->
+						<view class="refresh-state" v-if="refreshing[pageIndex]">
+							正在刷新...
+						</view>
+
+						<!-- 数据内容 -->
+						<view v-if="pageData[pageIndex] && pageData[pageIndex].length > 0">
 							<view class="card-grid">
 								<view class="card-item" v-for="(item, index) in pageData[pageIndex]" :key="index"
 									@click="navigateToDetail(item)">
@@ -34,29 +41,33 @@
 									<view class="info-text">
 										<view class="info-text-name">{{ item.wizardName }}</view>
 										<view class="info-text-price">¥{{ item.price / 100 }}/小时</view>
-										
 									</view>
 
 									<!-- 按钮 -->
 									<view class="order-btn" @click.stop="navigateToOrder(item)">查看详情</view>
 								</view>
+							</view>
+						</view>
 
-							</view>
+						<!-- 空数据状态 -->
+						<view v-else-if="!loading[pageIndex] && !refreshing[pageIndex]" class="empty-state">
+							<image class="empty-icon" src="/static/icon/nodata.png" mode="aspectFit"></image>
+							<text class="empty-text">暂无数据</text>
+						</view>
 
-							<!-- 加载更多提示 -->
-							<view class="loading-text" v-if="loading[pageIndex]">
-								正在加载...
-							</view>
-							<view class="loading-text" v-else-if="hasMore[pageIndex]">
-								上滑加载更多
-							</view>
-							<view class="loading-text" v-else>
-								没有更多了
-							</view>
-						</scroll-view>
-					</view>
-				</view>
-			</scroll-view>
+						<!-- 加载更多提示 -->
+						<view class="loading-text" v-if="loading[pageIndex] && pageData[pageIndex].length > 0">
+							正在加载...
+						</view>
+						<view class="loading-text" v-else-if="hasMore[pageIndex]">
+							上滑加载更多
+						</view>
+						<view class="loading-text" v-else-if="pageData[pageIndex].length > 0">
+							没有更多了
+						</view>
+					</scroll-view>
+				</swiper-item>
+			</swiper>
 		</view>
 	</view>
 </template>
@@ -67,15 +78,15 @@ export default {
 		return {
 			activeTab: 0,
 			tabs: [],
-			pageData: {}, // 每个tab对应的数据
+			pageData: {},
 			tabScrollLeft: 0,
-			contentScrollLeft: 0,
-			windowWidth: 375, // 默认屏幕宽度
-			page: {}, // 每个tab的页码
+			windowWidth: 375,
+			page: {},
 			pageSize: 10,
-			loading: {}, // 每个tab的加载状态
-			hasMore: {}, // 每个tab是否还有更多数据
-			total: {} // 每个tab的总数据量
+			loading: {},
+			hasMore: {},
+			total: {},
+			refreshing: {}
 		}
 	},
 	computed: {
@@ -84,66 +95,71 @@ export default {
 		}
 	},
 	onLoad() {
-		// 获取屏幕宽度
 		uni.getSystemInfo({
 			success: (res) => {
 				this.windowWidth = res.windowWidth;
 			}
 		});
-
 		this.GuideClassification();
 	},
 	methods: {
 		switchTab(index) {
 			this.activeTab = index;
-			this.contentScrollLeft = index * this.windowWidth;
-			this.$nextTick(() => {
-				const tabWidth = 120;
-				this.tabScrollLeft = index * tabWidth - this.windowWidth / 2 + tabWidth / 2;
-			});
+			this.updateTabScroll();
 
 			if (!this.pageData[index] || this.pageData[index].length === 0) {
 				this.loadDataForTab(index);
 			}
 		},
-		onContentScroll(e) {
-			const scrollLeft = e.detail.scrollLeft;
-			const currentIndex = Math.round(scrollLeft / this.windowWidth);
-			if (this.activeTab !== currentIndex) {
-				this.activeTab = currentIndex;
 
-				this.$nextTick(() => {
-					const tabWidth = 120;
-					this.tabScrollLeft = currentIndex * tabWidth - this.windowWidth / 2 + tabWidth / 2;
-				});
+		onSwiperChange(e) {
+			this.activeTab = e.detail.current;
+			this.updateTabScroll();
 
-				if (!this.pageData[currentIndex] || this.pageData[currentIndex].length === 0) {
-					this.loadDataForTab(currentIndex);
-				}
+			if (!this.pageData[this.activeTab] || this.pageData[this.activeTab].length === 0) {
+				this.loadDataForTab(this.activeTab);
 			}
 		},
+
+		updateTabScroll() {
+			this.$nextTick(() => {
+				const tabWidth = 120;
+				this.tabScrollLeft = this.activeTab * tabWidth - this.windowWidth / 2 + tabWidth / 2;
+			});
+		},
+
 		loadMore(pageIndex) {
 			if (!this.hasMore[pageIndex] || this.loading[pageIndex]) return;
 			this.loadDataForTab(pageIndex, true);
 		},
-		loadDataForTab(tabIndex, loadMore = false) {
-			// 初始化tab状态
+
+		// 下拉刷新
+		onRefresh(pageIndex) {
+			if (this.refreshing[pageIndex]) return;
+			this.refreshing[pageIndex] = true;
+			this.loadDataForTab(pageIndex, false, true);
+		},
+
+		loadDataForTab(tabIndex, loadMore = false, isRefresh = false) {
 			if (this.page[tabIndex] === undefined) {
 				this.$set(this.page, tabIndex, 1);
 				this.$set(this.loading, tabIndex, false);
 				this.$set(this.hasMore, tabIndex, true);
 				this.$set(this.pageData, tabIndex, []);
 				this.$set(this.total, tabIndex, 0);
+				this.$set(this.refreshing, tabIndex, false);
 			}
 
 			if (loadMore) {
 				this.page[tabIndex]++;
-			} else {
+			} else if (!isRefresh) {
 				this.page[tabIndex] = 1;
 				this.$set(this.pageData, tabIndex, []);
 			}
 
-			this.loading[tabIndex] = true;
+			this.loading[tabIndex] = !isRefresh; // 刷新时不显示加载状态
+			if (isRefresh) this.refreshing[tabIndex] = true;
+
 			this.$http({
 				url: "/index/wizard/classify",
 				method: "GET",
@@ -154,8 +170,9 @@ export default {
 				}
 			}).then((res) => {
 				if (loadMore) {
-					console.log("加载更多");
 					this.pageData[tabIndex] = [...this.pageData[tabIndex], ...res.records];
+				} else if (isRefresh) {
+					this.pageData[tabIndex] = res.records;
 				} else {
 					this.pageData[tabIndex] = res.records;
 				}
@@ -163,43 +180,47 @@ export default {
 				this.total[tabIndex] = res.total;
 				this.hasMore[tabIndex] = this.pageData[tabIndex].length < res.total;
 				this.loading[tabIndex] = false;
+				this.refreshing[tabIndex] = false;
 			}).catch(() => {
 				if (loadMore) {
 					this.page[tabIndex]--;
 				}
 				this.loading[tabIndex] = false;
+				this.refreshing[tabIndex] = false;
 			});
 		},
+
 		navigateToDetail(item) {
 			uni.navigateTo({
 				url: '/pages/guide/pages/guideHomepage?id=' + item.id
 			});
 		},
+
 		navigateToOrder(item) {
 			uni.navigateTo({
 				url: `/pages/guide/pages/appointment?guideId=${item.id}`
 			});
 		},
+
 		GuideClassification() {
 			this.$http({
 				url: "/index/wizardType/page",
 				method: "GET",
 				data: {
 					pageNum: 1,
-					pageSize: 100 // 获取所有分类
+					pageSize: 100
 				}
 			}).then((res) => {
 				this.tabs = res.records;
-				// 初始化所有tab的数据状态
 				this.tabs.forEach((tab, index) => {
 					this.$set(this.page, index, 1);
 					this.$set(this.loading, index, false);
 					this.$set(this.hasMore, index, true);
 					this.$set(this.pageData, index, []);
 					this.$set(this.total, index, 0);
+					this.$set(this.refreshing, index, false);
 				});
 
-				// 加载第一个tab的数据
 				if (this.tabs.length > 0) {
 					this.loadDataForTab(0);
 				}
@@ -264,20 +285,8 @@ export default {
 	overflow: hidden;
 }
 
-.content-scroll {
+.content-swiper {
 	height: 100%;
-	white-space: nowrap;
-}
-
-.content-container {
-	display: flex;
-	height: 100%;
-}
-
-.content-page {
-	display: inline-block;
-	height: 100%;
-	vertical-align: top;
 }
 
 .page-scroll {
@@ -360,6 +369,34 @@ export default {
 }
 
 .loading-text {
+	text-align: center;
+	padding: 20rpx;
+	font-size: 24rpx;
+	color: #999;
+}
+
+/* 空状态样式 */
+.empty-state {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 100rpx 0;
+}
+
+.empty-icon {
+	width: 200rpx;
+	height: 200rpx;
+	margin-bottom: 30rpx;
+}
+
+.empty-text {
+	font-size: 28rpx;
+	color: #999;
+}
+
+/* 刷新状态 */
+.refresh-state {
 	text-align: center;
 	padding: 20rpx;
 	font-size: 24rpx;

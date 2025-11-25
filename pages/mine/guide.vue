@@ -23,7 +23,7 @@
                     <view class="wx-icon" aria-hidden>
                         <image class="wx-icon-image" src="/static/icon/guide-icon.png" />
                     </view>
-                    <text class="wx-text">向导入驻</text>
+                    <text class="wx-text">{{btnText}}</text>
                 </view>
             </button>
 
@@ -47,9 +47,19 @@ export default {
     name: 'login2',
     data() {
         return {
-            agree: true
+            agree: true,
+            status: '',
+            btnText: '向导入驻'
         };
     },
+
+    onLoad(options) {
+        this.status = options.status;
+        if(this.status == 2){
+            this.btnText = '审核被拒，请重试';
+        }
+    },
+
     methods: {
         toggleAgree() {
             this.agree = !this.agree;
