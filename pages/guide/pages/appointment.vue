@@ -59,6 +59,18 @@
 				:end="maxDate" placeholder="请选择预约日期和时间" @change="onDateChange" :border="false" />
 		</view>
 
+		<view class="form-item">
+			<text class="label">已预约时段</text>
+			<view class="project-grid" style="justify-content: flex-end;">
+				<view v-if="occupiedHourRanges.length === 0" class="tag">当天暂无占用</view>
+				<view v-else>
+					<view v-for="(t, idx) in occupiedHourRanges" :key="idx" class="project-btn" style="margin: 0 8rpx;">
+						{{ t }}
+					</view>
+				</view>
+			</view>
+		</view>
+
 		<!-- 项目选择 -->
 		<view class="form-item project-selector">
 			<text class="label">项目选择</text>
@@ -270,8 +282,11 @@ export default {
 			tempSelectedCouponId: null, // 临时选中的优惠券ID（用于取消操作）
 			couponDiscount: 0, // 优惠券折扣金额
 			couponDiscountRate: 0,//优惠券折扣率
-		}
-	},
+			occupiedHourRanges: [],
+			occupiedHours: [],
+			selectedDateStr: ''
+			}
+		},
 	onLoad(option) {
 		console.log(option, 'dadadadadada');
 		if (option.orderNo) {
@@ -288,7 +303,8 @@ export default {
 	mounted() {
 		const now = new Date();
 		this.minDate = now.toISOString().split('T')[0];
-
+		this.selectedDateStr = this.formatDateOnly(now);
+		this.fetchOccupiedHours(this.selectedDateStr);
 	},
 
 	computed: {
@@ -298,8 +314,6 @@ export default {
 	},
 
 	methods: {
-
-
 		// 初始化页面数据
 		async initPageData() {
 			try {
@@ -455,16 +469,72 @@ export default {
 			this.duration++;
 			this.getPrice(this.destLat, this.destLng, this.duration);
 		},
-		onDateChange(e) {
-			if (e.detail && e.detail.date) {
-				this.selectedDate = e.detail.date;
-			} else if (e.detail && typeof e.detail === 'string') {
-				this.selectedDate = e.detail;
-			} else if (e instanceof Date) {
-				this.selectedDate = e;
-			}
-			console.log('选择的日期时间:', this.selectedDate);
-		},
+			onDateChange(e) {
+				if (e.detail && e.detail.date) {
+					this.selectedDate = e.detail.date;
+				} else if (e.detail && typeof e.detail === 'string') {
+					this.selectedDate = e.detail;
+				} else if (e instanceof Date) {
+					this.selectedDate = e;
+				}
+				console.log('选择的日期时间:', this.selectedDate);
+				const d = this.ensureDate(this.selectedDate);
+				if (d) {
+					const rounded = new Date(d);
+					rounded.setMinutes(0, 0, 0);
+					this.selectedDate = rounded;
+					this.selectedDateStr = this.formatDateOnly(rounded);
+					this.fetchOccupiedHours(this.selectedDateStr);
+				}
+			},
+
+			formatDateOnly(date) {
+				const d = this.ensureDate(date);
+				if (!d) return '';
+				const y = d.getFullYear();
+				const m = (d.getMonth() + 1).toString().padStart(2, '0');
+				const day = d.getDate().toString().padStart(2, '0');
+				return `${y}-${m}-${day}`;
+			},
+			ensureDate(val) {
+				if (!val) return null;
+				if (val instanceof Date) return val;
+				try {
+					return new Date(val);
+				} catch (e) {
+					return null;
+				}
+			},
+
+			fetchOccupiedHours(dateStr) {
+				if (!this.guideId || !dateStr) return;
+				this.$http({
+					url: `/guide/${this.guideId}/occupied`,
+					method: 'GET',
+					data: { date: dateStr }
+				}).then(res => {
+					let arr = [];
+					if (Array.isArray(res)) arr = res;
+					else if (Array.isArray(res?.rows)) arr = res.rows;
+					this.occupiedHourRanges = arr || [];
+					this.occupiedHours = (arr || []).map(s => parseInt(String(s).substring(0,2))).filter(h => !isNaN(h));
+				}).catch(() => {
+					this.occupiedHourRanges = [];
+					this.occupiedHours = [];
+				});
+			},
+
+			isConflictWithSelected(startDate, hours) {
+				const d = this.ensureDate(startDate);
+				if (!d) return false;
+				const startHour = d.getHours();
+				for (let i = 0; i < (hours || 0); i++) {
+					if (this.occupiedHours.includes(startHour + i)) {
+						return true;
+					}
+				}
+				return false;
+			},
 
 		// 选择项目
 		selectProject(item, index) {
@@ -694,10 +764,19 @@ export default {
 		},
 
 		onPay() {
-			if (this.orderNo) {
-				this.showPayMethodSelector(this.orderNo);
-				return;
-			}
+				if (this.orderNo) {
+					this.showPayMethodSelector(this.orderNo);
+					return;
+				}
+
+				if (!this.selectedDate) {
+					uni.showToast({ title: '请选择预约日期时间', icon: 'none' });
+					return;
+				}
+				if (this.isConflictWithSelected(this.selectedDate, this.duration)) {
+					uni.showToast({ title: '所选时段含已预约小时，请调整时间', icon: 'none' });
+					return;
+				}
 
 			uni.showLoading({
 				title: '正在创建订单...'
