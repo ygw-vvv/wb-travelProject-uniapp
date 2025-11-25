@@ -2,7 +2,6 @@
     <view class="realname-container">
         <!-- 页面标题 -->
         <view class="title">请上传身份证正面与反面</view>
-
         <!-- 身份证人像面上传区域 -->
         <view class="upload-area">
             <image v-if="!frontImageUrl" class="bg-image" src="/individual/static/img/identitycard.png"

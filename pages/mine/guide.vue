@@ -1,6 +1,13 @@
 <template>
     <view class="page">
-        <text class="brand">江语客</text>
+        <view class="header">
+            <view class="header-left" @click="navigateBack">
+                <image class="back-icon" style="width: 18rpx; height: 23rpx;" src="/static/icon/back.png" />
+            </view>
+            <view class="header-title">
+                <text class="title">江语客</text>
+            </view>
+        </view>
 
         <view class="center">
             <view class="avatar">
@@ -47,6 +54,12 @@ export default {
         toggleAgree() {
             this.agree = !this.agree;
         },
+
+        navigateBack() {
+            uni.navigateBack({
+                delta: 1
+            });
+        },
         guideSettle() {
             uni.navigateTo({
                 url: '/pages/mine/guideSettle'
@@ -71,6 +84,48 @@ export default {
     display: flex;
     flex-direction: column;
     align-items: center;
+}
+
+/* 修改或添加以下样式 */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    height: 88rpx;
+    padding: 0 20rpx;
+    box-sizing: border-box;
+}
+
+.header-left {
+    width: 40rpx;
+    height: 40rpx;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.back-icon {
+    width: 40rpx;
+    height: 40rpx;
+}
+
+.header-title {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.title {
+    font-size: 36rpx;
+    font-weight: bold;
+    color: #333;
+}
+
+.header-right {
+    width: 40rpx;
+    height: 40rpx;
 }
 
 .brand {

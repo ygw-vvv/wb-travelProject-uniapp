@@ -38,7 +38,7 @@
 					<view>钱包余额</view>
 					<view style="margin-top: 15rpx;">
 						<text style="font-weight: bold;font-size: 32rpx;">{{
-							userInfo.balance/100
+							userInfo.balance / 100
 						}}
 						</text>
 						元
@@ -49,7 +49,7 @@
 					<view>赏金余额</view>
 					<view style="margin-top: 15rpx;">
 						<text style="font-weight: bold;font-size: 32rpx;">{{
-							userInfo.rewardBalance/100
+							userInfo.rewardBalance / 100
 						}}
 						</text>
 						元
@@ -62,7 +62,7 @@
 					<view>账户余额</view>
 					<view style="margin-top: 15rpx;">
 						<text style="font-weight: bold;font-size: 32rpx;">{{
-							userInfo.balance/100
+							userInfo.balance / 100
 						}}
 						</text>
 						元
@@ -106,7 +106,7 @@
 		</view>
 		<view class="linkcontent">
 			<view class="linkitem" @click="onContact()">
-				<view style="display: flex;align-items: center;" >
+				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/1.png" />
 					<view class="name">联系客服</view>
 				</view>
@@ -122,36 +122,36 @@
 			</view>
 
 			<view class="linkitem" @click="onCoupon()">
-				<view style="display: flex;align-items: center;" >
+				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/icon/coupon.png" />
 					<view class="name">优惠券</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 			<view class="linkitem" @click="onResetPwd()">
-				<view style="display: flex;align-items: center;" >
+				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/10.png" />
 					<view class="name">重置密码</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
-			<view class="linkitem" @click="onBalance()">
-				<view style="display: flex;align-items: center;" >
+			<!-- <view class="linkitem" @click="onBalance()">
+				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/2.png" />
 					<view class="name">余额充值</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
-			</view>
+			</view> -->
 
 			<view class="linkitem" @click="onPayPassword()">
-				<view style="display: flex;align-items: center;" >
+				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/16.png" />
 					<view class="name">支付密码</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 
-			<view class="linkitem" @click="onRealName()">
+			<view class="linkitem" @click="onRealName()" v-if="isRrdealName">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/3.png" />
 					<view class="name">实名认证</view>
@@ -159,7 +159,7 @@
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 
-			<view class="linkitem" @click="onPersonalInfo()" v-if="userInfo.isWizard">	
+			<view class="linkitem" @click="onPersonalInfo()" v-if="userInfo.isWizard">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/12.png" />
 					<view class="name">个人资料</view>
@@ -174,14 +174,14 @@
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 
-			<view class="linkitem" @click="onBindBank()">
+			<!-- <view class="linkitem" @click="onBindBank()">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/9.png" />
 					<view class="name">提现银行卡绑定</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
-			</view>
-			<view class="linkitem"  @click="onPrivacy()">
+			</view> -->
+			<view class="linkitem" @click="onPrivacy()">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/4.png" />
 					<view class="name">隐私政策及服务协议</view>
@@ -220,12 +220,25 @@ export default {
 			showRealNamePopup: false,
 			isOnline: 0,
 			userInfo: {},
+			isRrdealName: true
 		}
 	},
 
-	onLoad() { 
+	onLoad() {
 		console.log('onLoad')
 		this.getUserInfo()
+		this.closeAllPopups()
+	},
+
+	onShow() {
+		console.log('onShow')
+		this.getUserInfo()
+		if(this.userInfo.authentication?.status == 1) {
+			this.isRrdealName = true;
+		} else {
+			this.isRrdealName = false;
+		}
+
 	},
 
 	mounted() {
@@ -234,13 +247,20 @@ export default {
 
 	methods: {
 
+		closeAllPopups() {
+			// 关闭实名认证弹框
+			if (this.$refs.realNamePopup) {
+				this.$refs.realNamePopup.close();
+			}
+		},
+
 		// 获取用户信息
 		getUserInfo() {
 			this.$http({
 				url: "/user/self",
 				method: "GET",
 			}).then(res => {
-				console.log('获取用户信息',res)
+				console.log('获取用户信息', res)
 				this.userInfo = res
 			})
 		},
@@ -285,6 +305,7 @@ export default {
 		onGuide() {
 			console.log('onGuide')
 			if (this.userInfo.authentication?.status == 1) {
+				
 				uni.navigateTo({
 					url: "/pages/mine/guide"
 				})

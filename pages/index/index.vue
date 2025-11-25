@@ -53,8 +53,7 @@
                     </view>
 
                     <view class="notification-right-text">
-                        <text
-                            class="notification-text" >{{notice[0]?.noticeTitle}}</text>
+                        <text class="notification-text" >{{notice[0]?.noticeTitle || '暂无通知'}}</text>
                     </view>
                 </view>
             </view>

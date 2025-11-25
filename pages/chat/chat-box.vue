@@ -155,7 +155,7 @@
 						<view class="tool-name">回执消息</view>
 					</view> -->
 					<view class="chat-tools-item" @click="onAlarm()">
-						<view class="tool-icon iconfont icon-warning-circle-empty"></view>
+						<view class="tool-icon iconfont icon-warning-circle-fill"></view>
 						<view class="tool-name">一键报警</view>
 					</view>
 					<!-- <view class="chat-tools-item" @click="onSendOrderCard()">
@@ -163,11 +163,11 @@
                         <view class="tool-name">发送订单</view>
                     </view> -->
 					<view class="chat-tools-item" @click="onCancelOrder()">
-						<view class="tool-icon iconfont icon-delete"></view>
+						<view class="tool-icon iconfont icon-remove"></view>
 						<view class="tool-name">取消订单</view>
 					</view>
 					<view class="chat-tools-item" @click="onSendLocation">
-						<view class="tool-icon iconfont icon-setting"></view>
+						<view class="tool-icon iconfont icon-complaint"></view>
 						<view class="tool-name">发送定位</view>
 					</view>
 					<view class="chat-tools-item" @click="onStartOrder()">
@@ -525,6 +525,7 @@ export default {
 							latitude: payload.latitude,
 							longitude: payload.longitude,
 							address: payload.address,
+							name: payload.name
 						},
 					}).then(res => {
 						console.log('位置发送成功', res);

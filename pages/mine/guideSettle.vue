@@ -25,18 +25,19 @@
             <view class="list-item" @click.stop>
                 <view class="item-content">
                     <text class="label">性别</text>
-                    <picker @change="bindGenderChange" :value="genderIndex" :range="genderArray" range-key="label">
-                        <view class="value">{{ genderArray[genderIndex].label }}</view>
+                    <picker @change="bindGenderChange" :value="genderIndex !== '' ? parseInt(genderIndex) : -1"
+                        :range="genderArray" range-key="label">
+                        <view class="value">{{ (genderIndex !== '' && genderArray[genderIndex] &&
+                            genderArray[genderIndex].label) || '请选择性别' }}</view>
                     </picker>
                 </view>
                 <image class="arrow" src="/individual/static/icon/right.png" />
             </view>
-
             <view class="list-item" @click.stop>
                 <view class="item-content">
                     <text class="label">年龄</text>
                     <picker mode="date" :value="date" :start="startDate" :end="endDate" @change="bindDateChange">
-                        <view class="value">{{ age }}岁</view>
+                        <view class="value">{{ (date && age) ? age + '岁' : '请选择年龄' }}</view>
                     </picker>
                 </view>
                 <image class="arrow" src="/individual/static/icon/right.png" />
@@ -119,8 +120,7 @@
 
         <!-- 底部提交 -->
         <view class="footer">
-            <button class="submit" :class="{ disabled: !isFormValid }" :disabled="!isFormValid"
-                @click="submit">立即入驻</button>
+            <button class="submit" @click="submit">立即入驻</button>
         </view>
     </view>
 </template>
@@ -138,9 +138,9 @@ export default {
                 value: '1',
                 label: '女'
             }],
-            genderIndex: 0,
+            genderIndex: "",
             date: '',
-            age: 30,
+            age: "",
             height: '',
             weight: '',
             introduction: '',
@@ -161,9 +161,6 @@ export default {
         endDate() {
             const now = new Date();
             return `${now.getFullYear() - 18}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}`;
-        },
-        isFormValid() {
-            return this.avatarUrl && this.name.trim() && this.businessLicenseImages.length > 0;
         }
     },
     mounted() {
@@ -281,10 +278,51 @@ export default {
             })
         },
 
+        // 验证手机号格式
+        validatePhone(phone) {
+            const phoneRegex = /^1[3-9]\d{9}$/;
+            return phoneRegex.test(phone);
+        },
         // 提交
         submit() {
-            if (!this.isFormValid) {
-                uni.showToast({ title: '请完善必填信息', icon: 'none' });
+            // 基本非空验证
+            if (!this.avatarUrl) {
+                uni.showToast({ title: '请上传头像', icon: 'none' });
+                return;
+            }
+
+            if (!this.name.trim()) {
+                uni.showToast({ title: '请输入昵称', icon: 'none' });
+                return;
+            }
+
+            if (!this.phone) {
+                uni.showToast({ title: '请输入联系电话', icon: 'none' });
+                return;
+            }
+
+            if (!this.validatePhone(this.phone)) {
+                uni.showToast({ title: '请输入正确的手机号', icon: 'none' });
+                return;
+            }
+
+            if (this.genderIndex === '') {
+                uni.showToast({ title: '请选择性别', icon: 'none' });
+                return;
+            }
+
+            if (this.age === '') {
+                uni.showToast({ title: '请选择年龄', icon: 'none' });
+                return;
+            }
+
+            if (this.businessLicenseImages.length === 0) {
+                uni.showToast({ title: '请上传营业执照', icon: 'none' });
+                return;
+            }
+
+            if (!this.locationText) {
+                uni.showToast({ title: '请选择位置', icon: 'none' });
                 return;
             }
 
@@ -395,13 +433,13 @@ export default {
 
 .label {
     width: 210rpx;
-    color: #666;
+    color: #333;
     font-size: 28rpx;
 }
 
 .value {
     flex: 1;
-    color: #333;
+    color: #999;
     font-size: 30rpx;
 }
 
@@ -423,8 +461,7 @@ export default {
 
 .textarea {
     width: 64%;
-    height: 140rpx;
-    padding: 10rpx;
+    height: 200rpx;
     font-size: 28rpx;
     color: #666;
     text-align: left;
@@ -508,7 +545,7 @@ export default {
     width: 100%;
     height: 86rpx;
     border-radius: 43rpx;
-    background: linear-gradient(180deg, #d5b9ff, #b98cff);
+    background: #333;
     color: #fff;
     font-size: 32rpx;
     border: none;

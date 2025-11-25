@@ -33,7 +33,8 @@
                                     <text class="description-text">{{ item.description }}</text>
                                 </view>
                                 <view class="guide-actions">
-                                    <view class="order-btn" @click.stop="handleOrder(item)">
+                                    <view class="order-btn" :class="{ 'disabled': userInfo && userInfo.isWizard }"
+                                        @click.stop="handleOrder(item)">
                                         立即下单
                                     </view>
                                 </view>
@@ -45,7 +46,12 @@
                             <text>加载中...</text>
                         </view>
                         <view class="loading-more" v-else-if="noMoreData">
-                            <text>没有更多数据了</text>
+                            <view class="no-data">
+                                <image src="/static/icon/nodata.png"></image>
+                            </view>
+                            <view class="" style="margin-left: 20rpx;">
+                                <text>没有更多数据了</text>
+                            </view>
                         </view>
                     </view>
                 </scroll-view>
@@ -76,6 +82,12 @@ export default {
         this.pageTitle = options.title || '景点向导';
         this.typeId = options.type;
         this.getGuideList(this.typeId, 1);
+    },
+
+    computed: {
+        userInfo() {
+            return this.userStore.userInfo;
+        }
     },
     methods: {
         // 获取向导列表
@@ -141,6 +153,14 @@ export default {
             console.log('搜索:', value);
         },
         handleOrder(item) {
+            if (this.userInfo && this.userInfo.isWizard) {
+                uni.showToast({
+                    title: '向导不能下单哦',
+                    icon: 'none'
+                });
+                return;
+            }
+
             console.log('下单:', item);
             uni.navigateTo({
                 url: `/pages/guide/pages/appointment?guideId=${item.id}&name=${item.wizardName}`
@@ -307,5 +327,23 @@ export default {
     padding: 20rpx 0;
     font-size: 28rpx;
     color: #999;
+}
+
+
+.no-data {
+    width: 190rpx;
+    height: 160rpx;
+    margin: 100rpx auto;
+}
+
+.no-data image {
+    width: 100%;
+    height: 100%;
+}
+
+.order-btn.disabled {
+    background-color: #ccc;
+    color: #999;
+    cursor: not-allowed;
 }
 </style>

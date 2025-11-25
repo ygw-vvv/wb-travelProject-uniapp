@@ -161,6 +161,11 @@ export default {
 			comments: []
 		}
 	},
+	computed: {
+		userInfo() {
+			return this.userStore.userInfo;
+		},
+	},
 	onLoad(option) {
 		console.log(option, "ddddddddddddddd")
 		this.guideId = option.guideId || option.id;
@@ -178,6 +183,13 @@ export default {
 		},
 
 		placeOrder(guide) {
+			if(this.userInfo.isWizard){
+				uni.showToast({
+					title: '您是向导，不能下单哦',
+					icon: 'none'
+				});
+				return;
+			}
 			uni.navigateTo({
 				url: `/pages/guide/pages/appointment?guideId=${guide.id}`
 			});

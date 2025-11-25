@@ -75,16 +75,24 @@
 		<!-- 车费 -->
 		<view class="form-item">
 			<text class="label">车费</text>
-			<text class="price">¥{{ fee || orderDetail.fare / 100 }}</text>
+			<!-- <text class="price">¥{{ fee || orderDetail.fare / 100 }}</text> -->
+			<text class="price price-info">实报实销</text>
 		</view>
 
 		<!-- 保险 -->
-		<view class="form-item">
+		<!-- <view class="form-item">
 			<view class="insurance">
 				<text class="label">保险</text>
 				<text class="desc">多一份保障，家人更安心</text>
 			</view>
 			<text class="price">¥{{ insurancePrice }}</text>
+		</view> -->
+
+
+		<!-- 优惠券 -->
+		<view class="form-item" @click="goTocoupon">
+			<text class="label">优惠券</text>
+			<text class="price">-{{ couponDiscount }}￥</text>
 		</view>
 
 		<!-- 总价与支付按钮 -->
@@ -114,7 +122,7 @@
 							<image src="/static/icon/pay.png" mode="aspectFill" class="method-icon"></image>
 							<view class="method-text">
 								<text class="method-name">余额支付</text>
-								<text class="method-desc">可用余额 ¥{{ userBalance }}</text>
+								<text class="method-desc">可用余额 ¥{{ userBalance / 100 }}</text>
 							</view>
 						</view>
 						<view class="radio" :class="{ checked: selectedPayMethod == '3' }"></view>
@@ -164,6 +172,62 @@
 				</view>
 			</view>
 		</uni-popup>
+
+
+		<!-- 优惠券选择弹窗 -->
+		<uni-popup ref="couponPopup" type="bottom">
+			<view class="coupon-popup">
+				<view class="popup-header">
+					<text class="header-title">选择优惠券</text>
+					<view class="close-btn" @click="closeCouponPopup">
+						<image src="/static/icon/close.png" mode="aspectFill" class="close-icon"></image>
+					</view>
+				</view>
+
+				<scroll-view class="coupon-list" scroll-y="true" style="max-height: 600rpx;">
+					<view class="coupon-item" v-for="(item, index) in availableCoupons" :key="index"
+						@click="selectCoupon(item)">
+						<!-- 背景 -->
+						<view class="bg-box">
+							<image class="coupon-bg" src="/static/image/coupon/coupon-coupon.png" />
+						</view>
+
+						<!-- 内容 -->
+						<view class="coupon-content">
+							<view class="coupon-content-left">
+								<view class="coupon-content-left-top">
+									<view class="coupon-price" v-if="item.discountRate">{{ `${item.discountRate}折` }}
+									</view>
+									<view class="coupon-price" v-else>{{ `￥${item.discountAmount}` }}</view>
+									<view class="coupon-desc">满{{ item.minAmount }}可用</view>
+								</view>
+							</view>
+							<view class="coupon-content-right">
+								<view class="coupon-name">{{ item.couponName }}</view>
+								<view class="coupon-tag">仅限车费使用</view>
+								<view class="coupon-time" v-if="item.validityDays">{{ item.validityDays }}天</view>
+								<view class="coupon-time" v-else>有效期至{{
+									formatCouponTime(item.validityStart).substring(0, 10) }} - {{
+										formatCouponTime(item.validityEnd).substring(0, 10) }}</view>
+							</view>
+						</view>
+
+						<!-- 选择按钮 -->
+						<view class="radio" :class="{ checked: selectedCouponId === item.id }"></view>
+					</view>
+
+					<!-- 不使用优惠券选项 -->
+					<view class="coupon-item no-coupon" @click="selectCoupon(null)">
+						<view class="no-coupon-text">不使用优惠券</view>
+						<view class="radio" :class="{ checked: selectedCouponId === null }"></view>
+					</view>
+				</scroll-view>
+
+				<view class="popup-footer">
+					<button class="confirm-btn" @click="confirmCoupon">确定</button>
+				</view>
+			</view>
+		</uni-popup>
 	</view>
 </template>
 
@@ -199,7 +263,13 @@ export default {
 			orderOn: '', // 订单编号
 			orderId: '', // 订单ID
 			orderNo: '', // 订单编号(获取回显数据用)
-			orderDetail: {} // 订单详情数据
+			orderDetail: {}, // 订单详情数据
+			availableCoupons: [], // 可用优惠券列表
+			selectedCouponId: null, // 选中的优惠券ID
+			selectedCoupon: null, // 选中的优惠券对象
+			tempSelectedCouponId: null, // 临时选中的优惠券ID（用于取消操作）
+			couponDiscount: 0, // 优惠券折扣金额
+			couponDiscountRate: 0,//优惠券折扣率
 		}
 	},
 	onLoad(option) {
@@ -211,9 +281,7 @@ export default {
 			this.guideId = option.guideId;
 			this.phone = this.userStore.userInfo.phone
 			this.orderNo = option.orderNo;
-			this.guidedataGet();
-			this.getServiceList();
-			this.getCurrentLocation()
+			this.initPageData();
 		}
 
 	},
@@ -222,7 +290,42 @@ export default {
 		this.minDate = now.toISOString().split('T')[0];
 
 	},
+
+	computed: {
+		userInfo() {
+			return this.userStore.userInfo
+		}
+	},
+
 	methods: {
+
+
+		// 初始化页面数据
+		async initPageData() {
+			try {
+				uni.showLoading({
+					title: '加载中...'
+				});
+
+				// 获取向导数据和服务项目列表
+				await Promise.all([
+					this.guidedataGet(),
+					this.getServiceList()
+				]);
+
+				// 获取当前位置信息（在服务项目获取完成后执行）
+				await this.getCurrentLocation();
+
+				uni.hideLoading();
+			} catch (error) {
+				console.error('初始化数据失败:', error);
+				uni.hideLoading();
+				uni.showToast({
+					title: '数据加载失败',
+					icon: 'none'
+				});
+			}
+		},
 
 		// 获取订单详情
 		orderDetailGet() {
@@ -263,61 +366,79 @@ export default {
 
 		// 获取当前位置信息
 		getCurrentLocation() {
-			wx.getLocation({
-				type: 'wgs84',
-				success: (res) => {
-					console.log(res)
-					this.destLat = res.latitude
-					this.destLng = res.longitude
-					// 调用逆解析地址接口
-					this.$http({
-						url: "/system/geocoder",
-						method: "GET",
-						data: {
-							lat: this.destLat,
-							lng: this.destLng,
-						}
-					}).then(res => {
-						console.log(res, '逆解析地址')
-						this.destination = res.result.address
-					})
-					this.getPrice(this.destLat, this.destLng, this.duration);
-				},
-			})
+			return new Promise((resolve, reject) => {
+				wx.getLocation({
+					type: 'wgs84',
+					success: (res) => {
+						console.log(res)
+						this.destLat = res.latitude
+						this.destLng = res.longitude
+						// 调用逆解析地址接口
+						this.$http({
+							url: "/system/geocoder",
+							method: "GET",
+							data: {
+								lat: this.destLat,
+								lng: this.destLng,
+							}
+						}).then(res => {
+							console.log(res, '逆解析地址')
+							this.destination = res.result.address
+
+							// 在服务项目已获取的情况下调用 getPrice
+							if (this.projects.length > 0 && this.duration) {
+								this.getPrice(this.destLat, this.destLng, this.duration).then(() => {
+									resolve();
+								});
+							} else {
+								resolve();
+							}
+						}).catch(reject)
+					},
+					fail: reject
+				})
+			});
 		},
 		// 获取向导服务项目
 		getServiceList() {
-			this.$http({
-				url: "/service/selectlist",
-				method: "GET",
-			}).then(res => {
-				console.log(res, '服务项目')
-				this.projects = res;
-				this.minDurations = this.projects.map(project => project.serviceTime);
-				if (!this.orderNo && this.projects.length > 0) {
-					this.duration = this.projects[0].serviceTime;
-					this.serviceId = this.projects[0].serviceId;
-				}
-			})
+			return new Promise((resolve, reject) => {
+				this.$http({
+					url: "/service/selectlist",
+					method: "GET",
+				}).then(res => {
+					console.log(res, '服务项目')
+					this.projects = res;
+					this.minDurations = this.projects.map(project => project.serviceTime);
+					if (!this.orderNo && this.projects.length > 0) {
+						this.duration = this.projects[0].serviceTime;
+						this.serviceId = this.projects[0].serviceId;
+					}
+					resolve(res);
+				}).catch(reject);
+			});
 		},
 		// 根据目的地经纬度与预约时长，计算车费、保险费、服务费及总计
 		getPrice(destLat, destLng, appointmentHours) {
-			this.$http({
-				url: "/order/preorder/price?t=" + new Date().getTime(),
-				method: "POST",
-				data: {
-					guideId: this.guideId, // 向导ID
-					destLat: destLat, // 目的地纬度
-					destLng: destLng, // 目的地经度
-					appointmentHours: appointmentHours,// 预约时长
-				}
-			}).then(res => {
-				this.fee = res.taxiFeeStr
-				this.insurancePrice = res.insuranceFeeStr
-				this.totalPrice = res.totalFeeStr
-			}).catch(err => {
-				console.log(err)
-			})
+			return new Promise((resolve, reject) => {
+				this.$http({
+					url: "/order/preorder/price?t=" + new Date().getTime(),
+					method: "POST",
+					data: {
+						guideId: this.guideId, // 向导ID
+						destLat: destLat, // 目的地纬度
+						destLng: destLng, // 目的地经度
+						appointmentHours: appointmentHours,// 预约时长
+					}
+				}).then(res => {
+					this.fee = res.taxiFeeStr
+					this.insurancePrice = res.insuranceFeeStr
+					this.totalPrice = res.totalFeeStr
+					resolve(res);
+				}).catch(err => {
+					console.log(err)
+					reject(err);
+				})
+			});
 		},
 
 		// 减少预约时长
@@ -371,14 +492,17 @@ export default {
 				delta: 1
 			})
 		},
-		guidedataGet() { //向导详情查询
-			this.$http({
-				url: "/guide/" + this.guideId,
-				method: "GET",
-			}).then((res) => {
-				this.userInfo = res
-				console.log(this.userInfo, "8888888888")
-			})
+		guidedataGet() {
+			return new Promise((resolve, reject) => {
+				this.$http({
+					url: "/guide/" + this.guideId,
+					method: "GET",
+				}).then((res) => {
+					this.userInfo = res
+					console.log(this.userInfo, "8888888888")
+					resolve(res);
+				}).catch(reject);
+			});
 		},
 
 		// 获取用户余额
@@ -405,6 +529,24 @@ export default {
 			// 根据选择的支付方式进行处理
 			if (this.selectedPayMethod === '3') {
 				console.log(this.orderOn, 'orderOn')
+				// 检查用户是否设置了支付密码
+				if (!this.userInfo.hasPayPassword) {
+					uni.showModal({
+						title: '提示',
+						content: '您尚未设置支付密码，是否前往设置？',
+						success: (res) => {
+							if (res.confirm) {
+								// 用户点击确定，跳转到设置支付密码页面
+								uni.navigateTo({
+									url: '/individual/pages/paypwd/index'
+								});
+							}
+						}
+					});
+					return;
+				}
+
+				// 检查余额是否充足
 				if (this.userBalance < this.totalPrice) {
 					uni.showToast({
 						title: '余额不足，请选择其他支付方式',
@@ -412,6 +554,7 @@ export default {
 					});
 					return;
 				}
+
 				this.showPasswordPopup();
 			} else if (this.selectedPayMethod === '2') {
 				// 微信支付
@@ -582,6 +725,7 @@ export default {
 					serviceId: this.serviceId,// 服务项目ID
 					destLat: this.destLat, // 目的地纬度
 					destLng: this.destLng, // 目的地经度
+					couponId: this.selectedCouponId // 优惠券ID
 				}
 			}).then(res => {
 				uni.hideLoading();
@@ -589,7 +733,114 @@ export default {
 				this.showPayMethodSelector(res.orderNo);
 				this.orderId = res.orderNo;
 			})
-		}
+		},
+
+
+
+		// 打开优惠券选择弹窗
+		goTocoupon() {
+			console.log('打开优惠券选择弹窗')
+			this.tempSelectedCouponId = this.selectedCouponId; // 保存当前选中项用于取消操作
+			this.getCouponListUse()
+				.then(() => {
+					// 如果有已选中的优惠券，自动选中
+					if (this.selectedCouponId) {
+						const coupon = this.availableCoupons.find(c => c.id === this.selectedCouponId);
+						if (coupon) {
+							this.selectCoupon(coupon); // 触发选中事件
+						}
+					}
+					this.$refs.couponPopup.open();
+				});
+		},
+		// 获取可用优惠券列表
+		getCouponListUse() {
+			return new Promise((resolve, reject) => {
+				const params = {
+					status: 0 // 只获取未使用的优惠券
+				};
+
+				this.$http({
+					url: '/template/mycouponList',
+					method: 'GET',
+					data: params
+				}).then(res => {
+					if (res.code === 200) {
+						// 过滤出满足条件的优惠券（满减条件等）
+						this.availableCoupons = res.rows.filter(coupon => {
+							// 可以根据订单金额等条件进一步过滤
+							return coupon.status === 0; // 只显示未使用的
+						});
+						resolve(res);
+					} else {
+						reject(new Error('获取优惠券失败'));
+					}
+				}).catch(reject);
+			});
+		},
+
+		// 选择优惠券
+		selectCoupon(coupon) {
+			if (coupon) {
+				console.log('选择优惠券', coupon.id);
+				this.selectedCouponId = coupon.id;
+			} else {
+				this.selectedCouponId = null;
+			}
+		},
+
+		// 确认选择优惠券
+		confirmCoupon() {
+			const couponId = this.selectedCouponId;
+
+			// 查找选中的优惠券对象
+			if (couponId) {
+				this.selectedCoupon = this.availableCoupons.find(coupon => coupon.id === couponId);
+				console.log('this.selectedCoupon', this.selectedCoupon);
+			} else {
+				this.selectedCoupon = null;
+			}
+
+			// 只有当用户选择了优惠券时才调用 getPriceWithCoupon
+			if (this.destLat && this.destLng && this.duration) {
+				this.getPriceWithCoupon();
+			}
+
+			this.closeCouponPopup();
+		},
+
+		// 关闭优惠券弹窗
+		closeCouponPopup() {
+			this.$refs.couponPopup.close();
+		},
+
+		// 带优惠券的获取价格方法
+		getPriceWithCoupon() {
+			this.$http({
+				url: "/order/preorder/price?t=" + new Date().getTime(),
+				method: "POST",
+				data: {
+					guideId: this.guideId, // 向导ID
+					destLat: this.destLat, // 目的地纬度
+					destLng: this.destLng, // 目的地经度
+					appointmentHours: this.duration, // 预约时长
+					couponId: this.selectedCouponId // 优惠券ID
+				}
+			}).then(res => {
+				this.fee = res.taxiFeeStr
+				this.insurancePrice = res.insuranceFeeStr
+				this.totalPrice = res.totalFeeStr
+				this.couponDiscount = res.discountFee
+			}).catch(err => {
+				console.log(err)
+			})
+		},
+
+		// 格式化优惠券时间
+		formatCouponTime(time) {
+			if (!time) return '暂无';
+			return formatDateTime(time);
+		},
 	}
 }
 </script>
@@ -1037,5 +1288,188 @@ export default {
 	padding: 0 20rpx;
 	font-size: 28rpx;
 	text-align: center;
+}
+
+/* 优惠券弹窗样式 */
+.coupon-popup {
+	padding: 20rpx;
+	border-radius: 20rpx 20rpx 0 0;
+	background-color: #fff;
+	max-height: 80vh;
+}
+
+.coupon-popup .popup-header {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 20rpx 0;
+	position: relative;
+}
+
+.coupon-popup .header-title {
+	font-size: 32rpx;
+	font-weight: bold;
+	color: #333;
+}
+
+.coupon-popup .close-btn {
+	position: absolute;
+	right: 20rpx;
+	width: 40rpx;
+	height: 40rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.coupon-popup .close-icon {
+	width: 28rpx;
+	height: 28rpx;
+}
+
+.coupon-popup .coupon-list {
+	margin: 20rpx 0;
+}
+
+.coupon-popup .coupon-item {
+	width: 100%;
+	height: 196rpx;
+	position: relative;
+	margin-bottom: 30rpx;
+	padding: 5rpx 10rpx 0 10rpx;
+	border-bottom: 1rpx solid #eee;
+}
+
+.coupon-popup .coupon-bg {
+	width: 100%;
+	height: 196rpx;
+}
+
+.coupon-popup .coupon-content {
+	position: absolute;
+	z-index: 1;
+	top: 0;
+	display: flex;
+	flex-direction: row;
+	width: calc(100% - 20rpx);
+}
+
+.coupon-popup .coupon-content-left {
+	padding: 5rpx;
+	margin-top: 10rpx;
+}
+
+.coupon-popup .coupon-content-left-top {
+	width: 139rpx;
+	height: 176rpx;
+	background: #FDEEEF;
+	border-radius: 20rpx;
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+}
+
+.coupon-popup .coupon-price {
+	color: #EB545E;
+	font-size: 48rpx;
+	font-weight: bold;
+}
+
+.coupon-popup .coupon-desc {
+	color: #999999;
+	font-size: 26rpx;
+}
+
+.coupon-popup .coupon-content-right {
+	padding: 20rpx;
+	margin-left: 20rpx;
+}
+
+.coupon-popup .coupon-name {
+	color: #333333;
+	font-size: 30rpx;
+}
+
+.coupon-popup .coupon-tag {
+	width: 161rpx;
+	color: #EB545E;
+	font-size: 24rpx;
+	font-weight: bold;
+	border-radius: 15rpx;
+	padding: 4rpx 8rpx;
+	margin-top: 20rpx;
+	border: 1px solid #EB545E;
+	text-align: center;
+}
+
+.coupon-popup .coupon-time {
+	color: #999999;
+	font-size: 26rpx;
+	margin-top: 10rpx;
+}
+
+.coupon-popup .radio {
+	position: absolute;
+	right: 30rpx;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 36rpx;
+	height: 36rpx;
+	border: 2rpx solid #ddd;
+	border-radius: 50%;
+}
+
+.coupon-popup .radio.checked {
+	border-color: #333;
+	background-color: #333;
+}
+
+.coupon-popup .radio.checked::after {
+	content: '';
+	position: absolute;
+	width: 16rpx;
+	height: 16rpx;
+	background-color: #fff;
+	border-radius: 50%;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+}
+
+.coupon-popup .no-coupon {
+	height: 100rpx;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	border: 1rpx solid #eee;
+	border-radius: 12rpx;
+}
+
+.coupon-popup .no-coupon-text {
+	font-size: 30rpx;
+	color: #333;
+}
+
+.coupon-popup .popup-footer {
+	padding: 20rpx 0;
+	margin-top: 20rpx;
+}
+
+.coupon-popup .confirm-btn {
+	width: 100%;
+	height: 80rpx;
+	background-color: #333;
+	color: white;
+	font-size: 32rpx;
+	border-radius: 40rpx;
+	border: none;
+	line-height: 80rpx;
+}
+
+
+.price-info{
+	color: #333;
 }
 </style>

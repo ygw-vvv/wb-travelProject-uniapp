@@ -12,6 +12,12 @@
 				<view class="label">用户名</view>
 				<view class="value">{{userInfo.userName}}</view>
 			</view>
+
+			<view class="form-item">
+				<view class="label">手机号</view>
+				<view class="value">{{userInfo.phone}}</view>
+			</view>
+
 			<view class="form-item">
 				<view class="label">昵称</view>
 				<input class="input" maxlength="20" v-model="userInfo.nickName" placeholder="请输入您的昵称" />
@@ -35,6 +41,7 @@
 </template>
 
 <script>
+
 export default {
 	data() {
 		return {
@@ -61,6 +68,11 @@ export default {
 					title: "修改成功",
 					icon: 'none'
 				});
+				setTimeout(() => {
+					uni.navigateBack({
+						delta: 1
+					});
+				}, 1000);
 			})
 		},
 		onLineChange(e) {
