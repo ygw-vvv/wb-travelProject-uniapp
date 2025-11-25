@@ -1,7 +1,8 @@
 <template>
     <view class="announcement-page">
         <scroll-view class="list" scroll-y="true">
-            <view class="card" v-for="(item, idx) in items" :key="idx" @click="openDetail(item)">
+                <view v-if="items.length > 0">
+<view class="card" v-for="(item, idx) in items" :key="idx" @click="openDetail(item)">
                 <view class="card-row">
                     <view class="card-content">
                         <view class="title-row">
@@ -17,6 +18,20 @@
                             </view>
                         </view>
                     </view>
+                </view>
+            </view>
+
+                </view>
+            
+            <!-- 公告列表 -->
+            <view v-else class="announceMentList"> 
+                <view class="announcement-box">
+                    <image src="/static/icon/nodata.png" class="announcement" alt="公告" mode="aspectFill" />
+                </view>
+
+
+                <view class="notext">     
+                    暂无公告
                 </view>
             </view>
 
@@ -171,5 +186,34 @@ export default {
     height: 15rpx;
     margin-left: 6rpx;
     opacity: 0.6;
+}
+
+.announceMentList {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  height: 100vh;
+}
+
+.announcement-box {
+ display: flex;
+ justify-content: center;
+ align-items: center;
+ width: 190rpx;
+ height: 160rpx;
+ margin-top: 130rpx;
+}
+
+.announcement {
+  width: 190rpx;
+  height: 160rpx;
+}
+
+.notext {
+    margin-top: 20rpx;
+    font-size: 28rpx;
+    color: #999;
+    margin: 20rpx auto 0 ;
 }
 </style>
