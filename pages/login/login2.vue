@@ -24,22 +24,6 @@
                 </view>
             </button>
 
-            <!-- 手机号授权弹窗 -->
-            <!-- <view class="phone-modal" v-if="showPhoneModal">
-                <view class="modal-content">
-                    <view class="modal-header">
-                        <text class="modal-title">获取手机号</text>
-                        <text class="modal-desc">为了更好的服务体验，请授权获取您的手机号</text>
-                    </view>
-                    <view class="modal-buttons">
-                        <button class="cancel-btn" @click="cancelPhoneAuth">取消</button>
-                        <button class="confirm-btn" open-type="getPhoneNumber" @getphonenumber="onGetPhoneNumber">
-                            授权手机号
-                        </button>
-                    </view>
-                </view>
-            </view> -->
-
             <view class="agreement" @click="toggleAgree">
                 <view class="chk">
                     <view :class="['box', { checked: agree }]">
@@ -91,19 +75,14 @@ export default {
 
                     // 2. 获取微信登录code
                     const loginCode = await this.getWechatCode();
+                    const openId = await this.getOpenId(loginCode);
 
-                    // 3. 获取openid
-                    const openIdResult = await this.getOpenId(loginCode);
-                    // 4. 保存临时数据
                     this.loginTempData = {
                         userInfo: userInfo,
-                        openId: openIdResult,
-                        code: loginCode
+                        openId: openId
                     };
-                    // p.push(...[openIdResult, loginCode, userInfo]);
 
-                    // 5. 显示手机号授权弹窗
-                    this.showPhoneModal = true;
+                    this.showPhoneModal = false;
                     this.loggingIn = false;
 
                 } catch (error) {
@@ -197,13 +176,14 @@ export default {
                 const { userInfo, openId } = this.loginTempData;
 
                 // 获取token
-                const tokenResult = await this.getUserToken({
-                    headimgurl: userInfo.avatarUrl,
-                    nickname: userInfo.nickName,
-                    iv: phoneInfo.iv,
-                    encryptedData: phoneInfo.encryptedData,
-                    openid: openId.openId || openId.openid // 增加兼容性处理
-                });
+                    const tokenResult = await this.login({
+                        headimgurl: userInfo.avatarUrl,
+                        nickname: userInfo.nickName,
+                        iv: phoneInfo.iv,
+                        encryptedData: phoneInfo.encryptedData,
+                        openid: openId.openId || openId.openid,
+                        sessionKey: openId.session_key || openId.sessionKey
+                    });
                 
                 this.handleLoginSuccess(tokenResult);
                 // 登录成功后再清除临时数据
@@ -253,22 +233,42 @@ export default {
         },
         // 获取openid
         getOpenId(code) {
-            return new Promise((resolve, reject) => {
+            const tryFetch = (retry = 0) => new Promise((resolve, reject) => {
                 this.$http({
                     url: '/wx/getOpenId?code=' + code,
                     method: 'GET'
                 }).then((res) => {
-                    console.log('获取openid响应:', res);
-                    resolve(res);
+                    const data = res && res.data ? res.data : res;
+                    if (data && (data.errcode && data.errcode !== 0)) {
+                        console.warn('获取openid错误:', data);
+                        if (retry < 1 && data.errcode === 40029) {
+                            // invalid code，重新获取code后重试一次
+                            uni.login({
+                                provider: 'weixin',
+                                success: (r) => {
+                                    code = r.code;
+                                    tryFetch(retry + 1).then(resolve).catch(reject);
+                                },
+                                fail: (e) => {
+                                    reject(new Error('重新获取登录凭证失败'));
+                                }
+                            });
+                        } else {
+                            reject(new Error(data.errmsg || '获取openid失败'));
+                        }
+                        return;
+                    }
+                    resolve(data);
                 }).catch((err) => {
                     console.error('获取openid失败:', err);
                     reject(new Error('获取openid失败'));
                 });
             });
+            return tryFetch(0);
         },
 
         // 获取用户token
-        getUserToken(data) {
+        login(data) {
             return new Promise((resolve, reject) => {
                 this.$http({
                     url: '/wx/login',
