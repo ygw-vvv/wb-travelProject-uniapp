@@ -21,6 +21,9 @@
 		<view v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.INSURANCE_CARD">
 			<MessageInsuranceCard v-if="isOwnerOfOrder" :msgInfo="msgInfo" />
 		</view>
+		<view v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.FARE_INFO">
+			<MessageFareInfo :msgInfo="msgInfo" :isMine="msgInfo.selfSend" @pay="$emit('payFare', msgInfo)" @renewal="$emit('renewalFare', msgInfo)" />
+		</view>
 		<view class="message-normal" v-else-if="isNormal" :class="{ 'message-mine': msgInfo.selfSend }">
             <head-image class="avatar" @longpress.prevent="$emit('longPressHead')" :id="msgInfo.sendId" :url="headImage"
                 :name="showName" size="small"></head-image>
@@ -70,6 +73,7 @@ import MessageOrderModifyCard from '@/components/chat-message-item/MessageOrderM
 import MessageInsuranceCard from '@/components/chat-message-item/MessageInsuranceCard.vue'
 import MessageRewardPromptCard from '@/components/chat-message-item/MessageRewardPromptCard.vue'
 import MessageLocation from '@/components/chat-message-item/MessageLocation.vue'
+import MessageFareInfo from '@/components/chat-message-item/MessageFareInfo.vue'
 
 export default {
 	name: "chat-message-item",
@@ -107,8 +111,9 @@ export default {
 		MessageOrderCard,
 		MessageOrderModifyCard,
 		MessageInsuranceCard,
-    MessageRewardPromptCard,
-    MessageLocation
+		MessageRewardPromptCard,
+		MessageLocation,
+		MessageFareInfo
 	},
 
 	data() {
@@ -301,6 +306,7 @@ export default {
 			if (t == this.$enums.MESSAGE_TYPE.ACT_RT_VIDEO) return 'MessageAction'
 			if (t == this.$enums.MESSAGE_TYPE.ORDER_CARD) return 'MessageOrderCard'
 			if (t == this.$enums.MESSAGE_TYPE.ORDER_MODIFY_CARD) return 'MessageOrderModifyCard'
+			if (t == this.$enums.MESSAGE_TYPE.FARE_INFO) return 'MessageFareInfo'
 			return null
 		},
 		mine() {
@@ -360,6 +366,9 @@ export default {
       }
       if (t == this.$enums.MESSAGE_TYPE.LOCATION) {
         return { content: this.msgInfo.content, isMine: this.msgInfo.selfSend }
+      }
+      if (t == this.$enums.MESSAGE_TYPE.FARE_INFO) {
+        return { msgInfo: this.msgInfo, isMine: this.msgInfo.selfSend }
       }
       return {}
     }
