@@ -15,7 +15,9 @@
 				</uni-search-bar>
 			</view>
 		</view>
-		<chat :chat-type="tabs[activeTab].key" :search-text="searchText"/>
+		<system-chat v-if="tabs[activeTab].key === 'system'" :search-text="searchText"/>
+		<group v-else-if="tabs[activeTab].key === 'group'" :search-text="searchText"/>
+		<chat v-else :chat-type="tabs[activeTab].key" :search-text="searchText"/>
 		
 		<!-- 内容区域 -->
 		<!--        <view class="content-container">-->
