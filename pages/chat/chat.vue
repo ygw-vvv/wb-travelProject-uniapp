@@ -87,7 +87,6 @@ export default {
 			if (chat.delete) {
 				return false;
 			}
-
 			// 根据 chatType 过滤消息（使用现有chat.type: 'PRIVATE' | 'GROUP'）
 			let typeMatch = true;
 			switch(this.chatType) {
@@ -118,19 +117,6 @@ export default {
 		getRealIndex(chat) {
 			return this.chatStore.chats.findIndex(c => c.id === chat.id);
 		},
-		refreshUnreadBadge() {
-			if (this.unreadCount > 0) {
-				uni.setTabBarBadge({
-					index: 2,
-					text: this.unreadCount + ""
-				})
-			} else {
-				uni.removeTabBarBadge({
-					index: 2,
-					complete: () => {}
-				})
-			}
-		}
 	},
 	computed: {
 		// 过滤聊天列表
@@ -154,31 +140,7 @@ export default {
 				}
 			});
 		},
-		unreadCount() {
-			let count = 0;
-			this.chatStore.chats.forEach(chat => {
-				if (!chat.isDnd && !chat.delete) {
-					// 根据类型计算未读数
-					switch(this.chatType) {
-						case 'system':
-							break; // 不在此页面统计系统消息
-						case 'private':
-							if (chat.type === 'PRIVATE') count += chat.unreadCount;
-							break;
-						case 'customer': // 兼容旧值
-							if (chat.type === 'PRIVATE') count += chat.unreadCount;
-							break;
-						case 'group':
-							if (chat.type === 'GROUP') count += chat.unreadCount;
-							break;
-						case 'all':
-						default:
-							if (chat.type === 'PRIVATE' || chat.type === 'GROUP') count += chat.unreadCount;
-					}
-				}
-			})
-			return count;
-		},
+		
 		loading() {
 			return this.chatStore.loading;
 		},
@@ -186,14 +148,7 @@ export default {
 			return !this.configStore.appInit;
 		}
 	},
-	watch: {
-		unreadCount(newCount, oldCount) {
-			this.refreshUnreadBadge();
-		}
-	},
-	onShow() {
-		this.refreshUnreadBadge();
-	}
+
 }
 </script>
 

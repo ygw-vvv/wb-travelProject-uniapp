@@ -53,8 +53,10 @@
 import chat from '@/pages/chat/chat.vue'
 import group from '@/pages/group/group.vue'
 import systemChat from '@/pages/systemChat/index.vue'
+import messageMix from '@/common/messageMix'
 
 export default {
+	mixins: [messageMix],
 	components: {
 		chat,
 		group,
@@ -74,6 +76,9 @@ export default {
 		}
 	},
 	onLoad() {
+	},
+	onShow() {
+		this.refreshUnreadBadge();
 	},
 	methods: {
 		switchTab(index) {
