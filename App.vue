@@ -422,7 +422,7 @@ export default {
 			wsApi.close(3099);
 			uni.removeStorageSync("loginInfo");
 			uni.reLaunch({
-				url: "/pages/login/login"
+				url: "/pages/login/login2"
 			})
 			this.unloadStore();
 		},

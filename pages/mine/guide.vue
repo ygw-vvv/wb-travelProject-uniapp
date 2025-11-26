@@ -2,7 +2,7 @@
     <view class="page">
         <view class="header">
             <view class="header-left" @click="navigateBack">
-                <image class="back-icon" style="width: 18rpx; height: 23rpx;" src="/static/icon/back.png" />
+                <image class="back-icon" style="width: 13rpx; height: 23rpx;" src="/static/icon/back.png" />
             </view>
             <view class="header-title">
                 <text class="title">江语客</text>
@@ -23,7 +23,7 @@
                     <view class="wx-icon" aria-hidden>
                         <image class="wx-icon-image" src="/static/icon/guide-icon.png" />
                     </view>
-                    <text class="wx-text">{{btnText}}</text>
+                    <text class="wx-text">{{ btnText }}</text>
                 </view>
             </button>
 
@@ -54,13 +54,31 @@ export default {
     },
 
     onLoad(options) {
-        this.status = options.status;
-        if(this.status == 2){
-            this.btnText = '审核被拒，请重试';
-        }
+        this.getGuideStatus();
+    },
+    onShow() {
+        this.getGuideStatus();
     },
 
     methods: {
+        getGuideStatus() {
+            this.$http({
+                url: '/guide/review',
+                method: 'POST',
+            }).then(res => {
+                console.log('获取审核状态成功', res);
+                if (res.status == 0) {
+                    this.status = 0;
+                    this.btnText = '申请正在审核中~~，请耐心等待';
+                } else if (res.status == 2) {
+                    this.status = 2;
+                    this.btnText = '审核被拒，请重试';
+                }
+            }).catch(err => {
+                this.status = 3
+            })
+        },
+
         toggleAgree() {
             this.agree = !this.agree;
         },
@@ -71,9 +89,21 @@ export default {
             });
         },
         guideSettle() {
-            uni.navigateTo({
-                url: '/pages/mine/guideSettle'
-            });
+            if (this.status == 0) {
+                uni.showToast({ title: '您的申请正在审核中，请耐心等待', icon: 'none' });
+                return;
+            }
+            if (this.status == 2) {
+                uni.showToast({ title: '您的申请被拒，请重新申请', icon: 'none' });
+                return;
+            }
+            if (this.status == 3) {
+                uni.navigateTo({
+                    url: '/pages/mine/guideSettle'
+                });
+            }
+
+
         },
 
         showAuthDialog() {

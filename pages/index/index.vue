@@ -158,8 +158,6 @@ export default {
             uni.getStorage({
                 key: 'cityName',
                 success: function (res) {
-
-                    console.log(res, 'cityName123333333333333333333333333333')
                     that.currentCity = res.data;
                 }
             })

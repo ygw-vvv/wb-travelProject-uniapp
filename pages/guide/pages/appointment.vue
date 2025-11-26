@@ -104,7 +104,7 @@
 		<!-- 优惠券 -->
 		<view class="form-item" @click="goTocoupon">
 			<text class="label">优惠券</text>
-			<text class="price">-{{ couponDiscount }}￥</text>
+			<text class="price">{{ couponDiscount ? '-' + couponDiscount/100 + '￥' : '无' }}</text>
 		</view>
 
 		<!-- 总价与支付按钮 -->
@@ -601,7 +601,7 @@ export default {
 			if (this.selectedPayMethod === '3') {
 				console.log(this.orderOn, 'orderOn')
 				// 检查用户是否设置了支付密码
-				if (!this.userInfo.hasPayPassword) {
+				if (this.userInfo.hasPayPassword) {
 					uni.showModal({
 						title: '提示',
 						content: '您尚未设置支付密码，是否前往设置？',
@@ -679,7 +679,8 @@ export default {
 				data: {
 					orderOn: this.orderOn,
 					password: this.payPassword,
-					payType: this.selectedPayMethod
+					payType: this.selectedPayMethod,
+					orderType: 'SERVICE'
 				}
 			}).then(res => {
 				uni.hideLoading();

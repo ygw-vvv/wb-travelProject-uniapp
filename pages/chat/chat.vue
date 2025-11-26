@@ -121,12 +121,12 @@ export default {
 		refreshUnreadBadge() {
 			if (this.unreadCount > 0) {
 				uni.setTabBarBadge({
-					index: 0,
+					index: 2,
 					text: this.unreadCount + ""
 				})
 			} else {
 				uni.removeTabBarBadge({
-					index: 0,
+					index: 2,
 					complete: () => {}
 				})
 			}

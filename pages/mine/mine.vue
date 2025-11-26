@@ -3,7 +3,7 @@
 		<view class="mine-content">
 			<view class="content" @click="onModifyInfo()">
 				<view class="head-image">
-					<head-image :name="userInfo.nickName" :url="userInfo.headImage" :size="120"></head-image>
+					<head-image :name="userInfo.nickName" :url="userInfo.headImageThumb" :size="120"></head-image>
 					<view class="status-guide-online" v-if="isOnline == 1 && userInfo.isWizard"></view>
 					<view class="status-guideo-offline" v-else-if="!isOnline && userInfo.isWizard"></view>
 				</view>
@@ -17,7 +17,7 @@
 					<view class="info-identity">
 						<view class="identity-guide" v-if="userInfo.isWizard">
 							<image class="" src="/static/icon/vip.png" />
-							<text>{{ (userInfo.guideLevel || 0) + '级' }}{{ userInfo.guideTypeName || '' }}</text>
+							<text>{{ (userInfo.guideLevel || 0) + '级' }}{{ userInfo.guideTypeName[0] || '' }}</text>
 						</view>
 						<view class="identity-user" v-else>
 							<text class="tag-text">普通用户</text>
@@ -114,7 +114,7 @@
 			</view>
 
 			<view class="linkitem" @click="onGuide()"
-				v-if="!userInfo.isWizard && userInfo.authentication?.status !== 1">
+				v-if="!userInfo.isWizard">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/icon/guide.png" />
 					<view class="name">向导入驻</view>

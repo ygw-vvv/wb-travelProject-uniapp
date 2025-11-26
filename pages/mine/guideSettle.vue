@@ -14,61 +14,69 @@
         <view class="list">
             <view class="list-item">
                 <text class="label">昵称</text>
-                <input class="value" v-model="name" placeholder="请输入昵称" />
+                <input class="value" :class="{ 'input-has-value': name }" v-model="name" placeholder="请输入昵称" />
             </view>
 
             <view class="list-item">
                 <text class="label">联系电话</text>
-                <input class="value" v-model="phone" placeholder="请输入联系电话" />
+                <input class="value" :class="{ 'input-has-value': phone }" v-model="phone" placeholder="请输入联系电话" />
             </view>
 
+            <!-- 性别选择器 -->
             <view class="list-item" @click.stop>
                 <view class="item-content">
                     <text class="label">性别</text>
-                    <picker @change="bindGenderChange" :value="genderIndex !== '' ? parseInt(genderIndex) : -1"
-                        :range="genderArray" range-key="label">
-                        <view class="value">{{ (genderIndex !== '' && genderArray[genderIndex] &&
-                            genderArray[genderIndex].label) || '请选择性别' }}</view>
-                    </picker>
+                    <view class="custom-picker" @click="showGenderPicker">
+                        <view class="value" :class="{ 'picker-selected': genderIndex >= 0 }">
+                            {{ (genderIndex >= 0 && genderArray[genderIndex] && genderArray[genderIndex].label) ||
+                                '请选择性别' }}
+                        </view>
+                    </view>
                 </view>
                 <image class="arrow" src="/individual/static/icon/right.png" />
             </view>
+
+            <!-- 年龄选择器 -->
             <view class="list-item" @click.stop>
                 <view class="item-content">
                     <text class="label">年龄</text>
-                    <picker mode="date" :value="date" :start="startDate" :end="endDate" @change="bindDateChange">
-                        <view class="value">{{ (date && age) ? age + '岁' : '请选择年龄' }}</view>
+                    <picker mode="date" :value="birthday" :start="startDate" :end="endDate" @change="bindDateChange">
+                        <view class="custom-picker">
+                            <view class="value" :class="{ 'picker-selected': birthday }">
+                                {{ birthday ? age + '岁' : '请选择年龄' }}
+                            </view>
+                        </view>
                     </picker>
                 </view>
+
                 <image class="arrow" src="/individual/static/icon/right.png" />
             </view>
 
             <view class="list-item">
                 <text class="label">身高</text>
-                <input class="value" v-model="height" placeholder="请输入身高" />
+                <input class="value" :class="{ 'input-has-value': height }" v-model="height" placeholder="请输入身高" />
             </view>
 
             <view class="list-item">
                 <text class="label">体重</text>
-                <input class="value" v-model="weight" placeholder="请输入体重" />
+                <input class="value" :class="{ 'input-has-value': weight }" v-model="weight" placeholder="请输入体重" />
             </view>
 
             <view class="list-item multiline">
                 <text class="label">自我介绍</text>
-                <textarea class="value textarea" v-model="introduction" :maxlength="200"
-                    placeholder="请输入自我介绍"></textarea>
+                <textarea class="value textarea" :class="{ 'input-has-value': introduction }" v-model="introduction"
+                    :maxlength="200" placeholder="请输入自我介绍"></textarea>
             </view>
 
-            <!-- 向导标签 -->
-            <view class="list-item" @click.stop>
-                <view class="item-content">
-                    <text class="label">向导标签</text>
-                    <picker @change="bindTagChange" :value="tagIndex" :range="tagArray" range-key="label">
-                        <view class="value">{{ tagArray.length > 0 && tagArray[tagIndex] ? tagArray[tagIndex].label :
-                            '请选择向导标签' }}</view>
-                    </picker>
+            <!-- 向导标签（多选） -->
+            <view class="list-item tags-container">
+                <text class="label">向导标签</text>
+                <view class="tags-wrapper">
+                    <view v-for="(tag, index) in tagArray" :key="index" class="tag-item"
+                        :class="{ selected: selectedTags.includes(index) }" @click="toggleTagSelection(index)">
+                        {{ tag.label }}
+                    </view>
                 </view>
-                <image class="arrow" src="/individual/static/icon/right.png" />
             </view>
 
             <view class="list-item" @click="openLocation">
@@ -79,7 +87,9 @@
                         <text>{{ locationText }}</text>
                     </view>
                 </view>
-                <image class="arrow" src="/individual/static/icon/right.png" />
+                <view class="">
+                    <image class="arrow" src="/individual/static/icon/right.png" />
+                </view>
             </view>
 
             <!-- 上传营业执照 -->
@@ -118,6 +128,24 @@
             </view>
         </view>
 
+        <!-- 性别选择弹窗 -->
+        <uni-popup ref="genderPopup" type="bottom">
+            <view class="popup-content">
+                <view class="popup-header">
+                    <text class="popup-title">选择性别</text>
+                    <text class="popup-cancel" @click="hideGenderPicker">取消</text>
+                </view>
+                <view class="picker-list radio-group">
+                    <label v-for="(item, index) in genderArray" :key="index" class="radio-item"
+                        @click="selectGender(index)">
+                        <text class="radio-label">{{ item.label }}</text>
+                        <radio :value="index.toString()" :checked="tempGenderIndex === index" color="#333"
+                            style="transform: scale(0.7);" />
+                    </label>
+                </view>
+                <view class="popup-confirm" @click="confirmGender">确定</view>
+            </view>
+        </uni-popup>
         <!-- 底部提交 -->
         <view class="footer">
             <button class="submit" @click="submit">立即入驻</button>
@@ -138,16 +166,16 @@ export default {
                 value: '1',
                 label: '女'
             }],
-            genderIndex: "",
-            date: '',
-            age: "",
+            genderIndex: -1, // 不设置默认值
+            tempGenderIndex: -1, // 临时存储选择的性别
+            birthday: '',// 出生日期
             height: '',
             weight: '',
             introduction: '',
             tagArray: [],
-            tagIndex: 0,
-            albumImages: [], // 背景图数组
-            businessLicenseImages: [], // 营业执照数组
+            selectedTags: [],
+            albumImages: [],
+            businessLicenseImages: [],
             locationText: '',
             phone: '',
             locationLng: '',
@@ -161,6 +189,17 @@ export default {
         endDate() {
             const now = new Date();
             return `${now.getFullYear() - 18}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}`;
+        },
+        age() {
+            if (!this.birthday) return '';
+            const birthDate = new Date(this.birthday);
+            const today = new Date();
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            return age;
         }
     },
     mounted() {
@@ -168,6 +207,11 @@ export default {
         this.getGuideCategories()
     },
     methods: {
+
+        // 生日选择变更处理
+        onBirthdayChange(value) {
+            this.birthday = value;
+        },
         // 获取向导分类
         getGuideCategories() {
             this.$http({
@@ -250,21 +294,41 @@ export default {
             this.albumImages.splice(index, 1);
         },
 
-        // 选择性别
-        bindGenderChange(e) {
-            this.genderIndex = e.detail.value;
+        // 显示性别选择器
+        showGenderPicker() {
+            this.tempGenderIndex = this.genderIndex;
+            this.$refs.genderPopup.open();
         },
 
-        // 选择出生日期
+        // 隐藏性别选择器
+        hideGenderPicker() {
+            this.$refs.genderPopup.close();
+        },
+
+        // 选择性别项
+        selectGender(index) {
+            this.tempGenderIndex = index;
+        },
+
+        // 确认性别选择
+        confirmGender() {
+            this.genderIndex = this.tempGenderIndex;
+            this.$refs.genderPopup.close();
+        },
+
+        // 日期选择变化
         bindDateChange(e) {
-            this.date = e.detail.value;
-            const birthYear = new Date(this.date).getFullYear();
-            this.age = new Date().getFullYear() - birthYear;
+            this.birthday = e.detail.value;
         },
 
-        // 选择标签
-        bindTagChange(e) {
-            this.tagIndex = e.detail.value;
+        // 切换标签选择状态（多选）
+        toggleTagSelection(index) {
+            const selectedIndex = this.selectedTags.indexOf(index);
+            if (selectedIndex > -1) {
+                this.selectedTags.splice(selectedIndex, 1);
+            } else {
+                this.selectedTags.push(index);
+            }
         },
 
         // 打开地图选择位置
@@ -283,6 +347,7 @@ export default {
             const phoneRegex = /^1[3-9]\d{9}$/;
             return phoneRegex.test(phone);
         },
+
         // 提交
         submit() {
             // 基本非空验证
@@ -306,12 +371,12 @@ export default {
                 return;
             }
 
-            if (this.genderIndex === '') {
+            if (this.genderIndex < 0) {
                 uni.showToast({ title: '请选择性别', icon: 'none' });
                 return;
             }
 
-            if (this.age === '') {
+            if (!this.birthday) {
                 uni.showToast({ title: '请选择年龄', icon: 'none' });
                 return;
             }
@@ -327,10 +392,13 @@ export default {
             }
 
             // 检查向导标签是否已选择
-            if (!this.tagArray[this.tagIndex]) {
+            if (this.selectedTags.length === 0) {
                 uni.showToast({ title: '请选择向导标签', icon: 'none' });
                 return;
             }
+
+            // 构造选中的标签值数组
+            const selectedTagValues = this.selectedTags.map(index => this.tagArray[index].value);
 
             const payload = {
                 img: this.avatarUrl,
@@ -341,10 +409,10 @@ export default {
                 height: this.height,
                 weight: this.weight,
                 description: this.introduction,
-                wizardTypeId: this.tagArray[this.tagIndex].value,
+                wizardTypeId: selectedTagValues.join(','),
                 locationName: this.locationText,
-                backgroundImages: this.albumImages.join(','),
-                businessLicense: this.businessLicenseImages.join(','), // 添加营业执照字段
+                backgroundImgs: this.albumImages.join(','),
+                business: this.businessLicenseImages.join(','),
                 locationLng: this.locationLng,
                 locationLat: this.locationLat
             };
@@ -412,8 +480,7 @@ export default {
 
 .list-item {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    align-content: center;
     padding: 26rpx 30rpx;
     border-bottom: 1px solid #f0f0f0;
 }
@@ -429,6 +496,7 @@ export default {
     display: flex;
     flex-direction: row;
     align-content: center;
+    flex: 1;
 }
 
 .label {
@@ -438,15 +506,22 @@ export default {
 }
 
 .value {
-    flex: 1;
     color: #999;
     font-size: 30rpx;
+}
+
+.value.input-has-value {
+    color: #333;
+}
+
+.value.picker-selected {
+    color: #333;
 }
 
 .value input,
 .value textarea,
 .value .uni-input {
-    text-align: right;
+    text-align: left;
 }
 
 .arrow {
@@ -463,10 +538,14 @@ export default {
     width: 64%;
     height: 200rpx;
     font-size: 28rpx;
-    color: #666;
+    color: #999;
     text-align: left;
     border: none;
     resize: none;
+}
+
+.textarea.input-has-value {
+    color: #333;
 }
 
 .location {
@@ -539,6 +618,7 @@ export default {
     right: 0;
     bottom: 28rpx;
     padding: 0 30rpx;
+    z-index: 10;
 }
 
 .submit {
@@ -554,5 +634,126 @@ export default {
 .submit.disabled {
     opacity: 0.6;
     background: #e6e6e6;
+}
+
+/* 自定义选择器样式 */
+.custom-picker {
+    flex: 1;
+    height: 100%;
+}
+
+/* 向导标签样式 */
+.tags-container {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.tags-wrapper {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20rpx;
+    padding: 10rpx 0;
+    margin-top: 20rpx;
+}
+
+.tag-item {
+    padding: 10rpx 20rpx;
+    background-color: #f5f5f5;
+    border-radius: 30rpx;
+    font-size: 26rpx;
+    color: #666;
+}
+
+.tag-item.selected {
+    background-color: #333;
+    color: #fff;
+}
+
+/* 弹窗样式 */
+.popup-content {
+    background-color: #fff;
+    border-top-left-radius: 20rpx;
+    border-top-right-radius: 20rpx;
+    padding: 20rpx;
+    position: relative;
+    z-index: 111;
+}
+
+.popup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20rpx;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.popup-title {
+    font-size: 32rpx;
+    color: #333;
+    font-weight: bold;
+}
+
+.popup-cancel {
+    font-size: 28rpx;
+    color: #999;
+}
+
+.picker-view {
+    height: 300rpx;
+    margin: 20rpx 0;
+}
+
+.picker-list {
+    max-height: 400rpx;
+    overflow-y: auto;
+}
+
+.picker-item {
+    padding: 30rpx 20rpx;
+    font-size: 30rpx;
+    color: #999;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.picker-item:last-child {
+    border-bottom: none;
+}
+
+.picker-item-selected {
+    color: #333;
+    font-weight: bold;
+}
+
+.popup-confirm {
+    margin-top: 20rpx;
+    padding: 20rpx;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 10rpx;
+    font-size: 32rpx;
+}
+
+.radio-group {
+    padding: 20rpx 0;
+}
+
+.radio-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 30rpx 20rpx;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.radio-item:last-child {
+    border-bottom: none;
+}
+
+.radio-label {
+    font-size: 30rpx;
+    color: #333;
+    margin-left: 10rpx;
 }
 </style>
