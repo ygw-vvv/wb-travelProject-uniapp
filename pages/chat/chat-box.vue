@@ -4,63 +4,63 @@
 		<view class="chat-main-box" :style="{ height: chatMainHeight + 'px' }">
 			<view class="chat-message" @click="switchChatTabBox('none')">
 				<scroll-view class="scroll-box" scroll-y="true" upper-threshold="200" @scrolltoupper="onScrollToTop"
-					@scroll="onScroll" :scroll-into-view="'chat-item-' + scrollMsgIdx" :scroll-top="scrollTop">
+				             @scroll="onScroll" :scroll-into-view="'chat-item-' + scrollMsgIdx" :scroll-top="scrollTop">
 					<view v-if="orderDetail" class="chat-main-card">
 						<view class="chat-order-info">
 							<view class="chat-order-info-item">订单号：{{ orderDetail.orderNo }}</view>
 							<view class="chat-order-info-item">订单金额：{{ (orderDetail.price / 100).toFixed(2) }}</view>
 							<view class="chat-order-info-item">出发时间：{{
-								$date.formatDateTime(orderDetail.departTime).substr(0, 10)
-							}}
+									$date.formatDateTime(orderDetail.departTime).substr(0, 10)
+								}}
 							</view>
 							<view class="chat-order-info-item">目的地：{{ orderDetail.destination }}</view>
 						</view>
 						<view class="chat-contact-phone">
 							<view v-if="orderDetail.userPhone" class="chat-contact-phone-item"
-								@click="copyPhone(orderDetail.userPhone)">客户电话
+							      @click="copyPhone(orderDetail.userPhone)">客户电话
 							</view>
 							<view v-if="orderDetail.wizardPhone" class="chat-contact-phone-item"
-								@click="copyPhone(orderDetail.wizardPhone)">向导电话
+							      @click="copyPhone(orderDetail.wizardPhone)">向导电话
 							</view>
 							<view v-if="orderDetail.customerPhone" class="chat-contact-phone-item"
-								@click="copyPhone(orderDetail.customerPhone)">客服电话
+							      @click="copyPhone(orderDetail.customerPhone)">客服电话
 							</view>
 						</view>
 					</view>
-
-
+					
+					
 					<!-- 打赏 -->
 					<view class="" style="position: relative;z-index: 101;">
 						<!-- <button class="button" type="primary" @click="toggle('center')">
 							<text class="button-text">打赏</text>
 						</button> -->
-
+						
 						<!-- 打赏弹窗 -->
 						<uni-popup ref="popup" background-color="#fff" @change="change" borderRadius="20px">
 							<view class="popup-content"
-								:class="{ 'popup-height': type === 'left' || type === 'right' }">
+							      :class="{ 'popup-height': type === 'left' || type === 'right' }">
 								<view class="popup-order">
 									<!-- 订单状态 -->
 									<view class="popup-order-status">{{ popupOrderStatusText }}</view>
 									<!-- 关闭弹框 -->
 									<view class="popup-close" @close="dialogClose">
-										<image class="close-icon" src="/static/icon/close.png" />
+										<image class="close-icon" src="/static/icon/close.png"/>
 									</view>
 								</view>
-
+								
 								<view class="popup-header">
-									<image :src="userHeadImage" class="user-avatar" />
+									<image :src="userHeadImage" class="user-avatar"/>
 									<text class="user-name">{{ userName }}</text>
 									<view class="user-level">
-										<image class="level-icon" src="/static/icon/vip.png" />
+										<image class="level-icon" src="/static/icon/vip.png"/>
 										<text>{{ wizardLevelText }}</text>
 									</view>
 								</view>
 								<view class="popup-body">
 									<view class="reward-options">
 										<view v-for="(amount, index) in rewardAmounts" :key="index"
-											class="reward-option" :class="{ active: selectedAmount === amount }"
-											@click="selectReward(amount)">
+										      class="reward-option" :class="{ active: selectedAmount === amount }"
+										      @click="selectReward(amount)">
 											¥{{ amount }}
 										</view>
 									</view>
@@ -71,18 +71,18 @@
 							</view>
 						</uni-popup>
 					</view>
-
-
+					
+					
 					<view v-if="chat" class="chat-wrap" style="margin-top: 130px;padding: 20rpx;">
 						<view v-for="(msgInfo, idx) in chat.messages" :key="idx">
 							<chat-message-item :ref="'message' + msgInfo.id" v-if="idx >= showMinIdx"
-								:headImage="headImage(msgInfo)" @call="onRtCall(msgInfo)" :showName="showName(msgInfo)"
-								@resend="onResendMessage" @recall="onRecallMessage" @delete="onDeleteMessage"
-								@copy="onCopyMessage" @longPressHead="onLongPressHead(msgInfo)"
-								@download="onDownloadFile" @audioStateChange="onAudioStateChange"
-								@reward="onRewardPrompt" @payFare="onPayFare" @renewalFare="onRenewalFare"
-								:isOwnerOfOrder="isOwnerOfOrder" :id="'chat-item-' + idx" :msgInfo="msgInfo"
-								:groupMembers="groupMembers">
+							                   :headImage="headImage(msgInfo)" @call="onRtCall(msgInfo)" :showName="showName(msgInfo)"
+							                   @resend="onResendMessage" @recall="onRecallMessage" @delete="onDeleteMessage"
+							                   @copy="onCopyMessage" @longPressHead="onLongPressHead(msgInfo)"
+							                   @download="onDownloadFile" @audioStateChange="onAudioStateChange"
+							                   @reward="onRewardPrompt"
+							                   :isOwnerOfOrder="isOwnerOfOrder"
+							                   :id="'chat-item-' + idx" :msgInfo="msgInfo" :groupMembers="groupMembers">
 							</chat-message-item>
 						</view>
 					</view>
@@ -91,7 +91,7 @@
 					{{ newMessageSize > 0 ? newMessageSize + '条新消息' : '回到底部' }}
 				</view>
 			</view>
-
+			
 			<view v-if="atUserIds.length > 0" class="chat-at-bar" @click="openAtBox()">
 				<view class="iconfont icon-at">&nbsp;</view>
 				<scroll-view v-if="atUserIds.length > 0" class="chat-at-scroll-box" scroll-x="true" scroll-left="120">
@@ -108,8 +108,8 @@
 				<chat-record v-if="showRecord" class="chat-record" @send="onSendRecord"></chat-record>
 				<view v-else class="send-text">
 					<editor id="editor" class="send-text-area" :placeholder="isReceipt ? '[回执消息]' : ''"
-						:read-only="isReadOnly" @focus="onEditorFocus" @blur="onEditorBlur" @ready="onEditorReady"
-						@input="onTextInput">
+					        :read-only="isReadOnly" @focus="onEditorFocus" @blur="onEditorBlur" @ready="onEditorReady"
+					        @input="onTextInput">
 					</editor>
 				</view>
 				<view v-if="chat && chat.type == 'GROUP'" class="iconfont icon-at" @click="openAtBox()"></view>
@@ -117,7 +117,7 @@
 				<view v-if="isEmpty" class="iconfont icon-add" @click="onShowToolsChatTab()">
 				</view>
 				<button v-if="!isEmpty || atUserIds.length" class="btn-send" type="primary"
-					@touchend.prevent="sendTextMessage()" size="mini">发送
+				        @touchend.prevent="sendTextMessage()" size="mini">发送
 				</button>
 			</view>
 		</view>
@@ -133,14 +133,14 @@
 					</view> -->
 					<view class="chat-tools-item">
 						<image-upload :maxCount="9" sourceType="album" :onBefore="onUploadImageBefore"
-							:onSuccess="onUploadImageSuccess" :onError="onUploadImageFail">
+						              :onSuccess="onUploadImageSuccess" :onError="onUploadImageFail">
 							<view class="tool-icon iconfont icon-picture"></view>
 						</image-upload>
 						<view class="tool-name">相册</view>
 					</view>
 					<view class="chat-tools-item">
 						<image-upload sourceType="camera" :onBefore="onUploadImageBefore"
-							:onSuccess="onUploadImageSuccess" :onError="onUploadImageFail">
+						              :onSuccess="onUploadImageSuccess" :onError="onUploadImageFail">
 							<view class="tool-icon iconfont icon-camera"></view>
 						</image-upload>
 						<view class="tool-name">拍摄</view>
@@ -178,10 +178,6 @@
 						<view class="tool-icon iconfont icon-success"></view>
 						<view class="tool-name">结束订单</view>
 					</view>
-					<view class="chat-tools-item" @click="onSendFareInfo()">
-						<view class="tool-icon iconfont icon-receipt"></view>
-						<view class="tool-name">发送车费</view>
-					</view>
 					<!-- #ifndef MP-WEIXIN -->
 					<!-- 音视频不支持小程序 -->
 					<!-- <view v-if="chat.type == 'PRIVATE'" class="chat-tools-item" @click="onPriviteVideo()">
@@ -200,21 +196,21 @@
 				</view>
 			</scroll-view>
 			<scroll-view v-if="chatTabBox === 'emo'" class="chat-emotion" scroll-y="true"
-				:style="{ height: keyboardHeight + 'px' }">
+			             :style="{ height: keyboardHeight + 'px' }">
 				<view class="emotion-item-list">
 					<image class="emotion-item emoji-large" :title="emoText" :src="$emo.textToPath(emoText)"
-						v-for="(emoText, i) in $emo.emoTextList" :key="i" @click="selectEmoji(emoText)" mode="aspectFit"
-						lazy-load="true"></image>
+					       v-for="(emoText, i) in $emo.emoTextList" :key="i" @click="selectEmoji(emoText)" mode="aspectFit"
+					       lazy-load="true"></image>
 				</view>
 			</scroll-view>
 		</view>
 		<!-- @用户时选择成员 -->
 		<chat-at-box ref="atBox" :ownerId="group.ownerId" :members="groupMembers"
-			@complete="onAtComplete"></chat-at-box>
+		             @complete="onAtComplete"></chat-at-box>
 		<!-- 群语音通话时选择成员 -->
 		<!-- #ifndef MP-WEIXIN -->
 		<group-member-selector ref="selBox" :members="groupMembers" :maxSize="configStore.webrtc.maxChannel"
-			@complete="onInviteOk"></group-member-selector>
+		                       @complete="onInviteOk"></group-member-selector>
 		<group-rtc-join ref="rtcJoin" :groupId="group.id"></group-rtc-join>
 		<!-- #endif -->
 	</view>
@@ -258,32 +254,14 @@ export default {
 			selectedAmount: 10, // 默认选中的金额
 			orderDetail: null,
 			type: 'center',
-			popupOrderStatusText: '订单未完成',
-			// 车费相关信息
-			isSendingFare: false,
-			fareInfo: {
-				startLocation: '',
-				endLocation: '',
-				distance: 0,
-				amount: 0,
-				description: ''
-			},
-			payCallback: null // 支付回调函数
+			popupOrderStatusText: '订单未完成'
 		}
 	},
 	methods: {
-
+		
 		// 关闭弹窗
 		dialogClose() {
 			this.toggle('none');
-		},
-		// 关闭车费弹窗
-		closeTaxiFeePopup() {
-			this.$refs.taxiFeePopup.close();
-		},
-		// 关闭续费弹窗
-		closeRenewalFeePopup() {
-			this.$refs.renewalFeePopup.close();
 		},
 		// 选择打赏金额
 		selectReward(amount) {
@@ -293,7 +271,7 @@ export default {
 		confirmReward() {
 			const orderNo = this.getOrderNo();
 			if (!orderNo) {
-				uni.showToast({ title: '未识别订单号', icon: 'none' });
+				uni.showToast({title: '未识别订单号', icon: 'none'});
 				return;
 			}
 			if (this.selectedAmount > 0) {
@@ -320,432 +298,35 @@ export default {
 				});
 			}
 		},
-		// 确认发送车费
-		confirmTaxiFee() {
+		onStartOrder() {
 			const orderNo = this.getOrderNo();
 			if (!orderNo) {
-				uni.showToast({ title: '未识别订单号', icon: 'none' });
-				return;
-			}
-
-			const amount = parseFloat(this.taxiFeeAmount);
-			if (!amount || amount <= 0) {
-				uni.showToast({ title: '请输入正确的金额', icon: 'none' });
-				return;
-			}
-
-			const feeInCents = Math.round(amount * 100);
-
-			// 创建临时消息并插入到聊天列表
-			const localMsg = this.buildTmpMessage({
-				groupId: this.group.id,
-				type: this.$enums.MESSAGE_TYPE.TAXI_FEE_REQUEST,
-				content: JSON.stringify({
-					type: 'taxi',
-					taxiFee: feeInCents,
-					reason: '车费申请'
-				}),
-			});
-			this.chatStore.insertMessage(localMsg, this.chat);
-
-			// 发送请求到后端
-			this.$http({
-				url: `/order/group/taxi-fee-request`,
-				method: 'POST',
-				data: {
-					orderOn: orderNo,
-					amount: feeInCents,
-					reason: '车费申请'
-				},
-			}).then(res => {
-				console.log('车费发送成功', res);
-				// 更新消息状态
-				localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
-				this.chatStore.updateMessage(localMsg, this.chat);
-				this.scrollToBottom();
-				this.closeTaxiFeePopup();
-				this.taxiFeeAmount = '';
-			}).catch(err => {
-				console.log('发送失败', err);
-				// 处理发送失败的情况
-				localMsg.status = this.$enums.MESSAGE_STATUS.FAILED;
-				this.chatStore.updateMessage(localMsg, this.chat);
-				uni.showToast({ title: '发送失败', icon: 'none' });
-			});
-		},
-		// 确认发送续费
-		confirmRenewalFee() {
-			const orderNo = this.getOrderNo();
-			if (!orderNo) {
-				uni.showToast({ title: '未识别订单号', icon: 'none' });
-				return;
-			}
-
-			const amount = parseFloat(this.renewalFeeAmount);
-			if (!amount || amount <= 0) {
-				uni.showToast({ title: '请输入正确的金额', icon: 'none' });
-				return;
-			}
-
-			const feeInCents = Math.round(amount * 100);
-
-			// 创建临时消息并插入到聊天列表
-			const localMsg = this.buildTmpMessage({
-				groupId: this.group.id,
-				type: this.$enums.MESSAGE_TYPE.RENEWAL_FEE_REQUEST,
-				content: JSON.stringify({
-					type: 'renewal',
-					renewalFee: feeInCents,
-					reason: '续费申请'
-				}),
-			});
-			this.chatStore.insertMessage(localMsg, this.chat);
-
-			// 发送请求到后端
-			this.$http({
-				url: `/order/group/renewal-fee-request`, // 这里应该使用实际的续费接口
-				method: 'POST',
-				data: {
-					orderOn: orderNo,
-					amount: feeInCents,
-					reason: '续费申请'
-				},
-			}).then(res => {
-				console.log('续费发送成功', res);
-				// 更新消息状态
-				localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
-				this.chatStore.updateMessage(localMsg, this.chat);
-				this.scrollToBottom();
-				this.closeRenewalFeePopup();
-				this.renewalFeeAmount = '';
-			}).catch(err => {
-				console.log('发送失败', err);
-				// 处理发送失败的情况
-				localMsg.status = this.$enums.MESSAGE_STATUS.FAILED;
-				this.chatStore.updateMessage(localMsg, this.chat);
-				uni.showToast({ title: '发送失败', icon: 'none' });
-			});
-		},
-		onSendLocation() {
-			uni.chooseLocation({
-				success: (res) => {
-					console.log('用户选择的位置', res);
-					const payload = {
-						name: res.name || '位置',
-						address: res.address || '',
-						latitude: res.latitude,
-						longitude: res.longitude,
-						// 添加地图缩略图URL（使用腾讯地图静态地图API）
-						mapImageUrl: this.generateMapImageUrl(res.latitude, res.longitude)
-					};
-
-					// 创建临时消息并插入到聊天列表
-					const localMsg = this.buildTmpMessage({
-						groupId: this.group.id,
-						type: this.$enums.MESSAGE_TYPE.LOCATION,
-						content: JSON.stringify(payload),
-					});
-					this.chatStore.insertMessage(localMsg, this.chat);
-
-					// 发送请求到后端
-					this.$http({
-						url: `/order/group/location`,
-						method: 'POST',
-						data: {
-							orderOn: this.getOrderNo(),
-							latitude: payload.latitude,
-							longitude: payload.longitude,
-							address: payload.address,
-							name: payload.name
-						},
-					}).then(res => {
-						console.log('位置发送成功', res);
-						// 更新消息状态
-						localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
-						this.chatStore.updateMessage(localMsg, this.chat);
-						this.scrollToBottom();
-					}).catch(err => {
-						console.log('发送失败', err);
-						// 处理发送失败的情况
-						localMsg.status = this.$enums.MESSAGE_STATUS.FAILED;
-						this.chatStore.updateMessage(localMsg, this.chat);
-					});
-				},
-				fail: (err) => {
-					console.error('选择位置失败', err);
-					uni.showToast({ title: '选择位置失败', icon: 'none' });
-				}
-			});
-		},
-
-		// 添加发送车费的方法
-		onSendFareInfo() {
-			// 向导身份才能发送车费
-			if (!this.isWizardOfOrder) {
-				uni.showToast({
-					title: '只有向导可以发送车费',
-					icon: 'none'
-				});
-				return;
-			}
-
-			// 弹出输入车费金额的对话框
-			const that = this;
-			uni.showModal({
-				title: '发送车费',
-				content: '请输入车费金额',
-				editable: true,
-				placeholderText: '请输入车费金额(元)',
-				success: function (res) {
-					if (res.confirm) {
-						const amount = parseFloat(res.content);
-						if (!amount || amount <= 0) {
-							uni.showToast({
-								title: '请输入正确的金额',
-								icon: 'none'
-							});
-							return;
-						}
-
-						const fareInCents = Math.round(amount * 100);
-						const orderNo = that.getOrderNo();
-
-						// 创建临时消息并插入到聊天列表
-						const localMsg = that.buildTmpMessage({
-							groupId: that.group.id,
-							type: that.$enums.MESSAGE_TYPE.FARE_INFO,
-							content: JSON.stringify({
-								type: 'taxi',
-								amount: fareInCents,
-								reason: '车费',
-								paid: false
-							}),
-						});
-						that.chatStore.insertMessage(localMsg, that.chat);
-
-						// 发送请求到后端
-						that.$http({
-							url: `/order/group/taxi-fee-request`,
-							method: 'POST',
-							data: {
-								orderOn: orderNo,
-								amount: fareInCents,
-								type: 'taxi'
-							},
-						}).then(res => {
-							console.log('车费发送成功', res);
-							// 更新消息状态
-							localMsg.status = that.$enums.MESSAGE_STATUS.DELIVERED;
-							that.chatStore.updateMessage(localMsg, that.chat);
-							that.scrollToBottom();
-						}).catch(err => {
-							console.log('发送失败', err);
-							// 处理发送失败的情况
-							localMsg.status = that.$enums.MESSAGE_STATUS.FAILED;
-							that.chatStore.updateMessage(localMsg, that.chat);
-							uni.showToast({
-								title: '发送失败',
-								icon: 'none'
-							});
-						});
-					}
-				}
-			});
-		},
-
-		confirmPayPassword() {
-			if (!this.payPassword) {
-				uni.showToast({
-					title: '请输入支付密码',
-					icon: 'none'
-				});
-				return;
-			}
-
-			// 调用余额支付接口
-			if (this.payCallback) {
-				this.payCallback(this.payPassword);
-				this.payCallback = null;
-			}
-			this.$emit('balance-pay', this.payPassword);
-		},
-
-		// 显示支付方式选择弹窗
-		showPayMethodSelector() {
-			this.$refs.payMethodPopup.open();
-		},
-
-		onPayFare(fareData) {
-			const orderNo = this.getOrderNo();
-			if (!orderNo) {
-				uni.showToast({
-					title: '未识别订单号',
-					icon: 'none'
-				});
-				return;
-			}
-
-			// 使用支付组件进行支付
-			this.$refs.payPopup.showPayMethodSelector();
-			this.payCallback = (password) => {
-				this.$http({
-					url: `/order/group/fare-paid`,
-					method: 'POST',
-					data: {
-						orderOn: orderNo,
-						type: 'taxi',
-						success: true,
-						password: password // 仅余额支付时需要
-					},
-				}).then(res => {
-					uni.showToast({
-						title: '支付成功',
-						icon: 'success'
-					});
-
-					// 更新消息状态
-					const messages = this.chat.messages;
-					const messageIndex = messages.findIndex(msg =>
-						msg.type === this.$enums.MESSAGE_TYPE.FARE_INFO &&
-						JSON.parse(msg.content).amount === fareData.amount
-					);
-
-					if (messageIndex !== -1) {
-						const updatedMessage = { ...messages[messageIndex] };
-						const content = JSON.parse(updatedMessage.content);
-						content.paid = true;
-						updatedMessage.content = JSON.stringify(content);
-						this.chatStore.updateMessage(updatedMessage, this.chat);
-					}
-				}).catch(err => {
-					console.log('支付失败', err);
-					uni.showToast({
-						title: '支付失败',
-						icon: 'none'
-					});
-				});
-			};
-		},
-
-		onRenewalFare() {
-			// 客户身份才能发送续费
-			if (!this.isOwnerOfOrder) {
-				uni.showToast({
-					title: '只有客户可以申请续费',
-					icon: 'none'
-				});
-				return;
-			}
-
-			// 弹出选择续费时长的对话框
-			const that = this;
-			const hours = ['1小时', '2小时', '3小时', '4小时', '5小时'];
-			let selectedIndex = 0;
-
-			uni.showActionSheet({
-				itemList: hours,
-				success: function (res) {
-					selectedIndex = res.tapIndex + 1;
-
-					// 获取续费价格
-					that.$http({
-						url: `/order/group/renewal-price`,
-						method: 'GET',
-						data: {
-							hours: selectedIndex
-						}
-					}).then(priceRes => {
-						const priceInCents = priceRes.data;
-
-						const orderNo = that.getOrderNo();
-						// 创建临时消息并插入到聊天列表
-						const localMsg = that.buildTmpMessage({
-							groupId: that.group.id,
-							type: that.$enums.MESSAGE_TYPE.FARE_INFO,
-							content: JSON.stringify({
-								type: 'renewal',
-								amount: priceInCents,
-								hours: selectedIndex,
-								reason: `续费${selectedIndex}小时`,
-								paid: false
-							}),
-						});
-						that.chatStore.insertMessage(localMsg, that.chat);
-
-						// 发送请求到后端
-						that.$http({
-							url: `/order/group/fare-request`,
-							method: 'POST',
-							data: {
-								orderOn: orderNo,
-								amount: priceInCents,
-								type: 'renewal',
-								hours: selectedIndex
-							},
-						}).then(res => {
-							console.log('续费发送成功', res);
-							// 更新消息状态
-							localMsg.status = that.$enums.MESSAGE_STATUS.DELIVERED;
-							that.chatStore.updateMessage(localMsg, that.chat);
-							that.scrollToBottom();
-						}).catch(err => {
-							console.log('发送失败', err);
-							// 处理发送失败的情况
-							localMsg.status = that.$enums.MESSAGE_STATUS.FAILED;
-							that.chatStore.updateMessage(localMsg, that.chat);
-							uni.showToast({
-								title: '发送失败',
-								icon: 'none'
-							});
-						});
-					}).catch(err => {
-						uni.showToast({
-							title: '获取续费价格失败',
-							icon: 'none'
-						});
-					});
-				}
-			});
-		},
-
-		/**
-		 * 生成腾讯地图静态地图URL
-		 * @param {number} latitude - 纬度
-		 * @param {number} longitude - 经度
-		 * @returns {string} 静态地图URL
-		 */
-		generateMapImageUrl(latitude, longitude) {
-			return `https://apis.map.qq.com/ws/staticmap/v2/?center=${latitude},${longitude}&zoom=14&size=400*200&maptype=roadmap&markers=size:large|color:0xFFCCFF|label:1|${latitude},${longitude}&key=ZHHBZ-Q34KW-MQRRI-Y23WI-PRMRF-RQBWR`;
-		},
-		onFinishOrder() {
-			const orderNo = this.getOrderNo();
-			if (!orderNo) {
-				uni.showToast({ title: '未识别订单号', icon: 'none' });
+				uni.showToast({title: '未识别订单号', icon: 'none'});
 				return;
 			}
 			uni.showModal({
-				title: '结束订单',
-				content: '确认现在结束本次服务？',
+				title: '开始订单',
+				content: '确认现在开始本次服务？',
 				success: (res) => {
 					if (res.confirm) {
 						const localMsg = this.buildTmpMessage({
 							groupId: this.group.id,
 							type: this.$enums.MESSAGE_TYPE.TIP_TEXT,
-							content: `已发起结束订单`
+							content: `已发起开始订单`
 						});
 						this.chatStore.insertMessage(localMsg, this.chat);
 						this.$http({
-							url: `/order/finish`,
+							url: `/order/start`,
 							method: 'POST',
-							data: { orderOn: orderNo }
+							data: {orderOn: orderNo}
 						}).then(() => {
-							localMsg.content = '服务已结束';
+							localMsg.content = '服务已开始';
 							localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
-							uni.showToast({ title: '服务已结束', icon: 'success' });
-							this.popupOrderStatusText = '订单已完成';
+							uni.showToast({title: '服务已开始', icon: 'success'});
+							this.popupOrderStatusText = '订单服务中';
 							this.loadOrderCard(this.group);
 						}).catch(() => {
-							uni.showToast({ title: '结束订单失败', icon: 'none' });
+							uni.showToast({title: '开始订单失败', icon: 'none'});
 						});
 					}
 				}
@@ -794,7 +375,7 @@ export default {
 				// 滚动到底部
 				this.scrollToBottom();
 				this.isReceipt = false;
-
+				
 			})
 		},
 		onRtCall(msgInfo) {
@@ -829,7 +410,7 @@ export default {
 		onAlarm() {
 			const orderNo = this.getOrderNo();
 			if (!orderNo) {
-				uni.showToast({ title: '未识别订单号', icon: 'none' });
+				uni.showToast({title: '未识别订单号', icon: 'none'});
 				return;
 			}
 			const localMsg = this.buildTmpMessage({
@@ -841,84 +422,129 @@ export default {
 			this.$http({
 				url: `/order/group/alarm`,
 				method: 'POST',
-				data: { orderOn: orderNo }
+				data: {orderOn: orderNo}
 			}).then((res) => {
 				localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
 				// uni.showToast({ title: '已报警', icon: 'success' });
 				uni.makePhoneCall({
 					phoneNumber: res.data.wizardPhone,
 					success: function () {
-						uni.showToast({ title: '已拨打电话', icon: 'success' });
+						uni.showToast({title: '已拨打电话', icon: 'success'});
 					}
 				})
 			});
 		},
-		onStartOrder() {
-			// 检查是否有未支付的车费
-			const hasUnpaidFare = this.chat.messages.some(msg => {
-				if (msg.type === this.$enums.MESSAGE_TYPE.FARE_INFO) {
-					const content = JSON.parse(msg.content);
-					return !content.paid && content.type === 'taxi';
-				}
-				return false;
-			});
-
-			if (hasUnpaidFare) {
-				uni.showToast({
-					title: '有未支付的车费，无法开始订单',
-					icon: 'none'
-				});
-				return;
-			}
-
+		onSendOrderCard() {
 			const orderNo = this.getOrderNo();
 			if (!orderNo) {
-				uni.showToast({ title: '未识别订单号', icon: 'none' });
+				uni.showToast({title: '未识别订单号', icon: 'none'});
+				return;
+			}
+			const card = {
+				orderNo,
+				price: this.orderDetail && this.orderDetail.price,
+				departTime: this.orderDetail && this.orderDetail.departTime,
+				destination: this.orderDetail && this.orderDetail.destination,
+				userPhone: this.orderDetail && this.orderDetail.userPhone,
+				wizardPhone: this.orderDetail && this.orderDetail.wizardPhone,
+				customerPhone: this.orderDetail && this.orderDetail.customerPhone
+			};
+			const localMsg = this.buildTmpMessage({
+				groupId: this.group.id,
+				type: this.$enums.MESSAGE_TYPE.ORDER_CARD,
+				content: JSON.stringify(card)
+			});
+			this.chatStore.insertMessage(localMsg, this.chat);
+			this.$http({
+				url: `/order/group/send`,
+				method: 'POST',
+				data: {orderOn: orderNo}
+			}).then(() => {
+				localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
+				uni.showToast({title: '订单信息已发送', icon: 'success'});
+			});
+		},
+		onCancelOrder() {
+			const orderNo = this.getOrderNo();
+			if (!orderNo) {
+				uni.showToast({title: '未识别订单号', icon: 'none'});
 				return;
 			}
 			uni.showModal({
-				title: '开始订单',
-				content: '确认现在开始本次服务？',
+				title: '取消订单',
+				content: '确认取消该订单？',
 				success: (res) => {
 					if (res.confirm) {
 						const localMsg = this.buildTmpMessage({
 							groupId: this.group.id,
 							type: this.$enums.MESSAGE_TYPE.TIP_TEXT,
-							content: `已发起开始订单`
+							content: `已发起取消订单`
 						});
 						this.chatStore.insertMessage(localMsg, this.chat);
 						this.$http({
-							url: `/order/start`,
+							url: `/order/cancel`,
 							method: 'POST',
-							data: { orderOn: orderNo }
+							data: {orderOn: orderNo}
 						}).then(() => {
-							localMsg.content = '服务已开始';
+							localMsg.content = '已取消订单';
 							localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
-							uni.showToast({ title: '服务已开始', icon: 'success' });
-							this.popupOrderStatusText = '订单服务中';
+							uni.showToast({title: '已取消订单', icon: 'success'});
 							this.loadOrderCard(this.group);
-						}).catch(() => {
-							uni.showToast({ title: '开始订单失败', icon: 'none' });
 						});
 					}
 				}
 			})
 		},
-		// 添加发送车费的方法
-		onSendTaxiFee() {
-			if (!this.isOwnerOfOrder && !this.isWizardOfOrder) {
-				uni.showToast({ title: '只有订单相关人员可以操作', icon: 'none' });
-				return;
-			}
-			this.$refs.taxiFeePopup.open('center');
-		},
-		// 添加发送续费的方法
-		onSendRenewalFee() {
-			if (!this.isOwnerOfOrder && !this.isWizardOfOrder) {
-				uni.showToast({ title: '只有订单相关人员可以操作', icon: 'none' });
-				return;
-			}
-			this.$refs.renewalFeePopup.open('center');
+		onSendLocation() {
+			uni.chooseLocation({
+				success: (res) => {
+					console.log('用户选择的位置', res);
+					const payload = {
+						name: res.name || '位置',
+						address: res.address || '',
+						latitude: res.latitude,
+						longitude: res.longitude,
+						// 添加地图缩略图URL（使用腾讯地图静态地图API）
+						mapImageUrl: this.generateMapImageUrl(res.latitude, res.longitude)
+					};
+					
+					// 创建临时消息并插入到聊天列表
+					const localMsg = this.buildTmpMessage({
+						groupId: this.group.id,
+						type: this.$enums.MESSAGE_TYPE.LOCATION,
+						content: JSON.stringify(payload),
+					});
+					this.chatStore.insertMessage(localMsg, this.chat);
+					
+					// 发送请求到后端
+					this.$http({
+						url: `/order/group/location`,
+						method: 'POST',
+						data: {
+							orderOn: this.getOrderNo(),
+							latitude: payload.latitude,
+							longitude: payload.longitude,
+							address: payload.address,
+							name: payload.name
+						},
+					}).then(res => {
+						console.log('位置发送成功', res);
+						// 更新消息状态
+						localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
+						this.chatStore.updateMessage(localMsg, this.chat);
+						this.scrollToBottom();
+					}).catch(err => {
+						console.log('发送失败', err);
+						// 处理发送失败的情况
+						localMsg.status = this.$enums.MESSAGE_STATUS.FAILED;
+						this.chatStore.updateMessage(localMsg, this.chat);
+					});
+				},
+				fail: (err) => {
+					console.error('选择位置失败', err);
+					uni.showToast({title: '选择位置失败', icon: 'none'});
+				}
+			});
 		},
 		/**
 		 * 生成腾讯地图静态地图URL
@@ -932,7 +558,7 @@ export default {
 		onFinishOrder() {
 			const orderNo = this.getOrderNo();
 			if (!orderNo) {
-				uni.showToast({ title: '未识别订单号', icon: 'none' });
+				uni.showToast({title: '未识别订单号', icon: 'none'});
 				return;
 			}
 			uni.showModal({
@@ -949,16 +575,16 @@ export default {
 						this.$http({
 							url: `/order/finish`,
 							method: 'POST',
-							data: { orderOn: orderNo }
+							data: {orderOn: orderNo}
 						}).then(() => {
 							localMsg.content = '订单已完成';
 							localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
-							uni.showToast({ title: '订单已完成', icon: 'success' });
+							uni.showToast({title: '订单已完成', icon: 'success'});
 							this.popupOrderStatusText = '订单已完成';
 							this.toggle('center');
 							this.loadOrderCard(this.group);
 						}).catch(() => {
-							uni.showToast({ title: '结束订单失败', icon: 'none' });
+							uni.showToast({title: '结束订单失败', icon: 'none'});
 						});
 					}
 				}
@@ -1092,7 +718,7 @@ export default {
 					})
 				}
 			})
-
+			
 		},
 		createAtText() {
 			let atText = "";
@@ -1350,10 +976,10 @@ export default {
 			uni.setClipboardData({
 				data: msgInfo.content,
 				success: () => {
-					uni.showToast({ title: '复制成功' });
+					uni.showToast({title: '复制成功'});
 				},
 				fail: () => {
-					uni.showToast({ title: '复制失败', icon: 'none' });
+					uni.showToast({title: '复制失败', icon: 'none'});
 				}
 			});
 		},
@@ -1458,7 +1084,7 @@ export default {
 			this.isFocus = true;
 			this.scrollToBottom()
 			this.switchChatTabBox('none')
-
+			
 		},
 		onEditorBlur(e) {
 			this.isFocus = false;
@@ -1509,7 +1135,7 @@ export default {
 				this.groupStore.updateGroup(group);
 				this.loadOrderCard(group);
 			});
-
+			
 			this.$http({
 				url: `/group/members/${groupId}`,
 				method: 'GET'
@@ -1544,7 +1170,7 @@ export default {
 			if (this.isOwnerOfOrder) {
 				this.toggle('center');
 			} else {
-				uni.showToast({ title: '仅下单用户可打赏', icon: 'none' });
+				uni.showToast({title: '仅下单用户可打赏', icon: 'none'});
 			}
 		},
 		loadRewardConfig() {
@@ -1592,7 +1218,7 @@ export default {
 		sendMessageRequest(msgInfo) {
 			return new Promise((resolve, reject) => {
 				// 请求入队列，防止请求"后发先至"，导致消息错序
-				this.reqQueue.push({ msgInfo, resolve, reject });
+				this.reqQueue.push({msgInfo, resolve, reject});
 				this.processReqQueue();
 			})
 		},
@@ -1631,7 +1257,7 @@ export default {
 				h -= this.keyboardHeight;
 				this.scrollToBottom();
 			}
-
+			
 			// APP需要减去状态栏高度
 			// #ifdef APP-PLUS
 			h -= sysInfo.statusBarHeight;
@@ -1782,7 +1408,6 @@ export default {
 			});
 		},
 	},
-
 	computed: {
 		mine() {
 			return this.userStore.userInfo;
@@ -1936,7 +1561,7 @@ export default {
 			const chatBox = document.getElementById('chatBox')
 			chatBox.addEventListener('touchmove', e => {
 				e.preventDefault()
-			}, { passive: false });
+			}, {passive: false});
 			// #endif
 		});
 		this.loadRewardConfig();
@@ -1952,7 +1577,7 @@ export default {
 	$icon-color: rgba(0, 0, 0, 0.88);
 	position: relative;
 	background-color: #fafafa;
-
+	
 	.header {
 		display: flex;
 		justify-content: center;
@@ -1964,18 +1589,18 @@ export default {
 		font-size: $im-font-size-large;
 		box-shadow: $im-box-shadow-lighter;
 		z-index: 1;
-
+		
 		.btn-side {
 			position: absolute;
 			line-height: 60rpx;
 			cursor: pointer;
-
+			
 			&.right {
 				right: 30rpx;
 			}
 		}
 	}
-
+	
 	.chat-main-box {
 		// #ifndef APP-PLUS
 		top: $im-nav-bar-height;
@@ -1989,18 +1614,18 @@ export default {
 		flex-direction: column;
 		z-index: 2;
 		background: #fff;
-
+		
 		.chat-message {
 			flex: 1;
 			padding: 0;
 			overflow: hidden;
 			position: relative;
 			background-color: white;
-
+			
 			.scroll-box {
 				height: 100%;
 			}
-
+			
 			.scroll-to-bottom {
 				position: absolute;
 				right: 30rpx;
@@ -2014,36 +1639,36 @@ export default {
 				box-shadow: $im-box-shadow-dark;
 			}
 		}
-
+		
 		.chat-at-bar {
 			display: flex;
 			align-items: center;
 			padding: 0 10rpx;
-
+			
 			.icon-at {
 				font-size: $im-font-size-larger;
 				color: $im-color-primary;
 				font-weight: bold;
 			}
-
+			
 			.chat-at-scroll-box {
 				flex: 1;
 				width: 80%;
-
+				
 				.chat-at-items {
 					display: flex;
 					align-items: center;
 					height: 70rpx;
-
+					
 					.chat-at-item {
 						padding: 0 3rpx;
 					}
 				}
 			}
-
+			
 		}
-
-
+		
+		
 		.send-bar {
 			display: flex;
 			align-items: center;
@@ -2052,17 +1677,17 @@ export default {
 			background-color: $im-bg;
 			min-height: 80rpx;
 			padding-bottom: 14rpx;
-
+			
 			.iconfont {
 				font-size: 60rpx;
 				margin: 0 10rpx;
 				color: $icon-color;
 			}
-
+			
 			.chat-record {
 				flex: 1;
 			}
-
+			
 			.send-text {
 				flex: 1;
 				overflow: auto;
@@ -2073,7 +1698,7 @@ export default {
 				box-sizing: border-box;
 				margin: 0 10rpx;
 				position: relative;
-
+				
 				.send-text-area {
 					width: 100%;
 					height: 100%;
@@ -2082,27 +1707,27 @@ export default {
 					font-size: 30rpx;
 				}
 			}
-
+			
 			.btn-send {
 				margin: 5rpx;
 			}
 		}
 	}
-
+	
 	.chat-tab-bar {
 		position: fixed;
 		bottom: 0;
 		background-color: $im-bg;
-
+		
 		.chat-tools {
 			padding: 40rpx;
 			box-sizing: border-box;
-
+			
 			.chat-tools-list {
 				display: flex;
 				flex-wrap: wrap;
 				align-content: center;
-
+				
 				.chat-tools-item {
 					width: 25%;
 					padding: 16rpx;
@@ -2110,19 +1735,19 @@ export default {
 					display: flex;
 					flex-direction: column;
 					align-items: center;
-
+					
 					.tool-icon {
 						padding: 26rpx;
 						font-size: 54rpx;
 						border-radius: 20%;
 						background-color: white;
 						color: $icon-color;
-
+						
 						&:active {
 							background-color: $im-bg-active;
 						}
 					}
-
+					
 					.tool-name {
 						height: 60rpx;
 						line-height: 60rpx;
@@ -2131,17 +1756,17 @@ export default {
 				}
 			}
 		}
-
+		
 		.chat-emotion {
 			padding: 40rpx;
 			box-sizing: border-box;
-
+			
 			.emotion-item-list {
 				display: flex;
 				flex-wrap: wrap;
 				justify-content: space-between;
 				align-content: center;
-
+				
 				.emotion-item {
 					text-align: center;
 					cursor: pointer;
@@ -2149,7 +1774,7 @@ export default {
 				}
 			}
 		}
-
+		
 	}
 }
 
@@ -2255,6 +1880,17 @@ export default {
 	flex-direction: row;
 	justify-content: space-between;
 	align-items: center;
+}
+
+.popup-order-status {
+	font-size: 28rpx;
+	background: #333;
+	border-radius: 35rpx 0rpx 35rpx 0rpx;
+	width: 220rpx;
+	height: 80rpx;
+	line-height: 80rpx;
+	color: #fff;
+	text-align: center;
 }
 
 .popup-close {

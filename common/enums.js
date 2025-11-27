@@ -21,10 +21,6 @@ const MESSAGE_TYPE = {
 	RECALL: 10,
 	READED: 11,
 	RECEIPT: 12,
-	// 车费相关消息类型
-	FARE_INFO: 13,         // 车费信息（包含发送、支付、续费）
-	TAXI_FEE_REQUEST: 14,  // 车费请求
-	RENEWAL_FEE_REQUEST: 15, // 续费请求
 	TIP_TIME: 20,
 	TIP_TEXT: 21,
 	LOADING: 30,

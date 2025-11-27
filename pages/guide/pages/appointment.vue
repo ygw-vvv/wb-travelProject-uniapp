@@ -113,16 +113,78 @@
 			<view class="pay-btn" @click="onPay">去支付</view>
 		</view>
 
-		<!-- 引入支付弹窗组件 -->
-		<pay-popup 
-			ref="payPopup" 
-			:user-balance="userBalance" 
-			:total-price="totalPrice || orderDetail.price"
-			:has-pay-password="userInfo.hasPayPassword"
-			@need-set-pay-password="onNeedSetPayPassword"
-			@wechat-pay="wechatPay"
-			@balance-pay="onBalancePay">
-		</pay-popup>
+		<!-- 支付方式选择弹窗 -->
+		<uni-popup ref="payMethodPopup" type="bottom">
+			<view class="pay-method-popup">
+				<view class="popup-header">
+					<text class="header-title">选择支付方式</text>
+					<view class="close-btn" @click="closePayMethodPopup">
+						<image src="/static/icon/close.png" mode="aspectFill" class="close-icon"></image>
+					</view>
+				</view>
+
+				<view class="balance-info">
+					<text>当前账户余额：¥{{ userBalance / 100 }}</text>
+				</view>
+
+				<view class="pay-method-list">
+					<view class="pay-method-item" :class="{ active: selectedPayMethod == '3' }"
+						@click="selectPayMethod('3')">
+						<view class="method-info">
+							<image src="/static/icon/pay.png" mode="aspectFill" class="method-icon"></image>
+							<view class="method-text">
+								<text class="method-name">余额支付</text>
+								<text class="method-desc">可用余额 ¥{{ userBalance / 100 }}</text>
+							</view>
+						</view>
+						<view class="radio" :class="{ checked: selectedPayMethod == '3' }"></view>
+					</view>
+
+					<view class="pay-method-item" :class="{ active: selectedPayMethod == '2' }"
+						@click="selectPayMethod('2')">
+						<view class="method-info">
+							<image src="/static/icon/pay-wechat.png" mode="aspectFill" class="method-icon"></image>
+							<view class="method-text">
+								<text class="method-name">微信支付</text>
+								<text class="method-desc">微信钱包支付</text>
+							</view>
+						</view>
+						<view class="radio" :class="{ checked: selectedPayMethod === '2' }"></view>
+					</view>
+				</view>
+
+				<view class="popup-footer">
+					<button class="confirm-btn" @click="confirmPayMethod">确定</button>
+				</view>
+			</view>
+		</uni-popup>
+
+		<!-- 密码输入弹窗 -->
+		<uni-popup ref="passwordPopup" type="center">
+			<view class="password-popup">
+				<view class="popup-header">
+					<text class="header-title">输入支付密码</text>
+					<view class="close-btn" @click="closePasswordPopup">
+						<image src="/static/icon/close.png" mode="aspectFill" class="close-icon"></image>
+					</view>
+				</view>
+
+				<view class="amount-info">
+					<text class="amount-label">支付金额：</text>
+					<text class="amount-value">¥{{ totalPrice || orderDetail.price }}</text>
+				</view>
+
+				<view class="password-input-container">
+					<input type="password" v-model="payPassword" :focus="isPasswordFocus" placeholder="请输入支付密码"
+						class="password-input" @confirm="confirmPayPassword" />
+				</view>
+
+				<view class="popup-footer">
+					<button class="confirm-btn" @click="confirmPayPassword">确定</button>
+				</view>
+			</view>
+		</uni-popup>
+
 
 		<!-- 优惠券选择弹窗 -->
 		<uni-popup ref="couponPopup" type="bottom">
@@ -183,12 +245,7 @@
 
 <script>
 import { formatDateTime } from '@/common/date.js';
-import PayPopup from '@/components/pay-popup/pay-popup.vue';
-
 export default {
-	components: {
-		PayPopup
-	},
 	data() {
 		return {
 			mapSelectorVisible: false,
@@ -212,6 +269,9 @@ export default {
 			totalPrice: '',
 			serviceId: '',
 			userBalance: 0, // 用户账户余额
+			selectedPayMethod: '', // 选中的支付方式 balance | wechat
+			payPassword: '', // 支付密码
+			isPasswordFocus: false, // 密码输入框是否聚焦
 			orderOn: '', // 订单编号
 			orderId: '', // 订单ID
 			orderNo: '', // 订单编号(获取回显数据用)
@@ -225,8 +285,8 @@ export default {
 			occupiedHourRanges: [],
 			occupiedHours: [],
 			selectedDateStr: ''
-		}
-	},
+			}
+		},
 	onLoad(option) {
 		console.log(option, 'dadadadadada');
 		if (option.orderNo) {
@@ -410,72 +470,72 @@ export default {
 			this.duration++;
 			this.getPrice(this.destLat, this.destLng, this.duration);
 		},
-		onDateChange(e) {
-			if (e.detail && e.detail.date) {
-				this.selectedDate = e.detail.date;
-			} else if (e.detail && typeof e.detail === 'string') {
-				this.selectedDate = e.detail;
-			} else if (e instanceof Date) {
-				this.selectedDate = e;
-			}
-			console.log('选择的日期时间:', this.selectedDate);
-			const d = this.ensureDate(this.selectedDate);
-			if (d) {
-				const rounded = new Date(d);
-				rounded.setMinutes(0, 0, 0);
-				this.selectedDate = rounded;
-				this.selectedDateStr = this.formatDateOnly(rounded);
-				this.fetchOccupiedHours(this.selectedDateStr);
-			}
-		},
-
-		formatDateOnly(date) {
-			const d = this.ensureDate(date);
-			if (!d) return '';
-			const y = d.getFullYear();
-			const m = (d.getMonth() + 1).toString().padStart(2, '0');
-			const day = d.getDate().toString().padStart(2, '0');
-			return `${y}-${m}-${day}`;
-		},
-		ensureDate(val) {
-			if (!val) return null;
-			if (val instanceof Date) return val;
-			try {
-				return new Date(val);
-			} catch (e) {
-				return null;
-			}
-		},
-
-		fetchOccupiedHours(dateStr) {
-			if (!this.guideId || !dateStr) return;
-			this.$http({
-				url: `/guide/${this.guideId}/occupied`,
-				method: 'GET',
-				data: { date: dateStr }
-			}).then(res => {
-				let arr = [];
-				if (Array.isArray(res)) arr = res;
-				else if (Array.isArray(res?.rows)) arr = res.rows;
-				this.occupiedHourRanges = arr || [];
-				this.occupiedHours = (arr || []).map(s => parseInt(String(s).substring(0,2))).filter(h => !isNaN(h));
-			}).catch(() => {
-				this.occupiedHourRanges = [];
-				this.occupiedHours = [];
-			});
-		},
-
-		isConflictWithSelected(startDate, hours) {
-			const d = this.ensureDate(startDate);
-			if (!d) return false;
-			const startHour = d.getHours();
-			for (let i = 0; i < (hours || 0); i++) {
-				if (this.occupiedHours.includes(startHour + i)) {
-					return true;
+			onDateChange(e) {
+				if (e.detail && e.detail.date) {
+					this.selectedDate = e.detail.date;
+				} else if (e.detail && typeof e.detail === 'string') {
+					this.selectedDate = e.detail;
+				} else if (e instanceof Date) {
+					this.selectedDate = e;
 				}
-			}
-			return false;
-		},
+				console.log('选择的日期时间:', this.selectedDate);
+				const d = this.ensureDate(this.selectedDate);
+				if (d) {
+					const rounded = new Date(d);
+					rounded.setMinutes(0, 0, 0);
+					this.selectedDate = rounded;
+					this.selectedDateStr = this.formatDateOnly(rounded);
+					this.fetchOccupiedHours(this.selectedDateStr);
+				}
+			},
+
+			formatDateOnly(date) {
+				const d = this.ensureDate(date);
+				if (!d) return '';
+				const y = d.getFullYear();
+				const m = (d.getMonth() + 1).toString().padStart(2, '0');
+				const day = d.getDate().toString().padStart(2, '0');
+				return `${y}-${m}-${day}`;
+			},
+			ensureDate(val) {
+				if (!val) return null;
+				if (val instanceof Date) return val;
+				try {
+					return new Date(val);
+				} catch (e) {
+					return null;
+				}
+			},
+
+			fetchOccupiedHours(dateStr) {
+				if (!this.guideId || !dateStr) return;
+				this.$http({
+					url: `/guide/${this.guideId}/occupied`,
+					method: 'GET',
+					data: { date: dateStr }
+				}).then(res => {
+					let arr = [];
+					if (Array.isArray(res)) arr = res;
+					else if (Array.isArray(res?.rows)) arr = res.rows;
+					this.occupiedHourRanges = arr || [];
+					this.occupiedHours = (arr || []).map(s => parseInt(String(s).substring(0,2))).filter(h => !isNaN(h));
+				}).catch(() => {
+					this.occupiedHourRanges = [];
+					this.occupiedHours = [];
+				});
+			},
+
+			isConflictWithSelected(startDate, hours) {
+				const d = this.ensureDate(startDate);
+				if (!d) return false;
+				const startHour = d.getHours();
+				for (let i = 0; i < (hours || 0); i++) {
+					if (this.occupiedHours.includes(startHour + i)) {
+						return true;
+					}
+				}
+				return false;
+			},
 
 		// 选择项目
 		selectProject(item, index) {
@@ -521,84 +581,94 @@ export default {
 			this.userBalance = this.userStore.userInfo.balance || 0;
 		},
 
-		// 打开选择支付方式弹窗
-		showPayMethodSelector(orderOn) {
-			this.orderOn = orderOn;
-			// 获取用户余额
-			this.getUserBalance();
-			// 显示支付方式选择弹窗
-			this.$refs.payPopup.showPayMethodSelector();
+		// 选择支付方式
+		selectPayMethod(method) {
+			this.selectedPayMethod = method;
 		},
 
-		onPay() {
-			if (this.orderNo) {
-				this.showPayMethodSelector(this.orderNo);
+		// 确认支付方式
+		confirmPayMethod() {
+			console.log(this.selectedPayMethod, '支付方式')
+			if (!this.selectedPayMethod) {
+				uni.showToast({
+					title: '请选择支付方式',
+					icon: 'none'
+				});
 				return;
 			}
 
-			if (!this.selectedDate) {
-				uni.showToast({ title: '请选择预约日期时间', icon: 'none' });
-				return;
-			}
-			if (this.isConflictWithSelected(this.selectedDate, this.duration)) {
-				uni.showToast({ title: '所选时段含已预约小时，请调整时间', icon: 'none' });
-				return;
-			}
-
-			uni.showLoading({
-				title: '正在创建订单...'
-			});
-
-			// 格式化预约日期
-			let formattedScheduledDate = '';
-			if (this.selectedDate instanceof Date) {
-				formattedScheduledDate = formatDateTime(this.selectedDate);
-				formattedScheduledDate = formattedScheduledDate.replace(/\//g, '-');
-			} else {
-				formattedScheduledDate = this.selectedDate;
-			}
-
-			// 创建订单
-			this.$http({
-				url: "/order/create",
-				method: "POST",
-				data: {
-					guideId: this.guideId, // 向导ID
-					phone: this.phone, // 客户联系电话
-					destination: this.destination, // 目的地
-					scheduledDate: formattedScheduledDate,// 预约日期
-					appointmentHours: this.duration,// 预约时长
-					serviceId: this.serviceId,// 服务项目ID
-					destLat: this.destLat, // 目的地纬度
-					destLng: this.destLng, // 目的地经度
-					couponId: this.selectedCouponId // 优惠券ID
+			// 根据选择的支付方式进行处理
+			if (this.selectedPayMethod === '3') {
+				console.log(this.orderOn, 'orderOn')
+				// 检查用户是否设置了支付密码
+				if (this.userInfo.hasPayPassword) {
+					uni.showModal({
+						title: '提示',
+						content: '您尚未设置支付密码，是否前往设置？',
+						success: (res) => {
+							if (res.confirm) {
+								// 用户点击确定，跳转到设置支付密码页面
+								uni.navigateTo({
+									url: '/individual/pages/paypwd/index'
+								});
+							}
+						}
+					});
+					return;
 				}
-			}).then(res => {
-				uni.hideLoading();
-				console.log('创建订单成功', res)
-				this.showPayMethodSelector(res.orderNo);
-				this.orderId = res.orderNo;
-			})
-		},
 
-		// 处理需要设置支付密码的情况
-		onNeedSetPayPassword() {
-			uni.showModal({
-				title: '提示',
-				content: '您尚未设置支付密码，是否前往设置？',
-				success: (res) => {
-					if (res.confirm) {
-						// 用户点击确定，跳转到设置支付密码页面
-						uni.navigateTo({
-							url: '/individual/pages/paypwd/index'
-						});
-					}
+				// 检查余额是否充足
+				if (this.userBalance < this.totalPrice) {
+					uni.showToast({
+						title: '余额不足，请选择其他支付方式',
+						icon: 'none'
+					});
+					return;
 				}
-			});
+
+				this.showPasswordPopup();
+			} else if (this.selectedPayMethod === '2') {
+				// 微信支付
+				this.wechatPay();
+			}
 		},
 
-		// 余额支付处理
-		onBalancePay(password) {
+		// 关闭支付方式选择弹窗
+		closePayMethodPopup() {
+			this.$refs.payMethodPopup.close();
+			this.selectedPayMethod = '';
+		},
+
+		// 显示密码输入弹窗
+		showPasswordPopup() {
+			this.payPassword = '';
+			this.isPasswordFocus = true;
+			this.$refs.passwordPopup.open();
+		},
+
+		// 关闭密码输入弹窗
+		closePasswordPopup() {
+			this.$refs.passwordPopup.close();
+			this.payPassword = '';
+			this.isPasswordFocus = false;
+		},
+
+		// 确认支付密码
+		confirmPayPassword() {
+			if (!this.payPassword) {
+				uni.showToast({
+					title: '请输入支付密码',
+					icon: 'none'
+				});
+				return;
+			}
+
+			// 调用余额支付接口
+			this.balancePay();
+		},
+
+		// 余额支付
+		balancePay() {
 			uni.showLoading({
 				title: '支付中...'
 			});
@@ -608,15 +678,15 @@ export default {
 				method: "POST",
 				data: {
 					orderOn: this.orderOn,
-					password: password,
-					payType: '3', // 余额支付
+					password: this.payPassword,
+					payType: this.selectedPayMethod,
 					orderType: 'SERVICE'
 				}
 			}).then(res => {
 				uni.hideLoading();
 				if (res.success) {
 					// 支付成功
-					this.$refs.payPopup.closePasswordPopup();
+					this.closePasswordPopup();
 					uni.showToast({
 						title: '支付成功',
 						icon: 'success'
@@ -658,7 +728,7 @@ export default {
 				method: "POST",
 				data: {
 					orderOn: this.orderOn,
-					payType: '2' // 微信支付
+					payType: this.selectedPayMethod
 				}
 			}).then(res => {
 				uni.hideLoading();
@@ -685,6 +755,68 @@ export default {
 				}
 			})
 		},
+
+		// 打开选择支付方式弹窗
+		showPayMethodSelector(orderOn) {
+			this.orderOn = orderOn;
+			// 获取用户余额
+			this.getUserBalance();
+			// 显示支付方式选择弹窗
+			this.$refs.payMethodPopup.open();
+		},
+
+		onPay() {
+				if (this.orderNo) {
+					this.showPayMethodSelector(this.orderNo);
+					return;
+				}
+
+				if (!this.selectedDate) {
+					uni.showToast({ title: '请选择预约日期时间', icon: 'none' });
+					return;
+				}
+				if (this.isConflictWithSelected(this.selectedDate, this.duration)) {
+					uni.showToast({ title: '所选时段含已预约小时，请调整时间', icon: 'none' });
+					return;
+				}
+
+			uni.showLoading({
+				title: '正在创建订单...'
+			});
+
+			// 格式化预约日期
+			let formattedScheduledDate = '';
+			if (this.selectedDate instanceof Date) {
+				formattedScheduledDate = formatDateTime(this.selectedDate);
+				formattedScheduledDate = formattedScheduledDate.replace(/\//g, '-');
+			} else {
+				formattedScheduledDate = this.selectedDate;
+			}
+
+			// 创建订单
+			this.$http({
+				url: "/order/create",
+				method: "POST",
+				data: {
+					guideId: this.guideId, // 向导ID
+					phone: this.phone, // 客户联系电话
+					destination: this.destination, // 目的地
+					scheduledDate: formattedScheduledDate,// 预约日期
+					appointmentHours: this.duration,// 预约时长
+					serviceId: this.serviceId,// 服务项目ID
+					destLat: this.destLat, // 目的地纬度
+					destLng: this.destLng, // 目的地经度
+					couponId: this.selectedCouponId // 优惠券ID
+				}
+			}).then(res => {
+				uni.hideLoading();
+				console.log('创建订单成功', res)
+				this.showPayMethodSelector(res.orderNo);
+				this.orderId = res.orderNo;
+			})
+		},
+
+
 
 		// 打开优惠券选择弹窗
 		goTocoupon() {
@@ -764,27 +896,27 @@ export default {
 		},
 
 		// 带优惠券的获取价格方法
-		getPriceWithCoupon() {
-			this.$http({
-				url: "/order/preorder/price?t=" + new Date().getTime(),
-				method: "POST",
-				data: {
-					guideId: this.guideId, // 向导ID
-					destLat: this.destLat, // 目的地纬度
-					destLng: this.destLng, // 目的地经度
-					appointmentHours: this.duration, // 预约时长
-					serviceId: this.serviceId, // 服务项目ID
-					couponId: this.selectedCouponId // 优惠券ID
-				}
-			}).then(res => {
-				this.fee = res.taxiFeeStr
-				this.insurancePrice = res.insuranceFeeStr
-				this.totalPrice = res.totalFeeStr
-				this.couponDiscount = res.discountFee
-			}).catch(err => {
-				console.log(err)
-			})
-		},
+			getPriceWithCoupon() {
+				this.$http({
+					url: "/order/preorder/price?t=" + new Date().getTime(),
+					method: "POST",
+					data: {
+						guideId: this.guideId, // 向导ID
+						destLat: this.destLat, // 目的地纬度
+						destLng: this.destLng, // 目的地经度
+						appointmentHours: this.duration, // 预约时长
+						serviceId: this.serviceId, // 服务项目ID
+						couponId: this.selectedCouponId // 优惠券ID
+					}
+				}).then(res => {
+					this.fee = res.taxiFeeStr
+					this.insurancePrice = res.insuranceFeeStr
+					this.totalPrice = res.totalFeeStr
+					this.couponDiscount = res.discountFee
+				}).catch(err => {
+					console.log(err)
+				})
+			},
 
 		// 格式化优惠券时间
 		formatCouponTime(time) {
