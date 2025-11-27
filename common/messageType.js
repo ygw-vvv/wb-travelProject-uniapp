@@ -1,7 +1,7 @@
 
 // 是否普通消息
 let isNormal = function (type) {
-	return type >= 0 && type < 10;
+	return type >= 0 && type < 10 || (type > 300 && type < 400);
 }
 
 // 是否状态消息

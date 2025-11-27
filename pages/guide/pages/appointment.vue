@@ -113,139 +113,19 @@
 			<view class="pay-btn" @click="onPay">去支付</view>
 		</view>
 
-		<!-- 支付方式选择弹窗 -->
-		<uni-popup ref="payMethodPopup" type="bottom">
-			<view class="pay-method-popup">
-				<view class="popup-header">
-					<text class="header-title">选择支付方式</text>
-					<view class="close-btn" @click="closePayMethodPopup">
-						<image src="/static/icon/close.png" mode="aspectFill" class="close-icon"></image>
-					</view>
-				</view>
-
-				<view class="balance-info">
-					<text>当前账户余额：¥{{ userBalance / 100 }}</text>
-				</view>
-
-				<view class="pay-method-list">
-					<view class="pay-method-item" :class="{ active: selectedPayMethod == '3' }"
-						@click="selectPayMethod('3')">
-						<view class="method-info">
-							<image src="/static/icon/pay.png" mode="aspectFill" class="method-icon"></image>
-							<view class="method-text">
-								<text class="method-name">余额支付</text>
-								<text class="method-desc">可用余额 ¥{{ userBalance / 100 }}</text>
-							</view>
-						</view>
-						<view class="radio" :class="{ checked: selectedPayMethod == '3' }"></view>
-					</view>
-
-					<view class="pay-method-item" :class="{ active: selectedPayMethod == '2' }"
-						@click="selectPayMethod('2')">
-						<view class="method-info">
-							<image src="/static/icon/pay-wechat.png" mode="aspectFill" class="method-icon"></image>
-							<view class="method-text">
-								<text class="method-name">微信支付</text>
-								<text class="method-desc">微信钱包支付</text>
-							</view>
-						</view>
-						<view class="radio" :class="{ checked: selectedPayMethod === '2' }"></view>
-					</view>
-				</view>
-
-				<view class="popup-footer">
-					<button class="confirm-btn" @click="confirmPayMethod">确定</button>
-				</view>
-			</view>
-		</uni-popup>
-
-		<!-- 密码输入弹窗 -->
-		<uni-popup ref="passwordPopup" type="center">
-			<view class="password-popup">
-				<view class="popup-header">
-					<text class="header-title">输入支付密码</text>
-					<view class="close-btn" @click="closePasswordPopup">
-						<image src="/static/icon/close.png" mode="aspectFill" class="close-icon"></image>
-					</view>
-				</view>
-
-				<view class="amount-info">
-					<text class="amount-label">支付金额：</text>
-					<text class="amount-value">¥{{ totalPrice || orderDetail.price }}</text>
-				</view>
-
-				<view class="password-input-container">
-					<input type="password" v-model="payPassword" :focus="isPasswordFocus" placeholder="请输入支付密码"
-						class="password-input" @confirm="confirmPayPassword" />
-				</view>
-
-				<view class="popup-footer">
-					<button class="confirm-btn" @click="confirmPayPassword">确定</button>
-				</view>
-			</view>
-		</uni-popup>
+        <order-pay-popup ref="orderPay" :order-type="'SERVICE'" :amount="totalPrice || orderDetail.price" :balance="userBalance" :has-pay-password="userInfo.hasPayPassword" @paid="onPaid" />
 
 
-		<!-- 优惠券选择弹窗 -->
-		<uni-popup ref="couponPopup" type="bottom">
-			<view class="coupon-popup">
-				<view class="popup-header">
-					<text class="header-title">选择优惠券</text>
-					<view class="close-btn" @click="closeCouponPopup">
-						<image src="/static/icon/close.png" mode="aspectFill" class="close-icon"></image>
-					</view>
-				</view>
-
-				<scroll-view class="coupon-list" scroll-y="true" style="max-height: 600rpx;">
-					<view class="coupon-item" v-for="(item, index) in availableCoupons" :key="index"
-						@click="selectCoupon(item)">
-						<!-- 背景 -->
-						<view class="bg-box">
-							<image class="coupon-bg" src="/static/image/coupon/coupon-coupon.png" />
-						</view>
-
-						<!-- 内容 -->
-						<view class="coupon-content">
-							<view class="coupon-content-left">
-								<view class="coupon-content-left-top">
-									<view class="coupon-price" v-if="item.discountRate">{{ `${item.discountRate}折` }}
-									</view>
-									<view class="coupon-price" v-else>{{ `￥${item.discountAmount}` }}</view>
-									<view class="coupon-desc">满{{ item.minAmount }}可用</view>
-								</view>
-							</view>
-							<view class="coupon-content-right">
-								<view class="coupon-name">{{ item.couponName }}</view>
-								<view class="coupon-tag">仅限车费使用</view>
-								<view class="coupon-time" v-if="item.validityDays">{{ item.validityDays }}天</view>
-								<view class="coupon-time" v-else>有效期至{{
-									formatCouponTime(item.validityStart).substring(0, 10) }} - {{
-										formatCouponTime(item.validityEnd).substring(0, 10) }}</view>
-							</view>
-						</view>
-
-						<!-- 选择按钮 -->
-						<view class="radio" :class="{ checked: selectedCouponId === item.id }"></view>
-					</view>
-
-					<!-- 不使用优惠券选项 -->
-					<view class="coupon-item no-coupon" @click="selectCoupon(null)">
-						<view class="no-coupon-text">不使用优惠券</view>
-						<view class="radio" :class="{ checked: selectedCouponId === null }"></view>
-					</view>
-				</scroll-view>
-
-				<view class="popup-footer">
-					<button class="confirm-btn" @click="confirmCoupon">确定</button>
-				</view>
-			</view>
-		</uni-popup>
+        <coupon-selector ref="couponSelector" :coupons="availableCoupons" :selected-id="selectedCouponId" @confirm="onCouponSelected" />
 	</view>
 </template>
 
 <script>
 import { formatDateTime } from '@/common/date.js';
+import OrderPayPopup from '@/components/order-pay-popup/order-pay-popup.vue'
+import CouponSelector from '@/components/coupon-selector/coupon-selector.vue'
 export default {
+    components: { OrderPayPopup, CouponSelector },
 	data() {
 		return {
 			mapSelectorVisible: false,
@@ -268,25 +148,22 @@ export default {
 			destLng: '',
 			totalPrice: '',
 			serviceId: '',
-			userBalance: 0, // 用户账户余额
-			selectedPayMethod: '', // 选中的支付方式 balance | wechat
-			payPassword: '', // 支付密码
-			isPasswordFocus: false, // 密码输入框是否聚焦
-			orderOn: '', // 订单编号
-			orderId: '', // 订单ID
-			orderNo: '', // 订单编号(获取回显数据用)
-			orderDetail: {}, // 订单详情数据
-			availableCoupons: [], // 可用优惠券列表
-			selectedCouponId: null, // 选中的优惠券ID
-			selectedCoupon: null, // 选中的优惠券对象
-			tempSelectedCouponId: null, // 临时选中的优惠券ID（用于取消操作）
-			couponDiscount: 0, // 优惠券折扣金额
-			couponDiscountRate: 0,//优惠券折扣率
-			occupiedHourRanges: [],
-			occupiedHours: [],
-			selectedDateStr: ''
-			}
-		},
+            userBalance: 0,
+            orderOn: '', // 订单编号
+            orderId: '', // 订单ID
+            orderNo: '', // 订单编号(获取回显数据用)
+            orderDetail: {}, // 订单详情数据
+            availableCoupons: [], // 可用优惠券列表
+            selectedCouponId: null, // 选中的优惠券ID
+            selectedCoupon: null, // 选中的优惠券对象
+            tempSelectedCouponId: null, // 临时选中的优惠券ID（用于取消操作）
+            couponDiscount: 0, // 优惠券折扣金额
+            couponDiscountRate: 0,//优惠券折扣率
+            occupiedHourRanges: [],
+            occupiedHours: [],
+            selectedDateStr: ''
+            }
+        },
 	onLoad(option) {
 		console.log(option, 'dadadadadada');
 		if (option.orderNo) {
@@ -581,189 +458,14 @@ export default {
 			this.userBalance = this.userStore.userInfo.balance || 0;
 		},
 
-		// 选择支付方式
-		selectPayMethod(method) {
-			this.selectedPayMethod = method;
-		},
-
-		// 确认支付方式
-		confirmPayMethod() {
-			console.log(this.selectedPayMethod, '支付方式')
-			if (!this.selectedPayMethod) {
-				uni.showToast({
-					title: '请选择支付方式',
-					icon: 'none'
-				});
-				return;
-			}
-
-			// 根据选择的支付方式进行处理
-			if (this.selectedPayMethod === '3') {
-				console.log(this.orderOn, 'orderOn')
-				// 检查用户是否设置了支付密码
-				if (this.userInfo.hasPayPassword) {
-					uni.showModal({
-						title: '提示',
-						content: '您尚未设置支付密码，是否前往设置？',
-						success: (res) => {
-							if (res.confirm) {
-								// 用户点击确定，跳转到设置支付密码页面
-								uni.navigateTo({
-									url: '/individual/pages/paypwd/index'
-								});
-							}
-						}
-					});
-					return;
-				}
-
-				// 检查余额是否充足
-				if (this.userBalance < this.totalPrice) {
-					uni.showToast({
-						title: '余额不足，请选择其他支付方式',
-						icon: 'none'
-					});
-					return;
-				}
-
-				this.showPasswordPopup();
-			} else if (this.selectedPayMethod === '2') {
-				// 微信支付
-				this.wechatPay();
-			}
-		},
-
-		// 关闭支付方式选择弹窗
-		closePayMethodPopup() {
-			this.$refs.payMethodPopup.close();
-			this.selectedPayMethod = '';
-		},
-
-		// 显示密码输入弹窗
-		showPasswordPopup() {
-			this.payPassword = '';
-			this.isPasswordFocus = true;
-			this.$refs.passwordPopup.open();
-		},
-
-		// 关闭密码输入弹窗
-		closePasswordPopup() {
-			this.$refs.passwordPopup.close();
-			this.payPassword = '';
-			this.isPasswordFocus = false;
-		},
-
-		// 确认支付密码
-		confirmPayPassword() {
-			if (!this.payPassword) {
-				uni.showToast({
-					title: '请输入支付密码',
-					icon: 'none'
-				});
-				return;
-			}
-
-			// 调用余额支付接口
-			this.balancePay();
-		},
-
-		// 余额支付
-		balancePay() {
-			uni.showLoading({
-				title: '支付中...'
-			});
-
-			this.$http({
-				url: "/order/pay",
-				method: "POST",
-				data: {
-					orderOn: this.orderOn,
-					password: this.payPassword,
-					payType: this.selectedPayMethod,
-					orderType: 'SERVICE'
-				}
-			}).then(res => {
-				uni.hideLoading();
-				if (res.success) {
-					// 支付成功
-					this.closePasswordPopup();
-					uni.showToast({
-						title: '支付成功',
-						icon: 'success'
-					});
-					console.log('支付成功', this.orderId);
-					uni.navigateTo({
-						url: '/order/pages/list/detailed?orderId=' + (this.orderId || this.orderNo),
-						success: function (res) {
-							console.log(res, '跳转成功')
-						},
-						fail: function (res) {
-							console.log(res, '跳转失败')
-						}
-					});
-				} else {
-					uni.showToast({
-						title: res.message || '支付失败',
-						icon: 'none'
-					});
-				}
-			}).catch(err => {
-				uni.hideLoading();
-				uni.showToast({
-					title: err,
-					icon: 'none'
-				});
-				console.error('支付失败:', err);
-			});
-		},
-
-		// 微信支付
-		wechatPay() {
-			uni.showLoading({
-				title: '正在加载...'
-			});
-
-			this.$http({
-				url: "/order/pay",
-				method: "POST",
-				data: {
-					orderOn: this.orderOn,
-					payType: this.selectedPayMethod
-				}
-			}).then(res => {
-				uni.hideLoading();
-				console.log(res, '微信支付')
-				if (res) {
-					const p = res.jsapiParams;
-					if (!p) {
-						console.log('微信支付失败');
-						return;
-					}
-					// 调用微信支付接口
-					uni.requestPayment({
-						timeStamp: p.timeStamp,
-						nonceStr: p.nonceStr,
-						package: p.package,
-						signType: p.signType,
-						paySign: p.paySign,
-
-						success: (res) => {
-							console.log(res, '微信支付成功')
-							uni.showLoading({ title: '支付成功' });
-						},
-					})
-				}
-			})
-		},
-
-		// 打开选择支付方式弹窗
-		showPayMethodSelector(orderOn) {
-			this.orderOn = orderOn;
-			// 获取用户余额
-			this.getUserBalance();
-			// 显示支付方式选择弹窗
-			this.$refs.payMethodPopup.open();
-		},
+        // 打开选择支付方式弹窗
+        showPayMethodSelector(orderOn) {
+            this.orderOn = orderOn;
+            // 获取用户余额
+            this.getUserBalance();
+            // 显示支付方式选择弹窗
+            this.$refs.orderPay.open(orderOn);
+        },
 
 		onPay() {
 				if (this.orderNo) {
@@ -794,52 +496,43 @@ export default {
 			}
 
 			// 创建订单
-			this.$http({
-				url: "/order/create",
-				method: "POST",
-				data: {
-					guideId: this.guideId, // 向导ID
-					phone: this.phone, // 客户联系电话
-					destination: this.destination, // 目的地
-					scheduledDate: formattedScheduledDate,// 预约日期
-					appointmentHours: this.duration,// 预约时长
-					serviceId: this.serviceId,// 服务项目ID
-					destLat: this.destLat, // 目的地纬度
-					destLng: this.destLng, // 目的地经度
-					couponId: this.selectedCouponId // 优惠券ID
-				}
-			}).then(res => {
-				uni.hideLoading();
-				console.log('创建订单成功', res)
-				this.showPayMethodSelector(res.orderNo);
-				this.orderId = res.orderNo;
-			})
-		},
+            this.$http({
+                url: "/order/create",
+                method: "POST",
+                data: {
+                    guideId: this.guideId, // 向导ID
+                    phone: this.phone, // 客户联系电话
+                    destination: this.destination, // 目的地
+                    scheduledDate: formattedScheduledDate,// 预约日期
+                    appointmentHours: this.duration,// 预约时长
+                    serviceId: this.serviceId,// 服务项目ID
+                    destLat: this.destLat, // 目的地纬度
+                    destLng: this.destLng, // 目的地经度
+                    couponId: this.selectedCouponId // 优惠券ID
+                }
+            }).then(res => {
+                uni.hideLoading();
+                console.log('创建订单成功', res)
+                this.showPayMethodSelector(res.orderNo);
+                this.orderId = res.orderNo;
+            })
+        },
 
 
 
-		// 打开优惠券选择弹窗
-		goTocoupon() {
-			console.log('打开优惠券选择弹窗')
-			this.tempSelectedCouponId = this.selectedCouponId; // 保存当前选中项用于取消操作
-			this.getCouponListUse()
-				.then(() => {
-					// 如果有已选中的优惠券，自动选中
-					if (this.selectedCouponId) {
-						const coupon = this.availableCoupons.find(c => c.id === this.selectedCouponId);
-						if (coupon) {
-							this.selectCoupon(coupon); // 触发选中事件
-						}
-					}
-					this.$refs.couponPopup.open();
-				});
-		},
-		// 获取可用优惠券列表
-		getCouponListUse() {
-			return new Promise((resolve, reject) => {
-				const params = {
-					status: 0 // 只获取未使用的优惠券
-				};
+        goTocoupon() {
+            console.log('打开优惠券选择弹窗')
+            this.tempSelectedCouponId = this.selectedCouponId; // 保存当前选中项用于取消操作
+            this.getCouponListUse()
+                .then(() => {
+                    this.$refs.couponSelector.open();
+                });
+        },
+        getCouponListUse() {
+            return new Promise((resolve, reject) => {
+                const params = {
+                    status: 0 // 只获取未使用的优惠券
+                };
 
 				this.$http({
 					url: '/template/mycouponList',
@@ -860,40 +553,12 @@ export default {
 			});
 		},
 
-		// 选择优惠券
-		selectCoupon(coupon) {
-			if (coupon) {
-				console.log('选择优惠券', coupon.id);
-				this.selectedCouponId = coupon.id;
-			} else {
-				this.selectedCouponId = null;
-			}
-		},
-
-		// 确认选择优惠券
-		confirmCoupon() {
-			const couponId = this.selectedCouponId;
-
-			// 查找选中的优惠券对象
-			if (couponId) {
-				this.selectedCoupon = this.availableCoupons.find(coupon => coupon.id === couponId);
-				console.log('this.selectedCoupon', this.selectedCoupon);
-			} else {
-				this.selectedCoupon = null;
-			}
-
-			// 只有当用户选择了优惠券时才调用 getPriceWithCoupon
-			if (this.destLat && this.destLng && this.duration) {
-				this.getPriceWithCoupon();
-			}
-
-			this.closeCouponPopup();
-		},
-
-		// 关闭优惠券弹窗
-		closeCouponPopup() {
-			this.$refs.couponPopup.close();
-		},
+        onCouponSelected(id) {
+            this.selectedCouponId = id
+            if (this.destLat && this.destLng && this.duration) {
+                this.getPriceWithCoupon()
+            }
+        },
 
 		// 带优惠券的获取价格方法
 			getPriceWithCoupon() {
@@ -918,13 +583,13 @@ export default {
 				})
 			},
 
-		// 格式化优惠券时间
-		formatCouponTime(time) {
-			if (!time) return '暂无';
-			return formatDateTime(time);
-		},
-	}
-}
+        onPaid() {
+            uni.navigateTo({
+                url: '/order/pages/list/detailed?orderId=' + (this.orderId || this.orderNo)
+            })
+        },
+        }
+    }
 </script>
 <style scoped>
 .appointment-page {

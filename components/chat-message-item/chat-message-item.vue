@@ -21,6 +21,12 @@
 		<view v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.INSURANCE_CARD">
 			<MessageInsuranceCard v-if="isOwnerOfOrder" :msgInfo="msgInfo" />
 		</view>
+		<view v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.TAXI_FEE_REQUEST_CARD">
+			<MessageTaxiFeeCard :msgInfo="msgInfo" :isOwnerOfOrder="isOwnerOfOrder" @payTaxiFee="$emit('payTaxiFee', JSON.parse(msgInfo.content))" @rejectTaxiFee="$emit('rejectTaxiFee', JSON.parse(msgInfo.content))" />
+		</view>
+		<view v-else-if="msgInfo.type == $enums.MESSAGE_TYPE.EXTEND_SERVICE_CARD">
+			<MessageExtendServiceCard :msgInfo="msgInfo" :isOwnerOfOrder="isOwnerOfOrder" @payExtendService="$emit('payExtendService', JSON.parse(msgInfo.content))" />
+		</view>
 		<view class="message-normal" v-else-if="isNormal" :class="{ 'message-mine': msgInfo.selfSend }">
             <head-image class="avatar" @longpress.prevent="$emit('longPressHead')" :id="msgInfo.sendId" :url="headImage"
                 :name="showName" size="small"></head-image>
@@ -70,6 +76,8 @@ import MessageOrderModifyCard from '@/components/chat-message-item/MessageOrderM
 import MessageInsuranceCard from '@/components/chat-message-item/MessageInsuranceCard.vue'
 import MessageRewardPromptCard from '@/components/chat-message-item/MessageRewardPromptCard.vue'
 import MessageLocation from '@/components/chat-message-item/MessageLocation.vue'
+import MessageTaxiFeeCard from '@/components/chat-message-item/MessageTaxiFeeCard.vue'
+import MessageExtendServiceCard from '@/components/chat-message-item/MessageExtendServiceCard.vue'
 
 export default {
 	name: "chat-message-item",
@@ -107,8 +115,10 @@ export default {
 		MessageOrderCard,
 		MessageOrderModifyCard,
 		MessageInsuranceCard,
-    MessageRewardPromptCard,
-    MessageLocation
+	    MessageRewardPromptCard,
+    MessageLocation,
+    MessageTaxiFeeCard,
+    MessageExtendServiceCard
 	},
 
 	data() {
