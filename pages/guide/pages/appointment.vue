@@ -53,7 +53,7 @@
 			<view class="project-grid" style="justify-content: flex-end;">
 				<view v-if="occupiedHourRanges.length === 0" class="tag">当天暂无占用</view>
 				<view v-else class="tag-box">
-					<view v-for="(t, idx) in occupiedHourRanges" :key="idx" class="project-btn" style="margin: 0 8rpx;">
+					<view v-for="(t, idx) in occupiedHourRanges" :key="idx" class="project-btn-candler" style="margin: 0 8rpx;">
 						{{ t }}
 					</view>
 				</view>
@@ -769,6 +769,21 @@ export default {
 	background-color: white;
 	padding: 20rpx;
 	font-size: 28rpx;
+	
+}
+
+.project-btn-candler {
+	/* width: 155rpx; */
+	border: 1rpx solid #ddd;
+	border-radius: 8rpx;
+	font-size: 20rpx;
+	color: #333;
+	background-color: white;
+	padding: 20rpx;
+	font-size: 28rpx;
+	min-width: 180rpx;
+	flex: 1;
+	text-align: center;
 }
 
 .project-btn.active {

@@ -440,6 +440,7 @@ export default {
 	color: #333;
 	background-color: white;
 	padding: 10rpx 20rpx;
+
 }
 
 .status {

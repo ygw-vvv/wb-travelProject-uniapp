@@ -13,11 +13,17 @@
 		</view> -->
 
 		<!-- 轮播图 -->
-		<swiper class="swiper" autoplay interval="3000" duration="500">
+		<swiper class="swiper" autoplay interval="3000" duration="500" @change="onSwiperChange">
 			<swiper-item v-for="(item, index) in this.guide.backgroundImgs.split(',')" :key="index">
 				<image :src="item" mode="aspectFill" class="swiper-image"></image>
 			</swiper-item>
 		</swiper>
+
+		<!-- 自定义指示器 -->
+		<view class="custom-indicator">
+			<view v-for="(item, index) in guide.backgroundImgs.split(',')" :key="index" class="indicator-dot"
+				:class="{ active: currentIndex === index }" @click="switchToIndex(index)"></view>
+		</view>
 
 		<!-- 向导信息区域 -->
 		<view class="guide-info-container">
@@ -158,7 +164,8 @@ export default {
 			guideId: '',
 			guideTypeName: '', // 向导类型名称（用于显示）
 			infoActive: 0, // 0 个人详情, 1 评价
-			comments: []
+			comments: [],
+			currentIndex: 0, // 当前轮播图索引
 		}
 	},
 	computed: {
@@ -173,6 +180,17 @@ export default {
 		this.fetchComments();
 	},
 	methods: {
+
+		// 轮播图切换事件
+		onSwiperChange(e) {
+			this.currentIndex = e.detail.current;
+		},
+
+		// 点击指示器切换图片
+		switchToIndex(index) {
+			this.currentIndex = index;
+		},
+
 		previewPhoto(index) {
 			console.log(index, "index")
 			console.log(this.guide, "photos")
@@ -183,7 +201,7 @@ export default {
 		},
 
 		placeOrder(guide) {
-			if(this.userInfo.isWizard){
+			if (this.userInfo.isWizard) {
 				uni.showToast({
 					title: '您是向导，不能下单哦',
 					icon: 'none'
@@ -295,9 +313,7 @@ export default {
 	margin-top: 90rpx;
 }
 
-/* 轮播图样式 */
 .swiper {
-	/* margin-top: 180rpx; */
 	width: 100%;
 	height: 600rpx;
 	border-radius: 20rpx;
@@ -308,6 +324,34 @@ export default {
 .swiper-image {
 	width: 100%;
 	height: 100%;
+}
+
+/* 自定义指示器样式 */
+.custom-indicator {
+	position: absolute;
+	top: 418rpx;
+	/* 距离顶部的距离，可根据需要调整 */
+	left: 50%;
+	transform: translateX(-50%);
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	z-index: 10;
+}
+
+.indicator-dot {
+	width: 12rpx;
+	height: 12rpx;
+	border-radius: 50%;
+	background-color: rgba(255, 255, 255, 0.5);
+	margin: 0 10rpx;
+	transition: all 0.3s ease;
+}
+
+.indicator-dot.active {
+	width: 24rpx;
+	border-radius: 8rpx;
+	background-color: #333;
 }
 
 /* 向导信息容器 */

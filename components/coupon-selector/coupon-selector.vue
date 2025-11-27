@@ -17,15 +17,15 @@
             <view class="coupon-content-left">
               <view class="coupon-content-left-top">
                 <view class="coupon-price" v-if="item.discountRate">{{ `${item.discountRate}折` }}</view>
-                <view class="coupon-price" v-else>{{ `￥${item.discountAmount}` }}</view>
-                <view class="coupon-desc">满{{ item.minAmount }}可用</view>
+                <view class="coupon-price" v-else>{{ `￥${item.discountAmount/100}` }}</view>
+                <view class="coupon-desc">满{{ item.minAmount/100 }}可用</view>
               </view>
             </view>
             <view class="coupon-content-right">
               <view class="coupon-name">{{ item.couponName }}</view>
-              <view class="coupon-tag">仅限车费使用</view>
+              <view class="coupon-tag">{{ item.useScene === 1 ? '仅限下单使用' : '通用' }}</view>
               <view class="coupon-time" v-if="item.validityDays">{{ item.validityDays }}天</view>
-              <view class="coupon-time" v-else>有效期至{{ formatCouponTime(item.validityStart).substring(0,10) }} - {{ formatCouponTime(item.validityEnd).substring(0,10) }}</view>
+              <view class="coupon-time" v-else>有效期{{ formatCouponTime(item.validStart).substring(0,10) }} - {{ formatCouponTime(item.validEnd).substring(0,10) }}</view>
             </view>
           </view>
           <view class="radio" :class="{ checked: tempSelectedId === item.id }"></view>
