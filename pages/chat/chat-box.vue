@@ -33,7 +33,6 @@
 
 
 					<view v-if="chat" class="chat-wrap" style="margin-top: 130px;padding: 20rpx;">
-						{{ chat.messages }}
 						<view v-for="(msgInfo, idx) in chat.messages" :key="idx">
 							<chat-message-item :ref="'message' + msgInfo.id" v-if="idx >= showMinIdx"
 								:headImage="headImage(msgInfo)" @call="onRtCall(msgInfo)" :showName="showName(msgInfo)"
@@ -114,7 +113,7 @@
 						<view class="tool-icon iconfont icon-receipt" :class="isReceipt ? 'active' : ''"></view>
 						<view class="tool-name">回执消息</view>
 					</view> -->
-					<view class="chat-tools-item" @click="onAlarm()">
+					<view class="chat-tools-item" v-if="!isOrderFinished" @click="onAlarm()">
 						<view class="tool-icon iconfont icon-warning-circle-fill"></view>
 						<view class="tool-name">一键报警</view>
 					</view>
@@ -122,27 +121,27 @@
                         <view class="tool-icon iconfont icon-receipt"></view>
                         <view class="tool-name">发送订单</view>
                     </view> -->
-					<view class="chat-tools-item" @click="onCancelOrder()">
+					<view class="chat-tools-item" v-if="!isOrderFinished" @click="onCancelOrder()">
 						<view class="tool-icon iconfont icon-remove"></view>
 						<view class="tool-name">取消订单</view>
 					</view>
-					<view class="chat-tools-item" @click="onSendLocation">
+					<view class="chat-tools-item" v-if="!isOrderFinished" @click="onSendLocation">
 						<view class="tool-icon iconfont icon-complaint"></view>
 						<view class="tool-name">发送定位</view>
 					</view>
-					<view class="chat-tools-item" @click="onStartOrder()">
+					<view class="chat-tools-item" v-if="!isOrderFinished && !isServiceStarted" @click="onStartOrder()">
 						<view class="tool-icon iconfont icon-play"></view>
 						<view class="tool-name">开始订单</view>
 					</view>
-					<view class="chat-tools-item" @click="onFinishOrder()">
+					<view class="chat-tools-item" v-if="!isOrderFinished" @click="onFinishOrder()">
 						<view class="tool-icon iconfont icon-success"></view>
 						<view class="tool-name">结束订单</view>
 					</view>
-					<view class="chat-tools-item" v-if="isWizardOfOrder" @click="onRequestTaxiFee()">
+					<view class="chat-tools-item" v-if="isWizardOfOrder && !isFarePaid && !isOrderFinished" @click="onRequestTaxiFee()">
 						<view class="tool-icon iconfont icon-success"></view>
 						<view class="tool-name">发起车费</view>
 					</view>
-					<view class="chat-tools-item" v-if="isOwnerOfOrder" @click="onExtendServiceQuick()">
+					<view class="chat-tools-item" v-if="isOwnerOfOrder && !isOrderFinished" @click="onExtendServiceQuick()">
 						<view class="tool-icon iconfont icon-success"></view>
 						<view class="tool-name">续费</view>
 					</view>
@@ -324,14 +323,14 @@ export default {
 				url: `/order/group/taxi-fee-request`,
 				method: 'POST',
 				data: { orderOn: orderNo, amount, reason: this.taxiFeeReason || '打车费用' }
-				}).then(() => {
-					this.$refs.taxiFeePopup.close();
-					uni.showToast({ title: '已发起车费申请', icon: 'success' });
-					this.loadOrderCard(this.group);
-				}).catch(() => {
-					uni.showToast({ title: '车费申请失败', icon: 'none' });
-				});
-			},
+			}).then(() => {
+				this.$refs.taxiFeePopup.close();
+				// uni.showToast({ title: '已发起车费申请', icon: 'success' });
+				this.loadOrderCard(this.group);
+			}).catch((e) => {
+				uni.showToast({ title: e.msg || '车费申请失败', icon: 'none' });
+			});
+		},
 		onExtendServiceQuick() {
 			this.extendHoursInput = '';
 			this.$refs.extendPopup.open();
@@ -347,13 +346,21 @@ export default {
 				uni.showToast({ title: '请输入正确的小时数', icon: 'none' });
 				return;
 			}
-			this.extendHours = hours;
-			this.payOrderType = 'RENEWAL';
-			this.payAmount = 0;
-			this.userBalance = (this.userStore && this.userStore.userInfo && this.userStore.userInfo.balance) ? this.userStore.userInfo.balance : 0;
-			this.userHasPayPassword = !!(this.userStore && this.userStore.userInfo && this.userStore.userInfo.hasPayPassword);
-			this.$refs.extendPopup.close();
-			this.$refs.orderPay.open(orderNo);
+			this.$http({
+				url: `/order/extend/price`,
+				method: 'POST',
+				data: { orderOn: orderNo, extendHours: hours }
+			}).then((res) => {
+				this.extendHours = hours;
+				this.payOrderType = 'RENEWAL';
+				this.payAmount = (res && typeof res.amount === 'number') ? res.amount : (res && res.data && res.data.amount) ? res.data.amount : 0;
+				this.userBalance = (this.userStore && this.userStore.userInfo && this.userStore.userInfo.balance) ? this.userStore.userInfo.balance : 0;
+				this.userHasPayPassword = !!(this.userStore && this.userStore.userInfo && this.userStore.userInfo.hasPayPassword);
+				this.$refs.extendPopup.close();
+				this.$refs.orderPay.open(orderNo);
+			}).catch((e) => {
+				uni.showToast({ title: e.msg || '续费价格获取失败', icon: 'none' });
+			});
 		},
 		onPaidFromChat({ orderOn, orderType }) {
 			const tip = orderType === 'FARE' ? '车费支付成功' : (orderType === 'RENEWAL' ? `续费支付成功` : '支付成功');
@@ -362,30 +369,51 @@ export default {
 				type: this.$enums.MESSAGE_TYPE.TIP_TEXT,
 				content: tip
 			});
-			this.chatStore.insertMessage(localMsg, this.chat);
-				localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
-				this.loadOrderCard(this.group);
-			},
+			// this.chatStore.insertMessage(localMsg, this.chat);
+			localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
+			if (orderType === 'FARE') {
+				const orderNo = this.getOrderNo();
+				const chat = this.chat;
+				for (let i = chat.messages.length - 1; i >= 0; i--) {
+					const m = chat.messages[i];
+					if (m.type === this.$enums.MESSAGE_TYPE.TAXI_FEE_REQUEST_CARD) {
+						try {
+							const data = JSON.parse(m.content);
+							if (data.orderNo === orderNo && data.status !== 'PAID') {
+								data.status = 'PAID';
+								const updated = Object.assign({}, m, { content: JSON.stringify(data) });
+								this.chatStore.updateMessage(updated, chat);
+								break;
+							}
+						} catch (e) { }
+					}
+				}
+			}
+			if (orderType === 'REWARD') {
+				uni.showToast({ title: '打赏成功', icon: 'success' });
+				this.toggle('none');
+			}
+			this.loadOrderCard(this.group);
+		},
 		onPayTaxiFee(card) {
 			this.payOrderType = 'FARE';
-			this.payAmount = card.requestAmount || 0;
+			this.payAmount = card.requestAmountStr || 0;
 			this.extendHours = 0;
 			this.userBalance = (this.userStore && this.userStore.userInfo && this.userStore.userInfo.balance) ? this.userStore.userInfo.balance : 0;
 			this.userHasPayPassword = !!(this.userStore && this.userStore.userInfo && this.userStore.userInfo.hasPayPassword);
 			this.$refs.orderPay.open(this.getOrderNo());
 		},
-			onRejectTaxiFee(card) {
-				this.$http({
-					url: `/order/group/taxi-fee-reject`,
-					method: 'POST',
-					data: { orderOn: card.orderNo, remark: '用户拒绝支付车费' }
-				}).then(() => {
-					uni.showToast({ title: '已拒绝车费支付', icon: 'success' });
-					this.loadOrderCard(this.group);
-				}).catch(() => {
-					uni.showToast({ title: '操作失败', icon: 'none' });
-				});
-			},
+		onRejectTaxiFee(card) {
+			this.$http({
+				url: `/order/group/taxi-fee-reject`,
+				method: 'POST',
+				data: { orderOn: card.orderNo, remark: '用户拒绝支付车费' }
+			}).then(() => {
+				this.loadOrderCard(this.group);
+			}).catch((e) => {
+				uni.showToast({ title: e.msg ||'操作失败', icon: 'none' });
+			});
+		},
 		onPayExtendService(card) {
 			this.payOrderType = 'RENEWAL';
 			this.payAmount = card.extendFee || 0;
@@ -402,27 +430,12 @@ export default {
 				return;
 			}
 			if (this.selectedAmount > 0) {
-				const amount = Math.round(Number(this.selectedAmount) * 100);
-				this.$http({
-					url: `/order/reward`,
-					method: 'POST',
-					data: {
-						orderOn: orderNo,
-						amount: amount,
-						payType: '3'
-					}
-				}).then((res) => {
-					uni.showToast({
-						title: '打赏成功',
-						icon: 'success'
-					});
-					this.toggle('none');
-				}).catch((e) => {
-					uni.showToast({
-						title: '打赏失败，请重试',
-						icon: 'none'
-					});
-				});
+				this.payOrderType = 'REWARD';
+				this.payAmount = Number(this.selectedAmount);
+				this.userBalance = (this.userStore && this.userStore.userInfo && this.userStore.userInfo.balance) ? this.userStore.userInfo.balance : 0;
+				this.userHasPayPassword = !!(this.userStore && this.userStore.userInfo && this.userStore.userInfo.hasPayPassword);
+				this.$refs.popup.close && this.$refs.popup.close();
+				this.$refs.orderPay.open(orderNo);
 			}
 		},
 		onStartOrder() {
@@ -441,7 +454,7 @@ export default {
 							type: this.$enums.MESSAGE_TYPE.TIP_TEXT,
 							content: `已发起开始订单`
 						});
-						this.chatStore.insertMessage(localMsg, this.chat);
+						// this.chatStore.insertMessage(localMsg, this.chat);
 						this.$http({
 							url: `/order/start`,
 							method: 'POST',
@@ -449,11 +462,11 @@ export default {
 						}).then(() => {
 							localMsg.content = '服务已开始';
 							localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
-							uni.showToast({ title: '服务已开始', icon: 'success' });
+							// uni.showToast({ title: '服务已开始', icon: 'success' });
 							this.popupOrderStatusText = '订单服务中';
 							this.loadOrderCard(this.group);
-						}).catch(() => {
-							uni.showToast({ title: '开始订单失败', icon: 'none' });
+						}).catch((e) => {
+							uni.showToast({ title: e.msg || '开始订单失败', icon: 'none' });
 						});
 					}
 				}
@@ -550,7 +563,7 @@ export default {
 				uni.makePhoneCall({
 					phoneNumber: res.data.wizardPhone,
 					success: function () {
-						uni.showToast({ title: '已拨打电话', icon: 'success' });
+						// uni.showToast({ title: '已拨打电话', icon: 'success' });
 					}
 				})
 			});
@@ -575,14 +588,14 @@ export default {
 				type: this.$enums.MESSAGE_TYPE.ORDER_CARD,
 				content: JSON.stringify(card)
 			});
-			this.chatStore.insertMessage(localMsg, this.chat);
+			// this.chatStore.insertMessage(localMsg, this.chat);
 			this.$http({
 				url: `/order/group/send`,
 				method: 'POST',
 				data: { orderOn: orderNo }
 			}).then(() => {
 				localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
-				uni.showToast({ title: '订单信息已发送', icon: 'success' });
+				// uni.showToast({ title: '订单信息已发送', icon: 'success' });
 			});
 		},
 		onCancelOrder() {
@@ -601,7 +614,7 @@ export default {
 							type: this.$enums.MESSAGE_TYPE.TIP_TEXT,
 							content: `已发起取消订单`
 						});
-						this.chatStore.insertMessage(localMsg, this.chat);
+						// this.chatStore.insertMessage(localMsg, this.chat);
 						this.$http({
 							url: `/order/cancel`,
 							method: 'POST',
@@ -649,7 +662,6 @@ export default {
 							name: payload.name
 						},
 					}).then(res => {
-						console.log('位置发送成功', res);
 						// 更新消息状态
 						localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
 						this.chatStore.updateMessage(localMsg, this.chat);
@@ -663,7 +675,7 @@ export default {
 				},
 				fail: (err) => {
 					console.error('选择位置失败', err);
-					uni.showToast({ title: '选择位置失败', icon: 'none' });
+					uni.showToast({ title: err.msg || '选择位置失败', icon: 'none' });
 				}
 			});
 		},
@@ -692,20 +704,20 @@ export default {
 							type: this.$enums.MESSAGE_TYPE.TIP_TEXT,
 							content: `已发起结束订单`
 						});
-						this.chatStore.insertMessage(localMsg, this.chat);
+						// this.chatStore.insertMessage(localMsg, this.chat);
 						this.$http({
 							url: `/order/finish`,
 							method: 'POST',
 							data: { orderOn: orderNo }
 						}).then(() => {
-							localMsg.content = '订单已完成';
-							localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
-							uni.showToast({ title: '订单已完成', icon: 'success' });
+							// localMsg.content = '订单已完成';
+							// localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
+							// uni.showToast({ title: '订单已完成', icon: 'success' });
 							this.popupOrderStatusText = '订单已完成';
 							this.toggle('center');
 							this.loadOrderCard(this.group);
-						}).catch(() => {
-							uni.showToast({ title: '结束订单失败', icon: 'none' });
+						}).catch((e) => {
+							uni.showToast({ title: e.msg || '结束订单失败', icon: 'none' });
 						});
 					}
 				}
@@ -1533,6 +1545,26 @@ export default {
 		mine() {
 			return this.userStore.userInfo;
 		},
+		isFarePaid() {
+			try {
+				const orderNo = this.getOrderNo();
+				if (!this.chat || !Array.isArray(this.chat.messages)) return false;
+				for (let i = this.chat.messages.length - 1; i >= 0; i--) {
+					const m = this.chat.messages[i];
+					if (m.type === this.$enums.MESSAGE_TYPE.TAXI_FEE_REQUEST_CARD) {
+						try {
+							const data = JSON.parse(m.content);
+							if (data.orderNo === orderNo && data.status === 'PAID') {
+								return true;
+							}
+						} catch (e) {}
+					}
+				}
+				return false;
+			} catch (e) {
+				return false;
+			}
+		},
 		isWizardOfOrder() {
 			try {
 				return this.orderDetail && this.orderDetail.wizardUserId && this.mine && this.mine.id === this.orderDetail.wizardUserId;
@@ -1543,6 +1575,20 @@ export default {
 		isOwnerOfOrder() {
 			try {
 				return this.orderDetail && this.orderDetail.userId && this.mine && this.mine.id === this.orderDetail.userId;
+			} catch (e) {
+				return false;
+			}
+		},
+		isServiceStarted() {
+			try {
+				return this.orderDetail && this.orderDetail.status === '2';
+			} catch (e) {
+				return false;
+			}
+		},
+		isOrderFinished() {
+			try {
+				return this.orderDetail && this.orderDetail.status === '3';
 			} catch (e) {
 				return false;
 			}

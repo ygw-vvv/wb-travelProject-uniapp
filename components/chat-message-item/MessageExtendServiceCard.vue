@@ -57,6 +57,8 @@ export default {
   width: 48%;
   font-size: 28rpx;
   padding: 10rpx 0;
+	word-break: break-all;
+
   color: #333333;
 }
 .order-contact {

@@ -25,7 +25,7 @@
             <view class="radio" :class="{ checked: selectedPayMethod == '3' }"></view>
           </view>
 
-          <view class="pay-method-item" :class="{ active: selectedPayMethod == '2' }" @click="selectPayMethod('2')">
+          <view class="pay-method-item" v-if="orderType !== 'REWARD'" :class="{ active: selectedPayMethod == '2' }" @click="selectPayMethod('2')">
             <view class="method-info">
               <image src="/static/icon/pay-wechat.png" mode="aspectFill" class="method-icon"></image>
               <view class="method-text">
@@ -146,7 +146,16 @@ export default {
     },
     balancePay() {
       uni.showLoading({ title: '支付中...' })
-      this.$http({
+      const isReward = this.orderType === 'REWARD'
+      const req = isReward ? {
+        url: '/order/reward',
+        method: 'POST',
+        data: {
+          orderOn: this.orderOn,
+          amount: Number(this.amount) || 0,
+          payType: this.selectedPayMethod
+        }
+      } : {
         url: '/order/pay',
         method: 'POST',
         data: {
@@ -156,7 +165,8 @@ export default {
           orderType: this.orderType,
           extendHours: this.orderType === 'RENEWAL' ? Number(this.extendHours) || undefined : undefined
         }
-      }).then(res => {
+      }
+      this.$http(req).then(res => {
         uni.hideLoading()
         if (res.success) {
           this.closePasswordPopup()

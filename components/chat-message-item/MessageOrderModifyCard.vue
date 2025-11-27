@@ -62,6 +62,8 @@ export default {
   font-size: 28rpx;
   padding: 10rpx 0;
   color: #333333;
+  word-break: break-all;
+
 }
 
 .order-card .order-contact {

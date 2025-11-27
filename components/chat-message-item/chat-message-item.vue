@@ -523,6 +523,7 @@ export default {
 
 								.order-info-item {
 									width: 48%;
+									word-break: break-all;
 									font-size: 28rpx;
 									padding: 10rpx 0;
 									color: #333333;
@@ -650,6 +651,8 @@ export default {
 								font-size: 28rpx;
 								padding: 10rpx 0;
 								color: #333333;
+								word-break: break-all;
+
 							}
 						}
 

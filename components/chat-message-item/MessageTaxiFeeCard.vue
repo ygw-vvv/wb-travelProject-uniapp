@@ -30,6 +30,7 @@ export default {
       if (s === 'PENDING') return '未支付'
       if (s === 'ACCEPTED') return '已接收'
       if (s === 'REJECTED') return '已拒绝'
+      if (s === 'PAID') return '已支付'
       return '未知'
     }
   },
@@ -48,7 +49,7 @@ export default {
   box-shadow: 0 0 10rpx rgba(17, 17, 17, 0.19);
   border-radius: 20rpx;
   padding: 20rpx;
-  margin: auto;
+  margin: 10rpx auto;
 }
 .order-info {
   display: flex;
@@ -60,6 +61,7 @@ export default {
   font-size: 28rpx;
   padding: 10rpx 0;
   color: #333333;
+  word-break: break-all;
 }
 .order-contact {
   display: flex;
