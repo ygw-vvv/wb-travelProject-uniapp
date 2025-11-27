@@ -214,6 +214,8 @@ export default {
 			if (this.groupStore && Array.isArray(this.groupStore.groups)) {
 				group = this.groupStore.groups.find(g => (g.showGroupName === groupName || g.name === groupName) && !g.quit);
 			}
+			console.log(this.groupStore.groups,'this.groupStore.groups');
+			
 			const openChatWithGroup = (grp) => {
 				const chat = {
 					type: 'GROUP',

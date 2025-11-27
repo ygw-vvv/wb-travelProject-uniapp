@@ -66,7 +66,7 @@ export default {
 
 .group-tip {
 	position: absolute;
-	top: 50%;
+	top: 640rpx;
 	left: 50%;
 	transform: translate(-50%, -50%);
 	display: flex;

@@ -116,16 +116,14 @@ export default {
     top: 0;
 
     .system-message-tip {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
         display: flex;
         flex-direction: column;
         align-items: center;
         padding: 40rpx;
         text-align: center;
-        width: 80%;
+        position: absolute;
+        left: 180rpx;
+        top: 424rpx;
 
         .tip-icon {
             width: 120rpx;

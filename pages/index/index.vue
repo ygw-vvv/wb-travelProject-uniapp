@@ -83,9 +83,8 @@
 									<text class="description-text">{{ item.description }}</text>
 								</view>
 								<view class="item-tags">
-									<view class="tag-item">
-										{{ item.wizardTypeName }}
-									</view>
+									<view class="tag-item" v-for="tag in item.wizardTypes" :key="tag">{{ tag.typeName }}</view>
+									
 								</view>
 							</view>
 						</view>

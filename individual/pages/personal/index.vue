@@ -64,16 +64,14 @@
         </view>
 
         <!-- 向导标签 -->
-        <view class="info-item">
-            <view class="avatar-title">
-                <text class="label">向导标签</text>
-                <view class="uni-list-cell-db">
-                    <picker @change="bindTagChange" :value="formInfo.tagIndex" :range="tagArray" range-key="label">
-                        <view class="uni-input">{{ tagArray[formInfo.tagIndex]?.label || '' }}</view>
-                    </picker>
+        <view class="info-item tags-container">
+            <text class="label">向导标签</text>
+            <view class="tags-wrapper">
+                <view v-for="(tag, index) in tagArray" :key="index" class="tag-item"
+                    :class="{ selected: selectedTags.includes(index) }" @click="toggleTagSelection(index)">
+                    {{ tag.label }}
                 </view>
             </view>
-            <image class="arrow-icon" src="/individual/static/icon/right.png" />
         </view>
 
         <!-- 我的相册 -->
@@ -110,6 +108,7 @@ export default {
         return {
             // 表单数据
             formInfo: {
+                userId: '',
                 avatarUrl: '',
                 userName: '',
                 sex: 0,
@@ -118,11 +117,11 @@ export default {
                 height: '',
                 weight: '',
                 introduction: '',
-                tagIndex: 0,
-                albumImages: []
+                albumImages: [],
             },
+            selectedTags: [],
             genderArray: ['女', '男'],
-            tagArray: []
+            tagArray: [],
         }
     },
     computed: {
@@ -150,10 +149,18 @@ export default {
     onLoad() {
         this.getGuideTypes();
         this.initFormData();
-        console.log(this.userInfo);
-        console.log('提交数据:', this.userInfo);
     },
     methods: {
+        // 切换标签选择状态（多选）
+        toggleTagSelection(index) {
+            const selectedIndex = this.selectedTags.indexOf(index);
+            if (selectedIndex > -1) {
+                this.selectedTags.splice(selectedIndex, 1);
+            } else {
+                this.selectedTags.push(index);
+            }
+        },
+
         // 获取向导分类
         getGuideTypes() {
             this.$http({
@@ -164,7 +171,6 @@ export default {
                     pageSize: 100,
                 }
             }).then(res => {
-                console.log("获取向导分类成功：", res);
                 if (res) {
                     this.tagArray = res.records.map(item => {
                         return {
@@ -172,7 +178,6 @@ export default {
                             value: item.wizardTypeId
                         }
                     });
-                    console.log('转换后的tagArray:', this.tagArray);
                     // 获取向导详情
                     this.getGuideInfo();
                 }
@@ -182,14 +187,12 @@ export default {
         },
 
         // 获取向导详情
-        getGuideInfo() { 
+        getGuideInfo() {
             let guideId = this.userInfo.guideId;
-            console.log('向导id：', guideId);
             this.$http({
                 url: '/guide/' + guideId,
                 method: 'GET',
-            }).then(res => { 
-                console.log("获取向导详情成功：", res);
+            }).then(res => {
                 if (res) {
                     this.fillFormData(res);
                 }
@@ -202,6 +205,7 @@ export default {
         fillFormData(data) {
             this.formInfo = {
                 ...this.formInfo,
+                userId: data.userId || '',
                 avatarUrl: data.img || '',
                 userName: data.wizardName || '',
                 sex: data.sex !== undefined ? data.sex : 0,
@@ -211,18 +215,25 @@ export default {
                 introduction: data.description || '',
                 albumImages: data.backgroundImgs ? data.backgroundImgs.split(',') : []
             };
-            
-            // 设置生日日期（如果需要）
+
             if (data.age) {
                 const currentYear = new Date().getFullYear();
                 const birthYear = currentYear - data.age;
                 this.formInfo.birthday = `${birthYear}-01-01`; // 默认设置为年初
             }
-            
-            // 设置向导标签
+
+            // 清空之前的选择
+            this.selectedTags = [];
             if (data.wizardType && this.tagArray.length > 0) {
-                const tagIndex = this.tagArray.findIndex(tag => tag.value === data.wizardType);
-                this.formInfo.tagIndex = tagIndex >= 0 ? tagIndex : 0;
+                const savedTagIds = data.wizardType.toString().split(',').map(id => parseInt(id));
+
+                // 根据ID找到对应的索引并选中
+                savedTagIds.forEach(tagId => {
+                    const tagIndex = this.tagArray.findIndex(tag => tag.value === tagId);
+                    if (tagIndex >= 0) {
+                        this.selectedTags.push(tagIndex);
+                    }
+                });
             }
         },
 
@@ -234,11 +245,9 @@ export default {
         },
 
         handleAvatarUpload(file, res) {
-            console.log('头像上传成功:', res);
             this.formInfo.avatarUrl = res.data.originUrl;
         },
         handleAlbumUpload(res) {
-            console.log('相册上传成功:', res);
             const imageUrl = res.data.originUrl;
             if (imageUrl) {
                 this.formInfo.albumImages.push(imageUrl);
@@ -256,9 +265,6 @@ export default {
             const currentYear = new Date().getFullYear();
             this.formInfo.age = currentYear - birthYear;
         },
-        bindTagChange(e) {
-            this.formInfo.tagIndex = e.detail.value;
-        },
         submit() {
             if (!this.isFormValid) {
                 uni.showToast({
@@ -267,19 +273,20 @@ export default {
                 });
                 return;
             }
-            
+
             // 构造提交数据
             const submitData = {
-                id: this.userInfo.id,// 用户id
-                img: this.formInfo.avatarUrl, // 头像
-                wizardName: this.formInfo.userName, // 姓名
-                sex: this.formInfo.sex, // 性别
-                age: this.formInfo.age, // 年龄
-                height: this.formInfo.height, // 身高
-                weight: this.formInfo.weight, // 体重
-                description: this.formInfo.introduction,// 简介
-                wizardType: this.tagArray[this.formInfo.tagIndex].value,// 向导标签
-                backgroundImgs: this.formInfo.albumImages.join(','),// 相册图片
+                userId: this.formInfo.userId,
+                // id: this.userInfo.id,
+                img: this.formInfo.avatarUrl,
+                wizardName: this.formInfo.userName,
+                sex: this.formInfo.sex,
+                age: this.formInfo.age,
+                height: this.formInfo.height,
+                weight: this.formInfo.weight,
+                description: this.formInfo.introduction,
+                wizardType: this.selectedTags.map(index => this.tagArray[index].value).join(','),
+                backgroundImgs: this.formInfo.albumImages.join(','),
             };
 
             this.$http({
@@ -287,15 +294,14 @@ export default {
                 data: submitData,
                 method: 'POST'
             }).then(res => {
-                console.log(res);
                 if (res) {
                     uni.showToast({
                         title: '提交成功',
                         icon: 'success'
                     });
 
-                   setTimeout(() => {
-                        uni.navigateBack({delta: 1,});
+                    setTimeout(() => {
+                        uni.navigateBack({ delta: 1, });
                     }, 1000);
                 } else {
                     uni.showToast({
@@ -478,5 +484,38 @@ export default {
     display: flex;
     flex-direction: row;
     align-items: start !important;
+}
+
+.selected-tag {
+    font-size: 32rpx;
+    color: #333;
+}
+
+/* 向导标签样式 */
+.tags-container {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.tags-wrapper {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20rpx;
+    padding: 10rpx 0;
+    margin-top: 20rpx;
+}
+
+.tag-item {
+    padding: 10rpx 20rpx;
+    background-color: #f5f5f5;
+    border-radius: 30rpx;
+    font-size: 26rpx;
+    color: #666;
+}
+
+.tag-item.selected {
+    background-color: #333;
+    color: #fff;
 }
 </style>

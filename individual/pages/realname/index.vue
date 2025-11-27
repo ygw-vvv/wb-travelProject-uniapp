@@ -55,6 +55,7 @@
 
 <script>
 import imageUpload from '@/components/image-upload/image-upload.vue';
+import { computed } from 'vue';
 
 export default {
     components: {
@@ -68,6 +69,14 @@ export default {
             backImageUrl: ''   // 存储上传后的国徽面图片 URL
         };
     },
+
+    computed: {
+        // 检查是否所有信息都已填写
+       userInfo(){
+        return this.userStore.userInfo;
+       }
+    },
+
     methods: {
         // 处理正面上传成功
         handleFrontSuccess(file, res) {
@@ -121,7 +130,7 @@ export default {
                 return;
             }
             let data = {
-                userId: '12345',
+                userId: this.userInfo.id,
                 userRealName: this.name,
                 idNumber: this.idCard,
                 idCardFont: this.frontImageUrl,

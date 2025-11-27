@@ -281,6 +281,7 @@ export default {
 
 		},
 		handleGroupMessage(msg) {
+			console.log("handleGroupMessage", msg);
 			// 标记这条消息是不是自己发的
 			msg.selfSend = msg.sendId == this.userStore.userInfo.id;
 			let chatInfo = {
@@ -312,6 +313,8 @@ export default {
 			}
 			// 新增群
 			if (msg.type == enums.MESSAGE_TYPE.GROUP_NEW) {
+				console.log("新增群", JSON.parse(msg.content));
+				
 				this.groupStore.addGroup(JSON.parse(msg.content));
 				return;
 			}
