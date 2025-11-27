@@ -1,38 +1,47 @@
 <template>
 	<view class="page chat-box" id="chatBox">
+
+
+		<!-- 在合适的位置添加切换按钮 -->
+		<view v-if="orderDetail" class="toggle-order-card" @click="toggleOrderCard">
+			<text>{{ showOrderCard ? '收起订单' : '展开订单' }}</text>
+		</view>
+
+		<!-- 修改原有的订单卡片显示逻辑 -->
+		<view v-if="orderDetail && showOrderCard" class="chat-main-card">
+			<view class="chat-order-info">
+				<view class="chat-order-info-item">订单号：{{ orderDetail.orderNo }}</view>
+				<view class="chat-order-info-item">订单金额：{{ (orderDetail.price / 100).toFixed(2) }}</view>
+				<view class="chat-order-info-item">出发时间：{{
+					$date.formatDateTime(orderDetail.departTime).substr(0, 10)
+				}}</view>
+				<view class="chat-order-info-item">目的地：{{ orderDetail.destination }}</view>
+			</view>
+			<view class="chat-contact-phone">
+				<view v-if="orderDetail.userPhone" class="chat-contact-phone-item"
+					@click="copyPhone(orderDetail.userPhone)">客户电话
+				</view>
+				<view v-if="orderDetail.wizardPhone" class="chat-contact-phone-item"
+					@click="copyPhone(orderDetail.wizardPhone)">向导电话
+				</view>
+				<view v-if="orderDetail.customerPhone" class="chat-contact-phone-item"
+					@click="copyPhone(orderDetail.customerPhone)">客服电话
+				</view>
+			</view>
+		</view>
+
+
 		<!-- <nav-bar back more @more="onShowMore">{{ title }}</nav-bar> -->
 		<view class="chat-main-box" :style="{ height: chatMainHeight + 'px' }">
 			<view class="chat-message" @click="switchChatTabBox('none')">
 				<scroll-view class="scroll-box" scroll-y="true" upper-threshold="200" @scrolltoupper="onScrollToTop"
 					@scroll="onScroll" :scroll-into-view="'chat-item-' + scrollMsgIdx" :scroll-top="scrollTop">
-					<view v-if="orderDetail" class="chat-main-card">
-						<view class="chat-order-info">
-							<view class="chat-order-info-item">订单号：{{ orderDetail.orderNo }}</view>
-							<view class="chat-order-info-item">订单金额：{{ (orderDetail.price / 100).toFixed(2) }}</view>
-							<view class="chat-order-info-item">出发时间：{{
-								$date.formatDateTime(orderDetail.departTime).substr(0, 10)
-							}}
-							</view>
-							<view class="chat-order-info-item">目的地：{{ orderDetail.destination }}</view>
-						</view>
-						<view class="chat-contact-phone">
-							<view v-if="orderDetail.userPhone" class="chat-contact-phone-item"
-								@click="copyPhone(orderDetail.userPhone)">客户电话
-							</view>
-							<view v-if="orderDetail.wizardPhone" class="chat-contact-phone-item"
-								@click="copyPhone(orderDetail.wizardPhone)">向导电话
-							</view>
-							<view v-if="orderDetail.customerPhone" class="chat-contact-phone-item"
-								@click="copyPhone(orderDetail.customerPhone)">客服电话
-							</view>
-						</view>
-					</view>
 
 
 
 
 
-					<view v-if="chat" class="chat-wrap" style="margin-top: 130px;padding: 20rpx;">
+					<view v-if="chat" class="chat-wrap" style="padding: 20rpx;">
 						<view v-for="(msgInfo, idx) in chat.messages" :key="idx">
 							<chat-message-item :ref="'message' + msgInfo.id" v-if="idx >= showMinIdx"
 								:headImage="headImage(msgInfo)" @call="onRtCall(msgInfo)" :showName="showName(msgInfo)"
@@ -62,8 +71,8 @@
 				</scroll-view>
 			</view>
 			<view class="send-bar">
-				<view v-if="!showRecord" class="iconfont icon-voice-circle" @click="onRecorderInput()"></view>
-				<view v-else class="iconfont icon-keyboard" @click="onKeyboardInput()"></view>
+				<!-- <view v-if="!showRecord" class="iconfont icon-voice-circle" @click="onRecorderInput()"></view>
+				<view v-else class="iconfont icon-keyboard" @click="onKeyboardInput()"></view> -->
 				<chat-record v-if="showRecord" class="chat-record" @send="onSendRecord"></chat-record>
 				<view v-else class="send-text">
 					<editor id="editor" class="send-text-area" :placeholder="isReceipt ? '[回执消息]' : ''"
@@ -72,7 +81,7 @@
 					</editor>
 				</view>
 				<view v-if="chat && chat.type == 'GROUP'" class="iconfont icon-at" @click="openAtBox()"></view>
-				<view class="iconfont icon-icon_emoji" @click="onShowEmoChatTab()"></view>
+				<!-- <view class="iconfont icon-icon_emoji" @click="onShowEmoChatTab()"></view> -->
 				<view v-if="isEmpty" class="iconfont icon-add" @click="onShowToolsChatTab()">
 				</view>
 				<button v-if="!isEmpty || atUserIds.length" class="btn-send" type="primary"
@@ -137,11 +146,13 @@
 						<view class="tool-icon iconfont icon-success"></view>
 						<view class="tool-name">结束订单</view>
 					</view>
-					<view class="chat-tools-item" v-if="isWizardOfOrder && !isFarePaid && !isOrderFinished" @click="onRequestTaxiFee()">
+					<view class="chat-tools-item" v-if="isWizardOfOrder && !isFarePaid && !isOrderFinished"
+						@click="onRequestTaxiFee()">
 						<view class="tool-icon iconfont icon-success"></view>
 						<view class="tool-name">发起车费</view>
 					</view>
-					<view class="chat-tools-item" v-if="isOwnerOfOrder && !isOrderFinished" @click="onExtendServiceQuick()">
+					<view class="chat-tools-item" v-if="isOwnerOfOrder && !isOrderFinished"
+						@click="onExtendServiceQuick()">
 						<view class="tool-icon iconfont icon-success"></view>
 						<view class="tool-name">续费</view>
 					</view>
@@ -289,11 +300,16 @@ export default {
 			taxiFeeReason: '',
 			extendHoursInput: '',
 			type: 'center',
-			popupOrderStatusText: '订单未完成'
+			popupOrderStatusText: '订单未完成',
+			showOrderCard: true,
 		}
 	},
 	components: { OrderPayPopup },
 	methods: {
+		toggleOrderCard() {
+			this.showOrderCard = !this.showOrderCard;
+		},
+
 		// 关闭弹窗
 		dialogClose() {
 			this.toggle('none');
@@ -411,7 +427,7 @@ export default {
 			}).then(() => {
 				this.loadOrderCard(this.group);
 			}).catch((e) => {
-				uni.showToast({ title: e.msg ||'操作失败', icon: 'none' });
+				uni.showToast({ title: e.msg || '操作失败', icon: 'none' });
 			});
 		},
 		onPayExtendService(card) {
@@ -558,10 +574,10 @@ export default {
 				method: 'POST',
 				data: { orderOn: orderNo }
 			}).then((res) => {
-				localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
+				// localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
 				// uni.showToast({ title: '已报警', icon: 'success' });
 				uni.makePhoneCall({
-					phoneNumber: res.data.wizardPhone,
+					phoneNumber: res.emergencyNumber,
 					success: function () {
 						// uni.showToast({ title: '已拨打电话', icon: 'success' });
 					}
@@ -595,7 +611,6 @@ export default {
 				data: { orderOn: orderNo }
 			}).then(() => {
 				localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
-				// uni.showToast({ title: '订单信息已发送', icon: 'success' });
 			});
 		},
 		onCancelOrder() {
@@ -1557,7 +1572,7 @@ export default {
 							if (data.orderNo === orderNo && data.status === 'PAID') {
 								return true;
 							}
-						} catch (e) {}
+						} catch (e) { }
 					}
 				}
 				return false;
@@ -2156,5 +2171,17 @@ export default {
 .btn-ok {
 	background: #333;
 	color: #fff;
+}
+
+.toggle-order-card {
+	position: fixed;
+	top: 20rpx;
+	right: 30rpx;
+	z-index: 101;
+	background-color: #333;
+	color: white;
+	padding: 10rpx 20rpx;
+	border-radius: 20rpx;
+	font-size: 24rpx;
 }
 </style>

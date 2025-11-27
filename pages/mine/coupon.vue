@@ -27,14 +27,14 @@
                                 <view class="coupon-content-left-top">
                                     <view class="coupon-price" v-if="item.discountRate">{{ `${item.discountRate}折` }}
                                     </view>
-                                    <view class="coupon-price" v-else>{{ `￥${item.discountAmount}` }}</view>
+                                    <view class="coupon-price" v-else>{{ `￥${item.discountAmount / 100}` }}</view>
 
                                     <view class="coupon-desc">满{{ item.minAmount }}可用</view>
                                 </view>
                             </view>
                             <view class="coupon-content-right">
                                 <view class="coupon-name">{{ item.name }}</view>
-                                <view class="coupon-tag">仅限车费使用</view>
+                                <view class="coupon-tag">{{ item.useScene === 1 ? '仅限下单使用' : '通用优惠券' }}</view>
                                 <view class="coupon-time" v-if="item.validityDays">{{ item.validityDays }}天</view>
                                 <view class="coupon-time" v-else>有效期至{{
                                     formatCouponTime(item.validityStart).substring(0, 10) }} - {{
@@ -70,13 +70,13 @@
                                 <view class="coupon-content-left-top">
                                     <view class="coupon-price" v-if="item.discountRate">{{ `${item.discountRate}折` }}
                                     </view>
-                                    <view class="coupon-price" v-else>{{ `￥${item.discountAmount}` }}</view>
-                                    <view class="coupon-desc">满{{ item.fullPrice }}可用</view>
+                                    <view class="coupon-price" v-else>{{ `￥${item.discountAmount / 100}` }}</view>
+                                    <view class="coupon-desc">满{{ item.minAmount/100 }}可用</view>
                                 </view>
                             </view>
                             <view class="coupon-content-right">
                                 <view class="coupon-name">{{ item.couponName }}</view>
-                                <view class="coupon-tag">仅限车费使用</view>
+                                <view class="coupon-tag">{{ item.useScene === 1 ? '仅限下单使用' : '通用优惠券' }}</view>
                                 <view class="coupon-time" v-if="item.validityDays">{{ item.validityDays }}天</view>
                                 <view class="coupon-time" v-else>有效期至{{
                                     formatCouponTime(item.validityStart).substring(0, 10) }} - {{
@@ -251,12 +251,27 @@ export default {
                 }
             }).then(res => {
                 uni.hideLoading()
+                if (res.code === 200) {
+                    uni.showToast({
+                        title: '领取成功',
+                        icon: 'success',
+                        duration: 1000
+                    });
+                    setTimeout(() => {
+                        this.loadData(true);
+                    }, 500);
+                } else {
+                    uni.showToast({
+                        title: res.msg || '领取失败',
+                        icon: 'none'
+                    });
+                }
+            }).catch(error => {
+                uni.hideLoading()
                 uni.showToast({
-                    title: '领取成功',
-                    icon: 'success',
-                    duration: 1000
+                    title: '领取失败',
+                    icon: 'none'
                 });
-                this.loadData();
             })
         },
 
@@ -390,7 +405,7 @@ export default {
 
 .coupon-price {
     color: #EB545E;
-    font-size: 48rpx;
+    font-size: 35rpx;
     font-weight: bold;
 }
 
@@ -455,7 +470,7 @@ export default {
     height: 190rpx;
 }
 
-.use-btn{
+.use-btn {
     position: absolute;
     right: 100rpx;
     top: 120rpx;

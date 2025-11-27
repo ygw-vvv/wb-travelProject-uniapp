@@ -20,14 +20,14 @@
 					<text class="label">预约日期</text>
 					<text class="value">{{ formatOrderTime(orderDetail.scheduledDate) || '暂无' }}</text>
 				</view>
-				<view class="detail-item">
+				<!-- <view class="detail-item">
 					<text class="label">车费</text>
-					<text class="value">¥{{ orderDetail.fare/100 || '' }}</text>
+					<text class="value">¥{{ orderDetail.fare / 100 || '' }}</text>
 				</view>
 				<view class="detail-item">
 					<text class="label">保险</text>
 					<text class="value">¥{{ orderDetail.insuranceFee || '' }}</text>
-				</view>
+				</view> -->
 				<view class="detail-item">
 					<text class="label">预约项目</text>
 					<view class="project-grid">
@@ -36,6 +36,13 @@
 						</view>
 					</view>
 				</view>
+
+				<view class="order-info order-btn" @click.stop="enterGroupChat(orderDetail)">
+					<view class="" style="margin: 0 auto;">
+						进入群聊
+					</view>
+				</view>
+
 			</view>
 		</view>
 
@@ -175,39 +182,7 @@ export default {
 				fee: 253,
 				insurancePrice: 60,
 				projects: [],
-				orderPerson: [
-					{
-						title: '向导详情',
-						avatar: 'https://img0.baidu.com/it/u=1560960969,3326567470&fm=253&app=138&f=JPEG?w=500&h=500',
-						name: '王小二',
-						age: 30,
-						height: 168,
-						weight: 60,
-						level: '五级美食向导',
-						phone: '14725883699'
-					},
-					{
-						title: '客户信息',
-						avatar: 'https://img0.baidu.com/it/u=1449549814,1846269992&fm=253&app=138&f=JPEG?w=500&h=500',
-						name: '王小三',
-						age: 30,
-						height: 168,
-						weight: 60,
-						level: '五级美食向导',
-						phone: '14725883699'
-					},
-
-					{
-						title: '客户信息',
-						avatar: 'https://gips0.baidu.com/it/u=3999788896,1392998945&fm=3074&app=3074&f=PNG?w=2048&h=2048',
-						name: '王小四',
-						age: 30,
-						height: 168,
-						weight: 60,
-						level: '五级美食向导',
-						phone: '14725883699'
-					},
-				]
+				orderPerson: []
 			},
 			orderNo: '',
 			status: "",
@@ -225,6 +200,56 @@ export default {
 		this.getOrderDetail();
 	},
 	methods: {
+		enterGroupChat(order) {
+			if (!order || !order.orderNo) {
+				uni.showToast({
+					title: '订单号缺失',
+					icon: 'none'
+				});
+				return;
+			}
+			const orderNo = order.orderNo;
+			const groupName = '订单-' + orderNo;
+			let group = null;
+			if (this.groupStore && Array.isArray(this.groupStore.groups)) {
+				group = this.groupStore.groups.find(g => (g.showGroupName === groupName || g.name === groupName) && !g.quit);
+			}
+			const openChatWithGroup = (grp) => {
+				const chat = {
+					type: 'GROUP',
+					targetId: grp.id,
+					showName: grp.showGroupName || grp.name,
+					headImage: grp.headImageThumb,
+					isDnd: grp.isDnd
+				};
+				this.chatStore.openChat(chat);
+				const chatIdx = this.chatStore.findChatIdx(chat);
+				uni.navigateTo({
+					url: '/pages/chat/chat-box?chatIdx=' + chatIdx
+				});
+			};
+			if (group) {
+				openChatWithGroup(group);
+			} else if (this.groupStore && typeof this.groupStore.loadGroup === 'function') {
+				this.groupStore.loadGroup().then(() => {
+					const fresh = this.groupStore.groups.find(g => (g.showGroupName === groupName || g.name === groupName) && !g.quit);
+					if (fresh) {
+						openChatWithGroup(fresh);
+					} else {
+						uni.showToast({
+							title: '群聊未找到',
+							icon: 'none'
+						});
+					}
+				});
+			} else {
+				uni.showToast({
+					title: '群聊未找到',
+					icon: 'none'
+				});
+			}
+		},
+
 		// 获取订单详情
 		getOrderDetail() {
 			uni.showLoading({
@@ -348,10 +373,6 @@ export default {
 
 }
 
-.order-details {
-	padding: 0 30rpx;
-}
-
 .order-header {
 	font-size: 32rpx;
 	font-weight: 500;
@@ -391,6 +412,7 @@ export default {
 	justify-content: space-between;
 	align-items: center;
 	margin-bottom: 20rpx;
+	padding: 30rpx 0;
 }
 
 .label {
@@ -566,5 +588,26 @@ export default {
 .status-cancelled {
 	background-color: #EEEEEE;
 	color: #333333;
+}
+
+.order-info {
+	display: flex;
+	margin-bottom: 10rpx;
+	padding: 0 13rpx;
+	gap: 20rpx;
+
+}
+
+.order-btn {
+	background-color: #14AD79;
+	color: #fff;
+	font-size: 24rpx;
+	font-weight: bold;
+	border-radius: 0 0 20rpx 20rpx;
+	line-height: 70rpx;
+	/* width: 691rpx; */
+	height: 70rpx;
+	text-align: center;
+	margin-top: 20rpx;
 }
 </style>

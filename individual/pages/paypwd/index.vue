@@ -1,8 +1,5 @@
 <template>
-  <view class="page">
-    <view class="header">
-      <view class="title">设置支付密码</view>
-    </view>
+  <view class="pdw-page">
 
     <view class="section" v-if="userInfo.hasPayPassword && step === 1">
       <text class="label">请输入原密码</text>
@@ -104,7 +101,7 @@ export default {
 </script>
 
 <style scoped>
-.page {
+.pdw-page {
   min-height: 100vh;
   background: #fff;
   padding: 20px;

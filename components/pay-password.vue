@@ -8,14 +8,11 @@
         </view>
       </view>
     </view>
-    <pay-keyboard @input="onKeyboardInput" @delete="onDelete" @confirm="onConfirm" />
   </view>
 </template>
 
 <script>
-import PayKeyboard from './pay-keyboard.vue'
 export default {
-  components: { PayKeyboard },
   props: {
     modelValue: { type: String, default: '' },
     isPassword: { type: Boolean, default: true } // 是否显示为密码（加密）
@@ -31,6 +28,16 @@ export default {
       return this.modelValue.split('').slice(0, 6)
     }
   },
+  watch: {
+    modelValue(newVal) {
+      // 当输入满6位时自动触发确认事件
+      if (newVal.length === 6) {
+        this.$nextTick(() => {
+          this.$emit('confirm', newVal)
+        })
+      }
+    }
+  },
   methods: {
     onInput(e, index) {
       const value = e.detail.value
@@ -42,38 +49,15 @@ export default {
       // 更新值
       const newValue = this.modelValue.split('')
       newValue[index] = value
-      this.$emit('update:modelValue', newValue.join('').slice(0, 6))
-    },
+      const finalValue = newValue.join('').slice(0, 6)
+      this.$emit('update:modelValue', finalValue)
 
-    onKeyboardInput(n) {
-      // 通过键盘输入数字
-      if (this.modelValue.length >= 6) return
-
-      const newValue = this.modelValue + n
-      this.$emit('update:modelValue', newValue)
-
-      // 聚焦到下一个输入框
-      if (this.focusIndex < 5) {
-        this.focusIndex = this.focusIndex + 1
+      // 如果输入的是第6位，自动触发确认
+      if (finalValue.length === 6) {
+        this.$nextTick(() => {
+          this.$emit('confirm', finalValue)
+        })
       }
-    },
-
-    onDelete() {
-      // 删除当前聚焦输入框的值
-      if (this.modelValue.length > 0) {
-        const newValue = this.modelValue.split('')
-        newValue[this.focusIndex] = ''
-        this.$emit('update:modelValue', newValue.join(''))
-      }
-
-      // 聚焦到上一个输入框
-      if (this.focusIndex > 0) {
-        this.focusIndex = this.focusIndex - 1
-      }
-    },
-
-    onConfirm() {
-      if (this.modelValue.length === 6) this.$emit('confirm', this.modelValue)
     }
   }
 }
@@ -81,27 +65,21 @@ export default {
 
 <style scoped>
 .container {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  top: 0;
+  position: relative;
   background: #fff;
-  z-index: 9999;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   padding: 20px;
   box-sizing: border-box;
+  margin: 50% 0;
 }
 
 .input-section {
-  flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  margin-top: -100px; /* 向上偏移，使输入框位于页面中间偏上位置 */
 }
 
 .boxes {

@@ -1,10 +1,10 @@
 <template>
     <view class="all-evaluate-page">
         <!-- 搜索栏 -->
-        <view class="search-wrap">
+        <!-- <view class="search-wrap">
             <image src="/static/icon/search.png" class="search-icon" mode="aspectFill" />
             <input class="search-input" placeholder="搜索评论关键词" v-model="searchKeyword" @confirm="searchComments" />
-        </view>
+        </view> -->
 
         <!-- 标题 & 数量 -->
         <view class="title-row">

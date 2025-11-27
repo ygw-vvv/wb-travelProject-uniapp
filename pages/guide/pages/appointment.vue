@@ -1,16 +1,5 @@
 <template>
 	<view class="appointment-page">
-		<!-- 页面标题 -->
-		<!-- <view class="fixed-title">
-      返回按钮
-      <view class="back-btn" @click="navigateBack">
-        <image src="/static/icon/back.png" mode="aspectFill" class="back-icon"></image>
-      </view>
-
-      <view class="title">
-        预约下单
-      </view>
-    </view> -->
 
 		<!-- 用户信息 -->
 		<view class="user-info">
@@ -63,7 +52,7 @@
 			<text class="label">已预约时段</text>
 			<view class="project-grid" style="justify-content: flex-end;">
 				<view v-if="occupiedHourRanges.length === 0" class="tag">当天暂无占用</view>
-				<view v-else>
+				<view v-else class="tag-box">
 					<view v-for="(t, idx) in occupiedHourRanges" :key="idx" class="project-btn" style="margin: 0 8rpx;">
 						{{ t }}
 					</view>
@@ -104,7 +93,7 @@
 		<!-- 优惠券 -->
 		<view class="form-item" @click="goTocoupon">
 			<text class="label">优惠券</text>
-			<text class="price">{{ couponDiscount ? '-' + couponDiscount/100 + '￥' : '无' }}</text>
+			<text class="price">{{ couponDiscount ? '-' + couponDiscount / 100 + '￥' : '无' }}</text>
 		</view>
 
 		<!-- 总价与支付按钮 -->
@@ -113,10 +102,12 @@
 			<view class="pay-btn" @click="onPay">去支付</view>
 		</view>
 
-        <order-pay-popup ref="orderPay" :order-type="'SERVICE'" :amount="totalPrice || orderDetail.price" :balance="userBalance" :has-pay-password="userInfo.hasPayPassword" @paid="onPaid" />
+		<order-pay-popup ref="orderPay" :order-type="'SERVICE'" :amount="totalPrice || orderDetail.price"
+			:balance="userBalance" :has-pay-password="userSelf.hasPayPassword" @paid="onPaid" />
 
 
-        <coupon-selector ref="couponSelector" :coupons="availableCoupons" :selected-id="selectedCouponId" @confirm="onCouponSelected" />
+		<coupon-selector ref="couponSelector" :coupons="availableCoupons" :selected-id="selectedCouponId"
+			@confirm="onCouponSelected" />
 	</view>
 </template>
 
@@ -125,11 +116,12 @@ import { formatDateTime } from '@/common/date.js';
 import OrderPayPopup from '@/components/order-pay-popup/order-pay-popup.vue'
 import CouponSelector from '@/components/coupon-selector/coupon-selector.vue'
 export default {
-    components: { OrderPayPopup, CouponSelector },
+	components: { OrderPayPopup, CouponSelector },
 	data() {
 		return {
 			mapSelectorVisible: false,
 			userInfo: {},
+			userSelf: {},
 			destination: '',
 			phone: '14725883699',
 			selectedDate: '', // 当前选择的日期
@@ -148,22 +140,22 @@ export default {
 			destLng: '',
 			totalPrice: '',
 			serviceId: '',
-            userBalance: 0,
-            orderOn: '', // 订单编号
-            orderId: '', // 订单ID
-            orderNo: '', // 订单编号(获取回显数据用)
-            orderDetail: {}, // 订单详情数据
-            availableCoupons: [], // 可用优惠券列表
-            selectedCouponId: null, // 选中的优惠券ID
-            selectedCoupon: null, // 选中的优惠券对象
-            tempSelectedCouponId: null, // 临时选中的优惠券ID（用于取消操作）
-            couponDiscount: 0, // 优惠券折扣金额
-            couponDiscountRate: 0,//优惠券折扣率
-            occupiedHourRanges: [],
-            occupiedHours: [],
-            selectedDateStr: ''
-            }
-        },
+			userBalance: 0,
+			orderOn: '', // 订单编号
+			orderId: '', // 订单ID
+			orderNo: '', // 订单编号(获取回显数据用)
+			orderDetail: {}, // 订单详情数据
+			availableCoupons: [], // 可用优惠券列表
+			selectedCouponId: null, // 选中的优惠券ID
+			selectedCoupon: null, // 选中的优惠券对象
+			tempSelectedCouponId: null, // 临时选中的优惠券ID（用于取消操作）
+			couponDiscount: 0, // 优惠券折扣金额
+			couponDiscountRate: 0,//优惠券折扣率
+			occupiedHourRanges: [],
+			occupiedHours: [],
+			selectedDateStr: ''
+		}
+	},
 	onLoad(option) {
 		console.log(option, 'dadadadadada');
 		if (option.orderNo) {
@@ -175,8 +167,24 @@ export default {
 			this.orderNo = option.orderNo;
 			this.initPageData();
 		}
-
 	},
+
+	onShow() {
+		this.$http({
+			url: '/user/self',
+			method: 'GET',
+		}).then(res => {
+			console.log('用户信息', res);
+			this.userSelf = res || {};
+		}).catch(err => {
+			console.error('获取用户信息失败:', err);
+			uni.showToast({
+				title: '获取用户信息失败',
+				icon: 'none'
+			});
+		});
+	},
+
 	mounted() {
 		const now = new Date();
 		this.minDate = now.toISOString().split('T')[0];
@@ -184,11 +192,7 @@ export default {
 		this.fetchOccupiedHours(this.selectedDateStr);
 	},
 
-	computed: {
-		userInfo() {
-			return this.userStore.userInfo
-		}
-	},
+	computed: {},
 
 	methods: {
 		// 初始化页面数据
@@ -347,72 +351,72 @@ export default {
 			this.duration++;
 			this.getPrice(this.destLat, this.destLng, this.duration);
 		},
-			onDateChange(e) {
-				if (e.detail && e.detail.date) {
-					this.selectedDate = e.detail.date;
-				} else if (e.detail && typeof e.detail === 'string') {
-					this.selectedDate = e.detail;
-				} else if (e instanceof Date) {
-					this.selectedDate = e;
-				}
-				console.log('选择的日期时间:', this.selectedDate);
-				const d = this.ensureDate(this.selectedDate);
-				if (d) {
-					const rounded = new Date(d);
-					rounded.setMinutes(0, 0, 0);
-					this.selectedDate = rounded;
-					this.selectedDateStr = this.formatDateOnly(rounded);
-					this.fetchOccupiedHours(this.selectedDateStr);
-				}
-			},
+		onDateChange(e) {
+			if (e.detail && e.detail.date) {
+				this.selectedDate = e.detail.date;
+			} else if (e.detail && typeof e.detail === 'string') {
+				this.selectedDate = e.detail;
+			} else if (e instanceof Date) {
+				this.selectedDate = e;
+			}
+			console.log('选择的日期时间:', this.selectedDate);
+			const d = this.ensureDate(this.selectedDate);
+			if (d) {
+				const rounded = new Date(d);
+				rounded.setMinutes(0, 0, 0);
+				this.selectedDate = rounded;
+				this.selectedDateStr = this.formatDateOnly(rounded);
+				this.fetchOccupiedHours(this.selectedDateStr);
+			}
+		},
 
-			formatDateOnly(date) {
-				const d = this.ensureDate(date);
-				if (!d) return '';
-				const y = d.getFullYear();
-				const m = (d.getMonth() + 1).toString().padStart(2, '0');
-				const day = d.getDate().toString().padStart(2, '0');
-				return `${y}-${m}-${day}`;
-			},
-			ensureDate(val) {
-				if (!val) return null;
-				if (val instanceof Date) return val;
-				try {
-					return new Date(val);
-				} catch (e) {
-					return null;
-				}
-			},
+		formatDateOnly(date) {
+			const d = this.ensureDate(date);
+			if (!d) return '';
+			const y = d.getFullYear();
+			const m = (d.getMonth() + 1).toString().padStart(2, '0');
+			const day = d.getDate().toString().padStart(2, '0');
+			return `${y}-${m}-${day}`;
+		},
+		ensureDate(val) {
+			if (!val) return null;
+			if (val instanceof Date) return val;
+			try {
+				return new Date(val);
+			} catch (e) {
+				return null;
+			}
+		},
 
-			fetchOccupiedHours(dateStr) {
-				if (!this.guideId || !dateStr) return;
-				this.$http({
-					url: `/guide/${this.guideId}/occupied`,
-					method: 'GET',
-					data: { date: dateStr }
-				}).then(res => {
-					let arr = [];
-					if (Array.isArray(res)) arr = res;
-					else if (Array.isArray(res?.rows)) arr = res.rows;
-					this.occupiedHourRanges = arr || [];
-					this.occupiedHours = (arr || []).map(s => parseInt(String(s).substring(0,2))).filter(h => !isNaN(h));
-				}).catch(() => {
-					this.occupiedHourRanges = [];
-					this.occupiedHours = [];
-				});
-			},
+		fetchOccupiedHours(dateStr) {
+			if (!this.guideId || !dateStr) return;
+			this.$http({
+				url: `/guide/${this.guideId}/occupied`,
+				method: 'GET',
+				data: { date: dateStr }
+			}).then(res => {
+				let arr = [];
+				if (Array.isArray(res)) arr = res;
+				else if (Array.isArray(res?.rows)) arr = res.rows;
+				this.occupiedHourRanges = arr || [];
+				this.occupiedHours = (arr || []).map(s => parseInt(String(s).substring(0, 2))).filter(h => !isNaN(h));
+			}).catch(() => {
+				this.occupiedHourRanges = [];
+				this.occupiedHours = [];
+			});
+		},
 
-			isConflictWithSelected(startDate, hours) {
-				const d = this.ensureDate(startDate);
-				if (!d) return false;
-				const startHour = d.getHours();
-				for (let i = 0; i < (hours || 0); i++) {
-					if (this.occupiedHours.includes(startHour + i)) {
-						return true;
-					}
+		isConflictWithSelected(startDate, hours) {
+			const d = this.ensureDate(startDate);
+			if (!d) return false;
+			const startHour = d.getHours();
+			for (let i = 0; i < (hours || 0); i++) {
+				if (this.occupiedHours.includes(startHour + i)) {
+					return true;
 				}
-				return false;
-			},
+			}
+			return false;
+		},
 
 		// 选择项目
 		selectProject(item, index) {
@@ -455,32 +459,32 @@ export default {
 
 		// 获取用户余额
 		getUserBalance() {
-			this.userBalance = this.userStore.userInfo.balance || 0;
+			this.userBalance = this.userSelf.balance || 0;
 		},
 
-        // 打开选择支付方式弹窗
-        showPayMethodSelector(orderOn) {
-            this.orderOn = orderOn;
-            // 获取用户余额
-            this.getUserBalance();
-            // 显示支付方式选择弹窗
-            this.$refs.orderPay.open(orderOn);
-        },
+		// 打开选择支付方式弹窗
+		showPayMethodSelector(orderOn) {
+			this.orderOn = orderOn;
+			// 获取用户余额
+			this.getUserBalance();
+			// 显示支付方式选择弹窗
+			this.$refs.orderPay.open(orderOn);
+		},
 
 		onPay() {
-				if (this.orderNo) {
-					this.showPayMethodSelector(this.orderNo);
-					return;
-				}
+			if (this.orderNo) {
+				this.showPayMethodSelector(this.orderNo);
+				return;
+			}
 
-				if (!this.selectedDate) {
-					uni.showToast({ title: '请选择预约日期时间', icon: 'none' });
-					return;
-				}
-				if (this.isConflictWithSelected(this.selectedDate, this.duration)) {
-					uni.showToast({ title: '所选时段含已预约小时，请调整时间', icon: 'none' });
-					return;
-				}
+			if (!this.selectedDate) {
+				uni.showToast({ title: '请选择预约日期时间', icon: 'none' });
+				return;
+			}
+			if (this.isConflictWithSelected(this.selectedDate, this.duration)) {
+				uni.showToast({ title: '所选时段含已预约小时，请调整时间', icon: 'none' });
+				return;
+			}
 
 			uni.showLoading({
 				title: '正在创建订单...'
@@ -496,43 +500,43 @@ export default {
 			}
 
 			// 创建订单
-            this.$http({
-                url: "/order/create",
-                method: "POST",
-                data: {
-                    guideId: this.guideId, // 向导ID
-                    phone: this.phone, // 客户联系电话
-                    destination: this.destination, // 目的地
-                    scheduledDate: formattedScheduledDate,// 预约日期
-                    appointmentHours: this.duration,// 预约时长
-                    serviceId: this.serviceId,// 服务项目ID
-                    destLat: this.destLat, // 目的地纬度
-                    destLng: this.destLng, // 目的地经度
-                    couponId: this.selectedCouponId // 优惠券ID
-                }
-            }).then(res => {
-                uni.hideLoading();
-                console.log('创建订单成功', res)
-                this.showPayMethodSelector(res.orderNo);
-                this.orderId = res.orderNo;
-            })
-        },
+			this.$http({
+				url: "/order/create",
+				method: "POST",
+				data: {
+					guideId: this.guideId, // 向导ID
+					phone: this.phone, // 客户联系电话
+					destination: this.destination, // 目的地
+					scheduledDate: formattedScheduledDate,// 预约日期
+					appointmentHours: this.duration,// 预约时长
+					serviceId: this.serviceId,// 服务项目ID
+					destLat: this.destLat, // 目的地纬度
+					destLng: this.destLng, // 目的地经度
+					couponId: this.selectedCouponId // 优惠券ID
+				}
+			}).then(res => {
+				uni.hideLoading();
+				console.log('创建订单成功', res)
+				this.showPayMethodSelector(res.orderNo);
+				this.orderId = res.orderNo;
+			})
+		},
 
 
 
-        goTocoupon() {
-            console.log('打开优惠券选择弹窗')
-            this.tempSelectedCouponId = this.selectedCouponId; // 保存当前选中项用于取消操作
-            this.getCouponListUse()
-                .then(() => {
-                    this.$refs.couponSelector.open();
-                });
-        },
-        getCouponListUse() {
-            return new Promise((resolve, reject) => {
-                const params = {
-                    status: 0 // 只获取未使用的优惠券
-                };
+		goTocoupon() {
+			console.log('打开优惠券选择弹窗')
+			this.tempSelectedCouponId = this.selectedCouponId; // 保存当前选中项用于取消操作
+			this.getCouponListUse()
+				.then(() => {
+					this.$refs.couponSelector.open();
+				});
+		},
+		getCouponListUse() {
+			return new Promise((resolve, reject) => {
+				const params = {
+					status: 0 // 只获取未使用的优惠券
+				};
 
 				this.$http({
 					url: '/template/mycouponList',
@@ -553,43 +557,43 @@ export default {
 			});
 		},
 
-        onCouponSelected(id) {
-            this.selectedCouponId = id
-            if (this.destLat && this.destLng && this.duration) {
-                this.getPriceWithCoupon()
-            }
-        },
+		onCouponSelected(id) {
+			this.selectedCouponId = id
+			if (this.destLat && this.destLng && this.duration) {
+				this.getPriceWithCoupon()
+			}
+		},
 
 		// 带优惠券的获取价格方法
-			getPriceWithCoupon() {
-				this.$http({
-					url: "/order/preorder/price?t=" + new Date().getTime(),
-					method: "POST",
-					data: {
-						guideId: this.guideId, // 向导ID
-						destLat: this.destLat, // 目的地纬度
-						destLng: this.destLng, // 目的地经度
-						appointmentHours: this.duration, // 预约时长
-						serviceId: this.serviceId, // 服务项目ID
-						couponId: this.selectedCouponId // 优惠券ID
-					}
-				}).then(res => {
-					this.fee = res.taxiFeeStr
-					this.insurancePrice = res.insuranceFeeStr
-					this.totalPrice = res.totalFeeStr
-					this.couponDiscount = res.discountFee
-				}).catch(err => {
-					console.log(err)
-				})
-			},
+		getPriceWithCoupon() {
+			this.$http({
+				url: "/order/preorder/price?t=" + new Date().getTime(),
+				method: "POST",
+				data: {
+					guideId: this.guideId, // 向导ID
+					destLat: this.destLat, // 目的地纬度
+					destLng: this.destLng, // 目的地经度
+					appointmentHours: this.duration, // 预约时长
+					serviceId: this.serviceId, // 服务项目ID
+					couponId: this.selectedCouponId // 优惠券ID
+				}
+			}).then(res => {
+				this.fee = res.taxiFeeStr
+				this.insurancePrice = res.insuranceFeeStr
+				this.totalPrice = res.totalFeeStr
+				this.couponDiscount = res.discountFee
+			}).catch(err => {
+				console.log(err)
+			})
+		},
 
-        onPaid() {
-            uni.navigateTo({
-                url: '/order/pages/list/detailed?orderId=' + (this.orderId || this.orderNo)
-            })
-        },
-        }
-    }
+		onPaid() {
+			uni.navigateTo({
+				url: '/order/pages/list/detailed?orderId=' + (this.orderId || this.orderNo)
+			})
+		},
+	}
+}
 </script>
 <style scoped>
 .appointment-page {
@@ -1216,7 +1220,13 @@ export default {
 }
 
 
-.price-info{
+.price-info {
 	color: #333;
+}
+
+.tag-box {
+	display: flex;
+	width: 400rpx;
+	overflow-x: scroll;
 }
 </style>

@@ -14,13 +14,10 @@
 						</text>
 					</view>
 
-					<view class="info-identity">
-						<view class="identity-guide" v-if="userInfo.isWizard">
+					<view class="info-identity" v-if="userInfo.isWizard">
+						<view class="identity-guide">
 							<image class="" src="/static/icon/vip.png" />
 							<text>{{ (userInfo.guideLevel || 0) + '级' }}{{ userInfo.guideTypeName[0] || '' }}</text>
-						</view>
-						<view class="identity-user" v-else>
-							<text class="tag-text">普通用户</text>
 						</view>
 					</view>
 				</view>
@@ -152,7 +149,7 @@
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 
-			<view class="linkitem" @click="onRealName()" v-if="isRrdealName">
+			<view class="linkitem" @click="onRealName()" v-if="!userInfo.isReal">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/3.png" />
 					<view class="name">实名认证</view>
@@ -167,7 +164,7 @@
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
-			<view class="linkitem" @click="onAlbum()">
+			<view class="linkitem" @click="onAlbum()" v-if="userInfo.isWizard">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/13.png" />
 					<view class="name">我的相册</view>
@@ -365,6 +362,14 @@ export default {
 			if (this.userInfo.authentication == null || this.userInfo.authentication?.status == 2) {
 				uni.navigateTo({
 					url: "/individual/pages/realname/index?status=" + this.userInfo.authentication?.status
+				})
+			}
+
+			if (this.userInfo.authentication == null || this.userInfo.authentication?.status == 0) {
+				uni.showToast({
+					title: '您的实名认证正在审核中，请耐心等待',
+					icon: 'none',
+					duration: 2000
 				})
 			}
 		},
