@@ -135,7 +135,7 @@
 		{
 			"path": "pages/guide/pages/allEvaluate",
 			"style": {
-				"navigationStyle": "custom",
+				"navigationBarTitleText": "评价列表",
 				// "enablePullDownRefresh": true,
 				"onReachBottomDistance": 150
 			}
