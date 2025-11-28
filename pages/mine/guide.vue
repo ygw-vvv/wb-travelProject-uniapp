@@ -78,7 +78,7 @@ export default {
                     this.btnText = '申请正在审核中~~，请耐心等待';
                 } else if (res.status == 2) {
                     this.status = 2;
-                    this.btnText = '审核被拒，请重试';
+                    this.btnText = '审核被拒，点击重试';
                 } else if (res.status == 1) { 
                     this.status = 1;
                     this.btnText = '已入驻，前往编辑个人信息';
@@ -112,11 +112,7 @@ export default {
                 });
                 return;
             }
-            if (this.status == 2) {
-                uni.showToast({ title: '您的申请被拒，请重新申请', icon: 'none' });
-                return;
-            }
-            if (this.status == 3) {
+            if (this.status == 3 || this.status == 2) {
                 uni.navigateTo({
                     url: '/pages/mine/guideSettle'
                 });
