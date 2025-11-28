@@ -10,7 +10,7 @@
 			</view>
 			<view class="form-item">
 				<view class="label">用户名</view>
-				<view class="value">{{userInfo.userName}}</view>
+				 <input class="input" maxlength="20" v-model="userInfo.userName" placeholder="请输入您的用户名" />
 			</view>
 
 			<view class="form-item">

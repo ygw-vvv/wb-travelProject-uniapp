@@ -48,12 +48,19 @@
 			<view class="notification-bar">
 				<view class="notification-bar-bg" @click="navigateToAnnouncementList">
 					<view class="notification-left-img">
-						<image src="/static/icon/announcement.png" class="notification-icon-img" mode="aspectFit">
-						</image>
+						<image src="/static/icon/announcement.png" class="notification-icon-img" mode="aspectFit" />
 					</view>
-					
+					 <!-- 右侧文字轮播 -->
 					<view class="notification-right-text">
-						<text class="notification-text">{{ notice[0]?.noticeTitle || '暂无通知' }}</text>
+						<!-- <text class="notification-text">{{ notice[0]?.noticeTitle || '暂无通知' }}</text> -->
+						<swiper class="notice-swiper" vertical circular :autoplay="true" :interval="3000" :duration="500" v-if="notice && notice.length">
+    						<swiper-item v-for="(item, index) in notice" :key="item.noticeId || index">
+    						  <view class="notice-item">
+    						    <text class="notification-text">{{ item.noticeTitle }}</text>
+    						  </view>
+    						</swiper-item>
+  						</swiper>
+						<text v-else class="notification-text">暂无通知</text>
 					</view>
 				</view>
 			</view>
@@ -125,7 +132,7 @@ export default {
 			rankingList: [],
 			// 位置
 			currentCity: '',
-			notice: []
+			notice: [],
 		}
 	},
 	computed: {
@@ -468,6 +475,27 @@ export default {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	word-wrap: break-word;
+}
+
+.notification-right-text {
+  flex: 1;   
+  overflow: hidden; 
+}
+
+.notice-swiper {
+  height: 84rpx; 
+}
+
+.notice-item {
+  height: 84rpx;         
+  display: flex;        
+  align-items: center;    
+}
+
+.notice-empty {
+  height: 84rpx;         
+  display: flex;          
+  align-items: center;
 }
 
 .indicator-dots {

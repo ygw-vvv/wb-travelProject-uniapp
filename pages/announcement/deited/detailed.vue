@@ -28,7 +28,7 @@ export default {
             nodes: []
         }
     },
-    onLoad() {
+    onLoad(options) {
         // 页面加载后把 html 转成 rich-text nodes
         this.nodes = this.parseHtmlToNodes(this.article.html || "");
     },
