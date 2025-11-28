@@ -317,7 +317,7 @@ export default {
 			}
 
 			// 实名认证状态为0（认证中）
-			if (this.userInfo.authentication.status == 0) {
+			if (this.userInfo.authentication?.status == 0) {
 				this.popupText = '您的实名认证正在审核中，请耐心等待';
 				this.btnText = '认证中，请等待';
 				this.popupBtnDisabled = true;
@@ -326,7 +326,7 @@ export default {
 			}
 
 			// 实名认证状态为2（审核被拒）
-			if (this.userInfo.authentication.status == 2) {
+			if (this.userInfo.authentication?.status == 2) {
 				this.popupText = '您的实名认证审核被拒，请重新提交认证';
 				this.btnText = '审核被拒，请重试';
 				this.popupBtnDisabled = false;
@@ -335,7 +335,7 @@ export default {
 			}
 
 			// 实名认证状态为1（已认证）- 直接跳转
-			if (this.userInfo.authentication.status == 1) {
+			if (this.userInfo.authentication?.status == 1) {
 				uni.navigateTo({
 					url: "/pages/mine/guide?status=" + this.userInfo.authentication.status
 				})
@@ -347,10 +347,10 @@ export default {
 			if (this.popupBtnDisabled) return;
 
 			if (!this.userInfo.authentication ||
-				this.userInfo.authentication.status == 2 ||
-				this.userInfo.authentication.status == 0) {
+				this.userInfo.authentication?.status == 2 ||
+				this.userInfo.authentication?.status == 0) {
 				uni.navigateTo({
-					url: "/individual/pages/realname/index?status=" + this.userInfo.authentication.status
+					url: "/individual/pages/realname/index?status=" + this.userInfo.authentication?.status
 				})
 				this.$refs.realNamePopup.close();
 			}
