@@ -73,7 +73,7 @@ export default {
                 method: 'POST',
             }).then(res => {
                 console.log('获取审核状态成功', res);
-                if (res.status == 0) {
+                if (res.status === 0) {
                     this.status = 0;
                     this.btnText = '申请正在审核中~~，请耐心等待';
                 } else if (res.status == 2) {
@@ -83,6 +83,8 @@ export default {
                     this.status = 1;
                     this.btnText = '已入驻，前往编辑个人信息';
 
+                } else if (res.data == null) { 
+                    this.status = 3;
                 }
             }).catch(err => {
                 this.status = 3
@@ -99,7 +101,8 @@ export default {
             });
         },
         guideSettle() {
-            if (this.status == 0) {
+            console.log(this.status);
+            if (this.status === 0) {
                 uni.showToast({ title: '您的申请正在审核中，请耐心等待', icon: 'none' });
                 return;
             }

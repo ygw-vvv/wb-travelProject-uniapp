@@ -13,42 +13,8 @@
             <!-- 下拉刷新和上拉加载 -->
             <scroll-view class="scroll-area" :scroll-y="true" @scrolltolower="onReachBottom" refresher-enabled
                 :refresher-triggered="refreshing" @refresherrefresh="onPullDownRefresh" refresher-background="#f8f8f8">
-                <!-- 待领取列表 -->
-                <view class="coupon-claim" v-if="activeTab === 0">
-                    <!-- 优惠券项 -->
-                    <view class="coupon-item" v-for="(item, index) in couponListClaim" :key="index">
-                        <!-- 背景 -->
-                        <view class="bg-box">
-                            <image class="coupon-bg" src="/static/image/coupon/coupon-claim.png" />
-                        </view>
-                        <!-- 内容 -->
-                        <view class="coupon-content">
-                            <view class="coupon-content-left">
-                                <view class="coupon-content-left-top">
-                                    <view class="coupon-price" v-if="item.discountRate">{{ `${item.discountRate}折` }}
-                                    </view>
-                                    <view class="coupon-price" v-else>{{ `￥${item.discountAmount / 100}` }}</view>
-
-                                    <view class="coupon-desc">满{{ item.minAmount }}可用</view>
-                                </view>
-                            </view>
-                            <view class="coupon-content-right">
-                                <view class="coupon-name">{{ item.name }}</view>
-                                <view class="coupon-tag">{{ item.useScene === 1 ? '仅限下单使用' : '通用优惠券' }}</view>
-                                <view class="coupon-time" v-if="item.validityDays">{{ item.validityDays }}天</view>
-                                <view class="coupon-time" v-else>有效期至{{
-                                    formatCouponTime(item.validityStart).substring(0, 10) }} - {{
-                                        formatCouponTime(item.validityEnd).substring(0, 10) }}</view>
-                            </view>
-                        </view>
-                        <view class="claim-btn" @click="claimCoupon(item, index)"></view>
-                    </view>
-
-
-                </view>
-
                 <!-- 已领取列表 -->
-                <view class="coupon-received" v-if="activeTab === 0 || activeTab > 0">
+                <view class="coupon-received">
                     <view v-if="couponListUse.length === 0 && !loading" class="no-data">
                         暂无优惠券
                     </view>
@@ -71,7 +37,7 @@
                                     <view class="coupon-price" v-if="item.discountRate">{{ `${item.discountRate}折` }}
                                     </view>
                                     <view class="coupon-price" v-else>{{ `￥${item.discountAmount / 100}` }}</view>
-                                    <view class="coupon-desc">满{{ item.minAmount/100 }}可用</view>
+                                    <view class="coupon-desc">满{{ item.minAmount / 100 }}可用</view>
                                 </view>
                             </view>
                             <view class="coupon-content-right">
@@ -108,19 +74,17 @@ export default {
                 { name: '已过期', status: 2 }
             ],
             activeTab: 0,
-            couponListClaim: [],
             couponListUse: [],
             pageNum: 1,
             pageSize: 10,
             refreshing: false, // 下拉刷新状态
             loading: false,    // 上拉加载状态
             loadingText: '加载中...',
-            hasMoreClaim: true,  // 待领取是否还有更多数据
             hasMoreUse: true     // 已领取是否还有更多数据
         };
     },
 
-    onLoad(options) {
+    onLoad() {
         this.loadData(true);
     },
 
@@ -131,7 +95,6 @@ export default {
 
             this.activeTab = index;
             this.pageNum = 1;
-            this.hasMoreClaim = true;
             this.hasMoreUse = true;
             this.loadData(true);
         },
@@ -140,59 +103,10 @@ export default {
         loadData(isRefresh = false) {
             if (isRefresh) {
                 this.pageNum = 1;
-                this.hasMoreClaim = true;
                 this.hasMoreUse = true;
             }
 
-            if (this.activeTab === 0) {
-                this.getCouponList(isRefresh);
-                this.getCouponListUse(isRefresh);
-            } else {
-                this.getCouponListUse(isRefresh);
-            }
-        },
-
-        // 获取待领取优惠券列表
-        getCouponList(isRefresh = false) {
-            if (!isRefresh && !this.hasMoreClaim && this.couponListClaim.length > 0) {
-                return;
-            }
-            if (isRefresh) {
-                this.loading = true;
-            } else if (this.pageNum > 1) {
-                this.loading = true;
-                this.loadingText = '加载中...';
-            }
-
-            const params = {
-                pageNum: this.pageNum,
-                pageSize: this.pageSize
-            };
-
-            if (this.activeTab !== 0) {
-                params.status = this.tabs[this.activeTab].status;
-            }
-
-            this.$http({
-                url: '/template/list',
-                method: 'GET',
-                data: params
-            }).then(res => {
-                if (res.code === 200) {
-                    if (isRefresh || this.pageNum === 1) {
-                        this.couponListClaim = res.rows;
-                    } else {
-                        this.couponListClaim = [...this.couponListClaim, ...res.rows];
-                    }
-
-                    // 判断是否还有更多数据
-                    this.hasMoreClaim = res.rows.length === this.pageSize;
-                }
-            }).finally(() => {
-                if (!this.loading) {
-                    this.refreshing = false;
-                }
-            });
+            this.getCouponListUse(isRefresh);
         },
 
         // 获取已领取优惠券列表
@@ -212,6 +126,7 @@ export default {
                 pageNum: this.pageNum,
                 pageSize: this.pageSize
             };
+
             if (this.activeTab !== 0) {
                 params.status = this.tabs[this.activeTab].status;
             }
@@ -237,45 +152,6 @@ export default {
             });
         },
 
-        // 领取优惠券
-        claimCoupon(item) {
-            console.log(item, '领取优惠券')
-            uni.showLoading({
-                title: '领取中...'
-            })
-            this.$http({
-                url: '/template/receive',
-                method: 'GET',
-                data: {
-                    couponId: item.id
-                }
-            }).then(res => {
-                uni.hideLoading()
-                if (res.code === 200) {
-                    uni.showToast({
-                        title: '领取成功',
-                        icon: 'success',
-                        duration: 1000
-                    });
-                    setTimeout(() => {
-                        this.loadData(true);
-                    }, 500);
-                } else {
-                    uni.showToast({
-                        title: res.msg || '领取失败',
-                        icon: 'none'
-                    });
-                }
-            }).catch(error => {
-                uni.hideLoading()
-                uni.showToast({
-                    title: '领取失败',
-                    icon: 'none'
-                });
-            })
-        },
-
-
         // 去使用
         useCoupon(item, index) {
             console.log(item, '去使用优惠券')
@@ -293,16 +169,13 @@ export default {
         onPullDownRefresh() {
             this.refreshing = true;
             this.pageNum = 1;
-            this.hasMoreClaim = true;
             this.hasMoreUse = true;
             this.loadData(true);
         },
 
         // 上拉加载更多
         onReachBottom() {
-            if (this.loading ||
-                (this.activeTab === 0 && !this.hasMoreClaim && !this.hasMoreUse) ||
-                (this.activeTab > 0 && !this.hasMoreUse)) {
+            if (this.loading || !this.hasMoreUse) {
                 return;
             }
 
@@ -369,7 +242,7 @@ export default {
     width: 690rpx;
     height: 196rpx;
     position: relative;
-    margin-bottom: 30rpx;
+    margin: 0 auto 30rpx;
     padding: 5rpx 10rpx 0 10rpx;
 }
 
@@ -387,12 +260,12 @@ export default {
 }
 
 .coupon-content-left {
-    padding: 5rpx;
-    margin-top: 10rpx;
+    padding: 0 10rpx;
+    margin-top: 14rpx;
 }
 
 .coupon-content-left-top {
-    width: 139rpx;
+    width: 150rpx;
     height: 176rpx;
     background: #FDEEEF;
     border-radius: 20rpx;
@@ -459,15 +332,6 @@ export default {
     padding: 40rpx 0;
     color: #999;
     font-size: 28rpx;
-}
-
-.claim-btn {
-    position: absolute;
-    right: 15rpx;
-    top: 6rpx;
-    background: rgba(0, 0, 0, 0);
-    width: 56rpx;
-    height: 190rpx;
 }
 
 .use-btn {

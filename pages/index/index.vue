@@ -52,7 +52,6 @@
 					</view>
 					 <!-- 右侧文字轮播 -->
 					<view class="notification-right-text">
-						<!-- <text class="notification-text">{{ notice[0]?.noticeTitle || '暂无通知' }}</text> -->
 						<swiper class="notice-swiper" vertical circular :autoplay="true" :interval="3000" :duration="500" v-if="notice && notice.length">
     						<swiper-item v-for="(item, index) in notice" :key="item.noticeId || index">
     						  <view class="notice-item">
@@ -67,7 +66,7 @@
 
 
 			<!-- 优惠卷banner -->
-			<view class="home-coupon">
+			<view class="home-coupon" v-if="couponList.length > 0" @click="onViewCoupon">
 				<image class="" src="/static/image/home_coupon.png" />
 			</view>
 
@@ -80,6 +79,7 @@
 						{{ tab.name }}
 					</view>
 				</view>
+
 				<!-- 内容区域 -->
 				<scroll-view class="content-scroll-container" scroll-y="true">
 					<view class="content-container" v-if="currentItems.length > 0">
@@ -158,8 +158,7 @@ export default {
 	},
 
 	onShow() {
-		console.log('onShow');
-		this.$nextTick(() => {
+		console.log('onshow')
 			// 获取banner数据
 			this.getBanner();
 			// 获取热门推荐向导
@@ -176,13 +175,11 @@ export default {
 			this.getCategories();
 			// 获取当前位置
 			this.getLocation();
-
-		});
 	},
 	methods: {
-
 		// 查看未领取的优惠券
 		viewCoupon() {
+			console.log('查看未领取的优惠券')
 			this.$http({
 				url: "/template/list",
 				method: "GET",
@@ -192,8 +189,14 @@ export default {
 				}
 			}).then((res) => {
 				console.log(res, '未领取的优惠券')
-				this.couponList = res.data.list
+				this.couponList = res.rows || [];
 
+			})
+		},
+
+		onViewCoupon() {
+			uni.navigateTo({
+				url: '/pages/mine/unusedCoupon',
 			})
 		},
 
@@ -320,6 +323,7 @@ export default {
 			this.currentPage = index;
 		},
 
+		// 跳转到分类
 		goToCategory(item) {
 			console.log('跳转到', item);
 			const type = item.id || 'other';
@@ -540,7 +544,10 @@ export default {
 }
 
 .home-coupon{
-	border: 1px solid #DDDDDD;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
 .home-coupon image{
