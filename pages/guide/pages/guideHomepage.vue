@@ -13,8 +13,6 @@
 		</view> -->
 
 		<!-- 轮播图 -->
-		<swiper class="swiper" :indicator-dots="true" :autoplay="true" interval="3000" duration="500" :circular="true"
-			style="border-radius: 16rpx;">
 		<swiper class="swiper" autoplay interval="3000" duration="500" @change="onSwiperChange">
 			<swiper-item v-for="(item, index) in this.guide.backgroundImgs.split(',')" :key="index">
 				<image :src="item" mode="aspectFill" class="swiper-image"></image>
