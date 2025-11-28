@@ -42,11 +42,6 @@
 			<view class="chat-message" @click="switchChatTabBox('none')">
 				<scroll-view class="scroll-box" scroll-y="true" upper-threshold="200" @scrolltoupper="onScrollToTop"
 					@scroll="onScroll" :scroll-into-view="'chat-item-' + scrollMsgIdx" :scroll-top="scrollTop">
-
-
-
-
-
 					<view v-if="chat" class="chat-wrap" style="padding: 20rpx;">
 						<view v-for="(msgInfo, idx) in chat.messages" :key="idx">
 							<chat-message-item :ref="'message' + msgInfo.id" v-if="idx >= showMinIdx"
@@ -76,7 +71,7 @@
 					</view>
 				</scroll-view>
 			</view>
-			<view class="send-bar">
+			<view v-if="showInput" class="send-bar">
 				<!-- <view v-if="!showRecord" class="iconfont icon-voice-circle" @click="onRecorderInput()"></view>
 				<view v-else class="iconfont icon-keyboard" @click="onKeyboardInput()"></view> -->
 				<chat-record v-if="showRecord" class="chat-record" @send="onSendRecord"></chat-record>
@@ -227,7 +222,7 @@
 						<!-- 订单状态 -->
 						<view class="popup-order-status">{{ popupOrderStatusText }}</view>
 						<!-- 关闭弹框 -->
-						<view class="popup-close" @close="dialogClose">
+						<view class="popup-close" @click="dialogClose">
 							<image class="close-icon" src="/static/icon/close.png" />
 						</view>
 					</view>
@@ -308,6 +303,7 @@ export default {
 			type: 'center',
 			popupOrderStatusText: '订单未完成',
 			showOrderCard: true,
+			showInput: true,
 		}
 	},
 	components: { OrderPayPopup },
@@ -318,7 +314,7 @@ export default {
 
 		// 关闭弹窗
 		dialogClose() {
-			this.toggle('none');
+			this.$refs.popup.close()
 		},
 		// 选择打赏金额
 		selectReward(amount) {
@@ -1317,6 +1313,19 @@ export default {
 					this.popupOrderStatusText = '订单服务中';
 				} else {
 					this.popupOrderStatusText = '订单未完成';
+				}
+				
+				if(res.status === '3') {
+					this.showInput = false;
+					this.popupOrderStatusText = '订单已完成';
+				}else if( res.status === '4'){
+					this.showInput = false;
+					this.popupOrderStatusText = '订单已取消';
+				}else if( res.status === '5'){ 
+					this.showInput = false;
+					this.popupOrderStatusText = '订单已退款';
+				}else{
+					this.showInput = true;
 				}
 			});
 		},
