@@ -4,8 +4,10 @@
 			<view class="content" @click="onModifyInfo()">
 				<view class="head-image">
 					<head-image :name="userInfo.nickName" :url="userInfo.headImageThumb" :size="120"></head-image>
-					<view class="status-guide-online" v-if="isOnline == 1 && userInfo.isWizard"></view>
-					<view class="status-guideo-offline" v-else-if="!isOnline && userInfo.isWizard"></view>
+					<view class="status-guide-online" v-if="userInfo.online && (userInfo.isWizard || userInfo.isCustomer)">
+					</view>
+					<view class="status-guideo-offline"
+						v-else-if="!userInfo.online && (userInfo.isWizard || userInfo.isCustomer)"></view>
 				</view>
 				<view class="info-item">
 					<view class="info-primary">
@@ -14,18 +16,25 @@
 						</text>
 					</view>
 
-					<view class="info-identity" v-if="userInfo.isWizard">
-						<view class="identity-guide">
+					<view class="info-identity" v-if="userInfo.isWizard || userInfo.isCustomer">
+						<view class="identity-guide" v-if="userInfo.isWizard">
 							<image class="" src="/static/icon/vip.png" />
 							<text>{{ (userInfo.guideLevel || 0) + '级' }}{{ userInfo.guideTypeName?.[0] || '' }}</text>
+						</view>
+
+
+						<view class="" v-if="userInfo.isCustomer">
+							客服
 						</view>
 					</view>
 				</view>
 
 				<!-- 在线&&离线状态 -->
-				<view class="" @click.stop="onStatusClick()" v-if="userInfo.isWizard">
-					<view class="status-online" v-if="isOnline">在线</view>
-					<view class="status-offline" v-else>离线</view>
+				<view class="" @click.stop="onStatusClick()" v-if="userInfo.isWizard || userInfo.isCustomer">
+					<view class="status-online" v-if="userInfo.online && (userInfo.isWizard || userInfo.isCustomer)">在线
+					</view>
+					<view class="status-offline"
+						v-else-if="!userInfo.online && (userInfo.isWizard || userInfo.isCustomer)">离线</view>
 				</view>
 			</view>
 
@@ -217,7 +226,6 @@ export default {
 	data() {
 		return {
 			showRealNamePopup: false,
-			isOnline: 0,
 			userInfo: {},
 			isRrdealName: true,
 			btnText: '去认证',
@@ -245,7 +253,7 @@ export default {
 	},
 
 	mounted() {
-		this.isOnline = this.userInfo.online ? 1 : 0;
+		// this.isOnline = this.userInfo.online ? 1 : 0;
 	},
 
 	methods: {
@@ -345,12 +353,9 @@ export default {
 		// 确认实名认证
 		onRealNameConfirm() {
 			if (this.popupBtnDisabled) return;
-
-			if (!this.userInfo.authentication ||
-				this.userInfo.authentication.status == 2 ||
-				this.userInfo.authentication.status == 0) {
+			if (!this.userInfo?.isReal) {
 				uni.navigateTo({
-					url: "/individual/pages/realname/index?status=" + this.userInfo.authentication.status
+					url: "/individual/pages/realname/index"
 				})
 				this.$refs.realNamePopup.close();
 			}
@@ -377,19 +382,39 @@ export default {
 
 		//修改在线状态
 		onStatusClick() {
-			this.isOnline = this.isOnline == 0 ? 1 : 0
-			console.log('修改在线状态', this.isOnline)
-			this.$http({
-				url: "/guide/updateIsOpen/" + this.userInfo.id + '/' + this.isOnline,
-				method: "PUT",
-			}).then(res => {
-				console.log(res)
-				uni.showToast({
-					title: '修改成功',
-					icon: 'success',
-					duration: 2000
-				})
-			})
+			// 直接使用 userInfo.online 进行状态切换
+			const newStatus = this.userInfo.online ? 0 : 1;
+			console.log('修改在线状态', this.userInfo);
+
+			if (this.userInfo.isWizard) {
+				this.$http({
+					url: "/guide/updateIsOpen/" + this.userInfo.guideId + '/' + newStatus,
+					method: "PUT",
+				}).then(res => {
+					console.log(res);
+					// 更新本地状态
+					this.userInfo.online = !this.userInfo.online;
+					uni.showToast({
+						title: '修改成功',
+						icon: 'success',
+						duration: 2000
+					});
+				});
+			} else if (this.userInfo.isCustomer) {
+				this.$http({
+					url: "/customer/updateIsOpen/" + this.userInfo.customerId + '/' + newStatus,
+					method: "POST",
+				}).then(res => {
+					console.log(res);
+					// 更新本地状态
+					this.userInfo.online = !this.userInfo.online;
+					uni.showToast({
+						title: '修改成功',
+						icon: 'success',
+						duration: 2000
+					});
+				});
+			}
 		},
 
 		onOrder(status) {

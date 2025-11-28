@@ -1,6 +1,10 @@
 <template>
-	<view @click="selectAndUpload()">
-		<slot></slot>
+	<view>
+		<view @click="selectAndUpload()" class="upload-container">
+			<slot></slot>
+		</view>
+		<!-- 全屏遮罩层 -->
+		<view v-if="uploading" class="fullscreen-mask"></view>
 	</view>
 </template>
 
@@ -11,6 +15,7 @@ export default {
 	name: "image-upload",
 	data() {
 		return {
+			uploading: false, // 控制遮罩显示
 			uploadHeaders: {
 				"accessToken": uni.getStorageSync('loginInfo').accessToken
 			}
@@ -49,12 +54,10 @@ export default {
 			type: Function,
 			default: null
 		},
-		// 新增 onStart 回调，用于通知父组件开始上传
 		onStart: {
 			type: Function,
 			default: null
 		},
-		// 新增 hideLoading 控制是否隐藏loading
 		hideLoading: {
 			type: Boolean,
 			default: true
@@ -62,17 +65,18 @@ export default {
 	},
 	methods: {
 		selectAndUpload() {
+			// 如果正在上传，则阻止新的上传操作
+			if (this.uploading) return;
+
 			uni.chooseImage({
 				count: this.maxCount,
 				sourceType: [this.sourceType],
 				sizeType: ['original'],
 				success: (res) => {
-					// 通知父组件开始上传
 					this.onStart && this.onStart(res.tempFiles);
 
 					res.tempFiles.forEach((file) => {
 						if (!this.onBefore || this.onBefore(file)) {
-							// 调用上传图片的接口
 							this.uploadImage(file);
 						}
 					})
@@ -80,7 +84,9 @@ export default {
 			})
 		},
 		uploadImage(file) {
-			// 只有当 hideLoading 为 true 时才显示 loading
+			// 设置上传状态为true，显示遮罩
+			this.uploading = true;
+
 			if (this.hideLoading) {
 				uni.showLoading({
 					title: '上传中...'
@@ -111,8 +117,9 @@ export default {
 					console.log(err);
 					this.onError && this.onError(file, err);
 				},
-				// 只有当 hideLoading 为 true 时才隐藏 loading
 				complete: () => {
+					// 无论成功还是失败都隐藏遮罩和loading
+					this.uploading = false;
 					if (this.hideLoading) {
 						uni.hideLoading();
 					}
@@ -122,4 +129,23 @@ export default {
 	}
 }
 </script>
-<style></style>
+
+<style scoped>
+.upload-container {
+	position: relative;
+}
+
+.fullscreen-mask {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background-color: rgba(0, 0, 0, 0.5);
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	color: white;
+	z-index: 9999;
+}
+</style>

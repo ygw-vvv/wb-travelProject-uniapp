@@ -34,7 +34,8 @@
                     <picker mode="selector" :range="agentList" range-key="companyName" @change="onAgentChange">
                         <view class="custom-picker">
                             <view class="value" :class="{ 'picker-selected': agentIndex >= 0 }">
-                                {{ (agentIndex >= 0 && agentList[agentIndex] && agentList[agentIndex].companyName) || '请选择所属代理' }}
+                                {{ (agentIndex >= 0 && agentList[agentIndex] && agentList[agentIndex].companyName) ||
+                                    '请选择所属代理' }}
                             </view>
                         </view>
                     </picker>
@@ -126,12 +127,14 @@
             <view class="list-item-img upload-row">
                 <text class="label">上传营业执照</text>
                 <view class="bg-list">
-                    <view v-for="(img, idx) in businessLicenseImages" :key="'license' + idx" class="bg-item">
-                        <image class="bg-img" :src="img" mode="aspectFill" />
-                        <view class="del" @click.stop="removeBusinessLicenseImage(idx)">×</view>
+                    <!-- 已上传的营业执照 -->
+                    <view v-if="businessLicenseImages.length > 0" class="bg-item" @click="reuploadBusinessLicense">
+                        <image class="bg-img" :src="businessLicenseImages[0]" mode="aspectFill" />
+                        <view class="del" @click.stop="removeBusinessLicenseImage(0)">×</view>
                     </view>
 
-                    <image-upload :maxCount="1" :thumbSize="200"
+                    <!-- 上传按钮（仅在未上传时显示） -->
+                    <image-upload v-else :maxCount="1" :thumbSize="200"
                         :onSuccess="(file, res) => handleBusinessLicenseUpload(res)">
                         <view class="add-box">
                             <text class="plus">+</text>
@@ -139,7 +142,6 @@
                     </image-upload>
                 </view>
             </view>
-
             <!-- 上传背景图 / 相册 -->
             <view class="list-item-img upload-row">
                 <text class="label">上传背景图</text>
@@ -246,6 +248,15 @@ export default {
     },
     methods: {
 
+        reuploadBusinessLicense() {
+            // 用户点击已上传的营业执照时提示操作方式
+            uni.showToast({
+                title: '如需重新上传，请先删除当前图片',
+                icon: 'none'
+            });
+        },
+
+
         // 获取城市列表
         getCityList() {
             this.$http({
@@ -263,9 +274,9 @@ export default {
         matchCurrentCity() {
             if (this.cityIndex === -1 && this.currentLocationCityName && this.cityList.length > 0) {
                 // 尝试完全匹配或包含匹配
-                const index = this.cityList.findIndex(city => 
-                    this.currentLocationCityName === city.name || 
-                    this.currentLocationCityName.includes(city.name) || 
+                const index = this.cityList.findIndex(city =>
+                    this.currentLocationCityName === city.name ||
+                    this.currentLocationCityName.includes(city.name) ||
                     city.name.includes(this.currentLocationCityName)
                 );
 
@@ -351,14 +362,14 @@ export default {
                     }).then(res => {
                         console.log(res, '逆解析地址')
                         this.locationText = res.result.address
-                        
+
                         // 尝试提取城市名称
                         if (res.result && res.result.address_component) {
-                             this.currentLocationCityName = res.result.address_component.city;
+                            this.currentLocationCityName = res.result.address_component.city;
                         } else if (res.result && res.result.addressComponent) {
-                             this.currentLocationCityName = res.result.addressComponent.city;
+                            this.currentLocationCityName = res.result.addressComponent.city;
                         }
-                        
+
                         this.matchCurrentCity();
                     })
                 }
@@ -375,11 +386,7 @@ export default {
         // 上传营业执照
         handleBusinessLicenseUpload(res) {
             if (res && res.data && res.data.originUrl) {
-                if (this.businessLicenseImages.length < 1) {
-                    this.businessLicenseImages.push(res.data.originUrl);
-                } else {
-                    uni.showToast({ title: '只能上传一张营业执照', icon: 'none' });
-                }
+                this.businessLicenseImages = [res.data.originUrl];
             }
         },
 

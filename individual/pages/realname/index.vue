@@ -260,7 +260,7 @@ export default {
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, 100%);
     width: 80rpx;
     height: 80rpx;
     background: #606060;

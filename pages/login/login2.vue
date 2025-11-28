@@ -135,6 +135,9 @@ export default {
                             iv: e.detail.iv,
                             encryptedData: e.detail.encryptedData
                         };
+
+                        // 完成登录流程
+                        this.completeLogin(phoneInfo);
                     } else {
                         // 用户拒绝授权手机号
                         console.warn('用户拒绝授权手机号');
@@ -144,8 +147,7 @@ export default {
                         });
                     }
 
-                    // 继续完成登录流程
-                    this.completeLogin(phoneInfo);
+
 
                 } catch (error) {
                     console.error('登录失败:', error);
@@ -176,15 +178,15 @@ export default {
                 const { userInfo, openId } = this.loginTempData;
 
                 // 获取token
-                    const tokenResult = await this.login({
-                        headimgurl: userInfo.avatarUrl,
-                        nickname: userInfo.nickName,
-                        iv: phoneInfo.iv,
-                        encryptedData: phoneInfo.encryptedData,
-                        openid: openId.openId || openId.openid,
-                        sessionKey: openId.session_key || openId.sessionKey
-                    });
-                
+                const tokenResult = await this.login({
+                    headimgurl: userInfo.avatarUrl,
+                    nickname: userInfo.nickName,
+                    iv: phoneInfo.iv,
+                    encryptedData: phoneInfo.encryptedData,
+                    openid: openId.openId || openId.openid,
+                    sessionKey: openId.session_key || openId.sessionKey
+                });
+
                 this.handleLoginSuccess(tokenResult);
                 // 登录成功后再清除临时数据
                 this.loginTempData = null;
@@ -292,7 +294,7 @@ export default {
             uni.setStorageSync("isAgree", 1);
             uni.setStorageSync("loginInfo", result);
             console.log(result, uni.getStorageSync("loginInfo"), 'loginingf');
-            
+
             getApp().$vm.init()
             // 跳转到聊天页面   
             uni.switchTab({

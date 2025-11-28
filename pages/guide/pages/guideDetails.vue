@@ -45,7 +45,7 @@
                         <view class="loading-more" v-if="loadingMore">
                             <text>加载中...</text>
                         </view>
-                        <view class="loading-more" v-else-if="noMoreData">
+                        <view class="loading-more" v-else-if="guideList.length <= 0">
                             <view class="no-data">
                                 <image src="/static/icon/nodata.png"></image>
                             </view>

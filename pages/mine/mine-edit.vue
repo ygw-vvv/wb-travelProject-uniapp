@@ -8,31 +8,34 @@
 					<image :src="userInfo.headImageThumb" class="head-image"></image>
 				</image-upload>
 			</view>
-			<view class="form-item">
-				<view class="label">用户名</view>
-				 <input class="input" maxlength="20" v-model="userInfo.userName" placeholder="请输入您的用户名" />
-			</view>
-
-			<view class="form-item">
-				<view class="label">手机号</view>
-				<view class="value">{{userInfo.phone}}</view>
-			</view>
 
 			<view class="form-item">
 				<view class="label">昵称</view>
 				<input class="input" maxlength="20" v-model="userInfo.nickName" placeholder="请输入您的昵称" />
 			</view>
+
+			<!-- <view class="form-item">
+				<view class="label">用户名</view>
+				 <input class="input" maxlength="20" v-model="userInfo.userName" placeholder="请输入您的用户名" />
+			</view> -->
+
+			<view class="form-item">
+				<view class="label">手机号</view>
+				<view class="value">{{ userInfo.phone }}</view>
+			</view>
+
+
 			<view class="form-item">
 				<view class="label">性别</view>
 				<radio-group class="radio-group" @change="onSexChange">
-					<radio class="radio" :value="0" :checked="userInfo.sex==0">男</radio>
-					<radio class="radio" :value="1" :checked="userInfo.sex==1">女</radio>
+					<radio class="radio" :value="0" :checked="userInfo.sex == 0">男</radio>
+					<radio class="radio" :value="1" :checked="userInfo.sex == 1">女</radio>
 				</radio-group>
 			</view>
 			<view class="form-item">
 				<view class="label">个性签名</view>
 				<textarea class="signature" maxlength="64" auto-height v-model="userInfo.signature"
-					:style="{'text-align': signTextAlign}" @linechange="onLineChange"
+					:style="{ 'text-align': signTextAlign }" @linechange="onLineChange"
 					placeholder="编辑个性签名,展示我的独特态度"></textarea>
 			</view>
 		</view>
