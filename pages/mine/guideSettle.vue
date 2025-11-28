@@ -12,6 +12,36 @@
 
         <!-- 表单列表 -->
         <view class="list">
+            <!-- 城市选择 -->
+            <view class="list-item" @click.stop>
+                <view class="item-content">
+                    <text class="label">入驻城市</text>
+                    <picker mode="selector" :range="cityList" range-key="name" @change="onCityChange">
+                        <view class="custom-picker">
+                            <view class="value" :class="{ 'picker-selected': cityIndex >= 0 }">
+                                {{ (cityIndex >= 0 && cityList[cityIndex] && cityList[cityIndex].name) || '请选择入驻城市' }}
+                            </view>
+                        </view>
+                    </picker>
+                </view>
+                <image class="arrow" src="/individual/static/icon/right.png" />
+            </view>
+
+            <!-- 代理选择 -->
+            <view class="list-item" @click.stop v-if="cityIndex >= 0">
+                <view class="item-content">
+                    <text class="label">所属代理</text>
+                    <picker mode="selector" :range="agentList" range-key="companyName" @change="onAgentChange">
+                        <view class="custom-picker">
+                            <view class="value" :class="{ 'picker-selected': agentIndex >= 0 }">
+                                {{ (agentIndex >= 0 && agentList[agentIndex] && agentList[agentIndex].companyName) || '请选择所属代理' }}
+                            </view>
+                        </view>
+                    </picker>
+                </view>
+                <image class="arrow" src="/individual/static/icon/right.png" />
+            </view>
+
             <view class="list-item">
                 <text class="label">昵称</text>
                 <input class="value" :class="{ 'input-has-value': name }" v-model="name" placeholder="请输入昵称" />
@@ -179,7 +209,14 @@ export default {
             locationText: '',
             phone: '',
             locationLng: '',
-            locationLat: ''
+            locationLat: '',
+            cityList: [],
+            agentList: [],
+            cityIndex: -1,
+            agentIndex: -1,
+            selectedCity: null,
+            selectedAgent: null,
+            currentLocationCityName: ''
         }
     },
     computed: {
@@ -205,8 +242,72 @@ export default {
     mounted() {
         this.getCurrentLocation()
         this.getGuideCategories()
+        this.getCityList()
     },
     methods: {
+
+        // 获取城市列表
+        getCityList() {
+            this.$http({
+                url: '/guide/cities',
+                method: 'GET'
+            }).then(res => {
+                if (res) {
+                    this.cityList = res;
+                    this.matchCurrentCity();
+                }
+            })
+        },
+
+        // 匹配当前城市
+        matchCurrentCity() {
+            if (this.cityIndex === -1 && this.currentLocationCityName && this.cityList.length > 0) {
+                // 尝试完全匹配或包含匹配
+                const index = this.cityList.findIndex(city => 
+                    this.currentLocationCityName === city.name || 
+                    this.currentLocationCityName.includes(city.name) || 
+                    city.name.includes(this.currentLocationCityName)
+                );
+
+                if (index !== -1) {
+                    this.cityIndex = index;
+                    this.selectedCity = this.cityList[index];
+                    this.getAgentList(this.selectedCity.code);
+                    uni.showToast({
+                        title: `已自动定位到${this.selectedCity.name}`,
+                        icon: 'none'
+                    });
+                }
+            }
+        },
+
+        // 城市选择变更
+        onCityChange(e) {
+            this.cityIndex = e.detail.value;
+            this.selectedCity = this.cityList[this.cityIndex];
+            this.agentIndex = -1;
+            this.selectedAgent = null;
+            this.agentList = [];
+            this.getAgentList(this.selectedCity.code);
+        },
+
+        // 获取代理列表
+        getAgentList(cityCode) {
+            this.$http({
+                url: `/guide/cities/${cityCode}/agents`,
+                method: 'GET'
+            }).then(res => {
+                if (res) {
+                    this.agentList = res;
+                }
+            })
+        },
+
+        // 代理选择变更
+        onAgentChange(e) {
+            this.agentIndex = e.detail.value;
+            this.selectedAgent = this.agentList[this.agentIndex];
+        },
 
         // 生日选择变更处理
         onBirthdayChange(value) {
@@ -250,6 +351,15 @@ export default {
                     }).then(res => {
                         console.log(res, '逆解析地址')
                         this.locationText = res.result.address
+                        
+                        // 尝试提取城市名称
+                        if (res.result && res.result.address_component) {
+                             this.currentLocationCityName = res.result.address_component.city;
+                        } else if (res.result && res.result.addressComponent) {
+                             this.currentLocationCityName = res.result.addressComponent.city;
+                        }
+                        
+                        this.matchCurrentCity();
                     })
                 }
             });
@@ -351,6 +461,14 @@ export default {
         // 提交
         submit() {
             // 基本非空验证
+            if (!this.selectedCity) {
+                uni.showToast({ title: '请选择入驻城市', icon: 'none' });
+                return;
+            }
+            if (!this.selectedAgent) {
+                uni.showToast({ title: '请选择所属代理', icon: 'none' });
+                return;
+            }
             if (!this.avatarUrl) {
                 uni.showToast({ title: '请上传头像', icon: 'none' });
                 return;
@@ -401,6 +519,9 @@ export default {
             const selectedTagValues = this.selectedTags.map(index => this.tagArray[index].value);
 
             const payload = {
+                cityCode: this.selectedCity.code,
+                cityName: this.selectedCity.name,
+                tenantId: this.selectedAgent.tenantId,
                 img: this.avatarUrl,
                 wizardName: this.name,
                 phone: this.phone,
