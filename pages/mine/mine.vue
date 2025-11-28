@@ -110,8 +110,7 @@
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 
-			<view class="linkitem" @click="onGuide()"
-				v-if="!userInfo.isWizard">
+			<view class="linkitem" @click="onGuide()">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/icon/guide.png" />
 					<view class="name">向导入驻</view>
@@ -149,7 +148,7 @@
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 
-			<view class="linkitem" @click="onRealName()" v-if="!userInfo.isReal">
+			<view class="linkitem" @click="onRealName()">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/3.png" />
 					<view class="name">实名认证</view>
@@ -359,19 +358,21 @@ export default {
 
 		// 
 		onRealName() {
-			if (this.userInfo.authentication == null || this.userInfo.authentication?.status == 2) {
-				uni.navigateTo({
-					url: "/individual/pages/realname/index?status=" + this.userInfo.authentication?.status
-				})
-			}
 
-			if (this.userInfo.authentication == null || this.userInfo.authentication?.status == 0) {
+			if (this.userInfo.authentication?.status == 0) {
 				uni.showToast({
 					title: '您的实名认证正在审核中，请耐心等待',
 					icon: 'none',
 					duration: 2000
 				})
+				return;
 			}
+
+			uni.navigateTo({
+				url: "/individual/pages/realname/index?status=" + this.userInfo.authentication?.status
+			})
+
+
 		},
 
 		//修改在线状态

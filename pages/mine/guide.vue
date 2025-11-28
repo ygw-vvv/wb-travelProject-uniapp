@@ -24,7 +24,13 @@
                         <image class="wx-icon-image" src="/static/icon/guide-icon.png" />
                     </view>
                     <text class="wx-text">{{ btnText }}</text>
+
+                    <view class="wx-icon" v-if="status == 1">
+                        <image class="wx-icon-image" src="/static/icon/btnRight.png" />
+                    </view>
                 </view>
+
+                
             </button>
 
             <view class="agreement" @click="toggleAgree">
@@ -73,6 +79,10 @@ export default {
                 } else if (res.status == 2) {
                     this.status = 2;
                     this.btnText = '审核被拒，请重试';
+                } else if (res.status == 1) { 
+                    this.status = 1;
+                    this.btnText = '已入驻，前往编辑个人信息';
+
                 }
             }).catch(err => {
                 this.status = 3
@@ -91,6 +101,12 @@ export default {
         guideSettle() {
             if (this.status == 0) {
                 uni.showToast({ title: '您的申请正在审核中，请耐心等待', icon: 'none' });
+                return;
+            }
+            if (this.status == 1) {
+                uni.navigateTo({
+                    url: '/individual/pages/personal/index'
+                });
                 return;
             }
             if (this.status == 2) {

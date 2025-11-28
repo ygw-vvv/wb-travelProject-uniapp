@@ -4,7 +4,8 @@
         <view class="image-grid">
             <!-- 上传按钮 -->
             <view class="image-item upload-item">
-                <image-upload :maxCount="9" :onSuccess="handleUploadSuccess" :onError="handleUploadError">
+                <image-upload :maxCount="9" :onSuccess="handleUploadSuccess" :onError="handleUploadError"
+                    :onStart="handleUploadStart" :hideLoading="false">
                     <view class="upload-button">
                         <text class="add-text">+</text>
                         <text class="upload-text">上传照片</text>
@@ -67,7 +68,12 @@ export default {
             selectedImages: [],
             longPressTimer: null,
             // 提交给后端的数据
-            deleteDataImg: []
+            deleteDataImg: [],
+            // 上传状态跟踪
+            totalUploads: 0,        // 总共需要上传的图片数量
+            completedUploads: 0,    // 已完成上传的图片数量
+            uploadedBatch: [],      // 当前批次上传的图片
+            isUploading: false      // 是否正在上传
         }
     },
 
@@ -108,8 +114,24 @@ export default {
             })
         },
 
+        // 处理上传开始的回调
+        handleUploadStart(files) {
+            console.log('开始上传', files.length, '个文件');
+            this.totalUploads = files.length;
+            this.completedUploads = 0;
+            this.uploadedBatch = [];
+            this.isUploading = true;
+
+            // 显示加载提示
+            uni.showLoading({
+                title: `上传中...(${this.completedUploads}/${this.totalUploads})`
+            });
+        },
+
         // 处理上传成功的回调
         handleUploadSuccess(file, res) {
+            this.completedUploads++;
+
             if (res.code === 200) {
                 let uploadedImages = [];
 
@@ -125,20 +147,50 @@ export default {
                     }];
                 }
 
-                // 直接将新上传的图片添加到总图片列表末尾
-                this.deleteDataImg.push(...uploadedImages);
+                // 累积本次上传的所有图片
+                this.uploadedBatch.push(...uploadedImages);
+
+                // 立即渲染已上传的图片（关键修改点）
                 this.images.push(...uploadedImages);
+                this.deleteDataImg.push(...uploadedImages);
 
-                // 调用服务器同步
-                const imageUrls = this.deleteDataImg.map(img => img.url);
-                
-                this.uploadImagesToServer(imageUrls);
-
-                uni.showToast({
-                    title: '上传成功',
-                    icon: 'success'
+                // 更新loading提示
+                uni.showLoading({
+                    title: `上传中... (${this.completedUploads}/${this.totalUploads})`
                 });
+
+                // 只有当所有图片都上传完成后再同步到服务器
+                if (this.completedUploads >= this.totalUploads && this.isUploading) {
+                    // 同步到服务器
+                    const imageUrls = this.deleteDataImg.map(img => img.url);
+                    this.uploadImagesToServer(imageUrls).then(() => {
+                        uni.showToast({
+                            title: '上传成功',
+                            icon: 'success'
+                        });
+                    }).catch(() => {
+                        uni.showToast({
+                            title: '同步失败',
+                            icon: 'none'
+                        });
+                    }).finally(() => {
+                        // 隐藏loading
+                        uni.hideLoading();
+                        this.isUploading = false;
+                        // 重置批次数据
+                        this.uploadedBatch = [];
+                        this.totalUploads = 0;
+                        this.completedUploads = 0;
+                    });
+                }
             } else {
+                if (this.completedUploads >= this.totalUploads && this.isUploading) {
+                    uni.hideLoading();
+                    this.isUploading = false;
+                    this.uploadedBatch = [];
+                    this.totalUploads = 0;
+                    this.completedUploads = 0;
+                }
                 uni.showToast({
                     title: res.message || '上传失败',
                     icon: 'none'
@@ -148,6 +200,16 @@ export default {
 
         // 处理上传失败的回调
         handleUploadError(file, error) {
+            this.completedUploads++;
+
+            if (this.completedUploads >= this.totalUploads && this.isUploading) {
+                uni.hideLoading();
+                this.isUploading = false;
+                this.uploadedBatch = [];
+                this.totalUploads = 0;
+                this.completedUploads = 0;
+            }
+
             uni.showToast({
                 title: '上传失败',
                 icon: 'none'

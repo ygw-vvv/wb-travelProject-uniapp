@@ -2,60 +2,63 @@
     <view class="realname-container">
         <!-- 页面标题 -->
         <view class="title">请上传身份证正面与反面</view>
+
         <!-- 身份证人像面上传区域 -->
         <view class="upload-area">
-            <image v-if="!frontImageUrl" class="bg-image" src="/individual/static/img/identitycard.png"
-                mode="aspectFill" />
-            <image-upload :on-success="handleFrontSuccess" :on-error="handleUploadError" sourceType="album" maxCount="1"
-                ref="frontImageUpload">
+            <image v-if="!frontImageUrl && !isAuthenticated" class="bg-image"
+                src="/individual/static/img/identitycard.png" mode="aspectFill" />
+            <image-upload v-if="!isAuthenticated" :on-success="handleFrontSuccess" :on-error="handleUploadError"
+                sourceType="album" maxCount="1" ref="frontImageUpload">
                 <view class="camera-wrapper">
                     <image class="camera-icon" src="/individual/static/icon/camera.png" />
                 </view>
                 <text class="upload-text">请上传身份证人像面</text>
             </image-upload>
-            <image v-if="frontImageUrl" class="preview-img" :src="frontImageUrl" mode="aspectFill"
-                @click="reuploadFront" />
+            <image v-if="frontImageUrl || isAuthenticated" class="preview-img"
+                :src="frontImageUrl || authentication.idCardFont" mode="aspectFill" @click="reuploadFront" />
         </view>
 
         <!-- 身份证国徽面上传区域 -->
         <view class="upload-area">
-            <image v-if="!backImageUrl" class="bg-image" src="/individual/static/img/identificationcard.png"
-                mode="aspectFill" />
-
-            <image-upload :on-success="handleBackSuccess" :on-error="handleUploadError" sourceType="album" maxCount="1"
-                ref="backImageUpload">
+            <image v-if="!backImageUrl && !isAuthenticated" class="bg-image"
+                src="/individual/static/img/identificationcard.png" mode="aspectFill" />
+            <image-upload v-if="!isAuthenticated" :on-success="handleBackSuccess" :on-error="handleUploadError"
+                sourceType="album" maxCount="1" ref="backImageUpload">
                 <view class="camera-wrapper">
                     <image class="camera-icon" src="/individual/static/icon/camera.png" />
                 </view>
                 <text class="upload-text">请上传身份证国徽面</text>
             </image-upload>
-
-            <image v-if="backImageUrl" class="preview-img" :src="backImageUrl" mode="aspectFill"
-                @click="reuploadBack" />
+            <image v-if="backImageUrl || isAuthenticated" class="preview-img"
+                :src="backImageUrl || authentication.idCardBack" mode="aspectFill" @click="reuploadBack" />
         </view>
 
         <!-- 姓名输入框 -->
         <view class="input-group">
             <text class="label">姓名</text>
-            <input class="input" v-model="name" placeholder="请输入您的姓名" />
+            <input class="input" v-model="name" :disabled="isAuthenticated" placeholder="请输入您的姓名" />
         </view>
 
         <!-- 身份证号输入框 -->
         <view class="input-group">
             <text class="label">身份证号</text>
-            <input class="input" v-model="idCard" placeholder="请输入您的身份证号码" maxlength="18" />
+            <input class="input" v-model="idCard" :disabled="isAuthenticated" placeholder="请输入您的身份证号码" maxlength="18" />
         </view>
 
-        <!-- 下一步按钮 -->
-        <button @click="submitForm" class="next-btn" :disabled="!name || !idCard || !frontImageUrl || !backImageUrl">
+        <!-- 提交按钮 -->
+        <button v-if="!isAuthenticated" @click="submitForm" class="next-btn"
+            :disabled="!name || !idCard || !frontImageUrl || !backImageUrl">
             提交
+        </button>
+
+        <button v-else class="next-btn" disabled>
+            已完成实名认证
         </button>
     </view>
 </template>
 
 <script>
 import imageUpload from '@/components/image-upload/image-upload.vue';
-import { computed } from 'vue';
 
 export default {
     components: {
@@ -66,18 +69,52 @@ export default {
             name: '',
             idCard: '',
             frontImageUrl: '', // 存储上传后的人像面图片 URL
-            backImageUrl: ''   // 存储上传后的国徽面图片 URL
+            backImageUrl: '',   // 存储上传后的国徽面图片 URL
+            authentication: {
+                status: 0,
+                name: '',
+                idNumber: '',
+                idCardFont: '',
+                idCardBack: '',
+            }
         };
     },
 
     computed: {
-        // 检查是否所有信息都已填写
-       userInfo(){
-        return this.userStore.userInfo;
-       }
+        // 判断是否已完成实名认证
+        isAuthenticated() {
+            return this.authentication.status === 1;
+        },
+
+        userInfo() {
+            return this.userStore.userInfo;
+        }
+    },
+
+    onLoad() {
+        this.getRealNameInfo();
     },
 
     methods: {
+        // 获取用户实名信息
+        getRealNameInfo() {
+            this.$http({
+                url: '/user/self',
+                method: 'GET',
+            }).then(res => {
+                console.log('获取用户实名信息成功', res)
+                this.authentication = res?.authentication;
+
+                // 如果已经实名，则回显数据
+                if (this.isAuthenticated) {
+                    this.name = this.authentication.userRealName;
+                    this.idCard = this.authentication.idNumber;
+                }
+            }).catch(err => {
+                console.error('获取用户实名信息失败', err);
+            });
+        },
+
         // 处理正面上传成功
         handleFrontSuccess(file, res) {
             this.frontImageUrl = res.data.originUrl;
@@ -100,6 +137,8 @@ export default {
 
         // 重新上传正面图片
         reuploadFront() {
+            if (this.isAuthenticated) return; // 已实名不允许重新上传
+
             // 清除已上传的图片
             this.frontImageUrl = '';
             // 调用子组件的上传方法
@@ -112,6 +151,8 @@ export default {
 
         // 重新上传反面图片
         reuploadBack() {
+            if (this.isAuthenticated) return; // 已实名不允许重新上传
+
             this.backImageUrl = '';
             this.$nextTick(() => {
                 if (this.$refs.backImageUpload) {
@@ -129,6 +170,7 @@ export default {
                 });
                 return;
             }
+
             let data = {
                 userId: this.userInfo.id,
                 userRealName: this.name,
@@ -136,6 +178,7 @@ export default {
                 idCardFont: this.frontImageUrl,
                 idCardBack: this.backImageUrl
             };
+
             // 提交表单数据
             console.log('提交表单数据:', data);
             this.$http({

@@ -8,31 +8,31 @@
 					{{ currentCity || '暂无定位' }}
 				</view>
 				<uni-search-bar class="uni-mt-10 uni-search-bar" radius="12" placeholder="请输入搜索内容" clearButton="auto"
-				                cancelButton="none" @confirm="handleSearch" background="#fff"/>
+					cancelButton="none" @confirm="handleSearch" background="#fff" />
 			</view>
-			
+
 			<!-- banner -->
 			<view class="banner">
 				<swiper :indicator-dots="true" :autoplay="true" :interval="3000" :duration="500" :circular="true"
-				        style="border-radius: 16rpx; overflow: hidden;">
+					style="border-radius: 16rpx; overflow: hidden;">
 					<view class="" v-if="bannerList.length > 0">
 						<swiper-item v-for="(item, index) in bannerList" :key="index">
 							<image :src="item.imageUrlReal" mode="aspectFill" class="banner-img"></image>
 						</swiper-item>
 					</view>
-				
+
 				</swiper>
 			</view>
-			
+
 			<!-- 分类导航 -->
 			<view class="category-nav">
 				<swiper class="category-swiper" :indicator-dots="true" :autoplay="false" :circular="false"
-				        :current="currentPage" @change="onCategoryChange">
+					:current="currentPage" @change="onCategoryChange">
 					<swiper-item v-for="(page, pageIndex) in categoryPages" :key="pageIndex">
 						<view class="category-grid">
 							<view class="category-row" v-for="(row, rowIndex) in page" :key="rowIndex">
 								<view class="category-item" v-for="(item, index) in row" :key="index"
-								      @click="goToCategory(item)">
+									@click="goToCategory(item)">
 									<view class="category-icon">
 										<image :src="item.icon" class="icon-img" mode="aspectFit"></image>
 									</view>
@@ -43,7 +43,7 @@
 					</swiper-item>
 				</swiper>
 			</view>
-			
+
 			<!-- 通知栏 -->
 			<view class="notification-bar">
 				<view class="notification-bar-bg" @click="navigateToAnnouncementList">
@@ -51,19 +51,25 @@
 						<image src="/static/icon/announcement.png" class="notification-icon-img" mode="aspectFit">
 						</image>
 					</view>
-					
+
 					<view class="notification-right-text">
 						<text class="notification-text">{{ notice[0]?.noticeTitle || '暂无通知' }}</text>
 					</view>
 				</view>
 			</view>
-			
+
+
+			<!-- 优惠卷banner -->
+			<view class="home-coupon">
+				<image class="" src="/static/image/home_coupon.png" />
+			</view>
+
 			<!-- 分类列表 -->
 			<view class="category-list">
 				<!-- Tab切换 -->
 				<view class="tab-container">
 					<view class="tab-item" v-for="(tab, index) in tabs" :key="index"
-					      :class="{ active: activeTab === index }" @click="switchTab(index)">
+						:class="{ active: activeTab === index }" @click="switchTab(index)">
 						{{ tab.name }}
 					</view>
 				</view>
@@ -71,7 +77,7 @@
 				<scroll-view class="content-scroll-container" scroll-y="true">
 					<view class="content-container" v-if="currentItems.length > 0">
 						<view class="list-item" v-for="(item, index) in currentItems" :key="index"
-						      @click="navigateToDetail(item)">
+							@click="navigateToDetail(item)">
 							<view class="item-avatar">
 								<image :src="item.img" mode="aspectFill" class="avatar-img"></image>
 							</view>
@@ -83,13 +89,14 @@
 									<text class="description-text">{{ item.description }}</text>
 								</view>
 								<view class="item-tags">
-									<view class="tag-item" v-for="tag in item.wizardTypes" :key="tag">{{ tag.typeName }}</view>
-									
+									<view class="tag-item" v-for="tag in item.wizardTypes" :key="tag">{{ tag.typeName }}
+									</view>
+
 								</view>
 							</view>
 						</view>
 					</view>
-					
+
 					<view class="no-data" v-else>
 						<image src="/static/icon/nodata.png"></image>
 					</view>
@@ -115,8 +122,8 @@ export default {
 			categoryList: [],
 			// Tab数据
 			tabs: [
-				{name: '为你推荐'},
-				{name: '排行榜'}
+				{ name: '为你推荐' },
+				{ name: '排行榜' }
 			],
 			activeTab: 0,
 			// 推荐列表数据
@@ -125,7 +132,8 @@ export default {
 			rankingList: [],
 			// 位置
 			currentCity: '',
-			notice: []
+			notice: [],
+			couponList: []
 		}
 	},
 	computed: {
@@ -134,23 +142,54 @@ export default {
 		},
 	},
 	mounted() {
-		this.getRecommend();
-		this.getRanking();
 		// 获取窗口宽度
 		uni.getSystemInfo({
 			success: (res) => {
 				this.windowWidth = res.windowWidth;
 			}
 		});
-		this.updateCategoryPages();
-		this.getBanner();
-		this.getCategories();
-		// 获取当前位置
-		this.getLocation();
-		this.getNoecitList()
-		
+	},
+
+	onShow() {
+		console.log('onShow');
+		this.$nextTick(() => {
+			// 获取banner数据
+			this.getBanner();
+			// 获取热门推荐向导
+			this.getRecommend();
+			// 获取排行榜向导
+			this.getRanking();
+			// 获取未领取的优惠券
+			this.viewCoupon();
+			// 更新分类页面
+			this.updateCategoryPages();
+			// 获取通知栏数据
+			this.getNoecitList();
+			// 获取分类数据
+			this.getCategories();
+			// 获取当前位置
+			this.getLocation();
+
+		});
 	},
 	methods: {
+
+		// 查看未领取的优惠券
+		viewCoupon() {
+			this.$http({
+				url: "/template/list",
+				method: "GET",
+				data: {
+					pageNum: 1,
+					pageSize: 10,
+				}
+			}).then((res) => {
+				console.log(res, '未领取的优惠券')
+				this.couponList = res.data.list
+
+			})
+		},
+
 		// 获取当前位置经纬度
 		getLocation() {
 			let that = this;
@@ -180,6 +219,7 @@ export default {
 		},
 		// 获取banner数据
 		getBanner() {
+			console.log('获取banner')
 			this.$http({
 				url: "/index/banner/list",
 				method: "POST"
@@ -187,11 +227,10 @@ export default {
 				this.bannerList = res
 			})
 		},
-		
+
 		// 切换tab
 		switchTab(index) {
 			this.activeTab = index;
-			// console.log(this.aaa, '热门推荐向导')
 			if (index === 0) {
 				console.log('获取推荐数据')
 				this.getRecommend();
@@ -222,9 +261,10 @@ export default {
 				console.log(res.rows, '排行榜数据');
 			})
 		},
-		
+
 		// 获取向导分类数据
 		getCategories() {
+			console.log('获取向导分类数据')
 			this.$http({
 				url: "/guide/categories",
 				method: "GET"
@@ -238,9 +278,10 @@ export default {
 				this.updateCategoryPages();
 			});
 		},
-		
+
 		// 获取通知列表
 		getNoecitList() {
+			console.log('获取通知列表')
 			this.$http({
 				url: "/index/notice/page",
 				method: "GET",
@@ -266,12 +307,12 @@ export default {
 		onCategoryChange(e) {
 			this.currentPage = e.detail.current;
 		},
-		
+
 		// 指示器点击功能
 		scrollToPage(index) {
 			this.currentPage = index;
 		},
-		
+
 		goToCategory(item) {
 			console.log('跳转到', item);
 			const type = item.id || 'other';
@@ -468,6 +509,15 @@ export default {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	word-wrap: break-word;
+}
+
+.home-coupon{
+	border: 1px solid #DDDDDD;
+}
+
+.home-coupon image{
+	width: 684rpx;
+	height: 161rpx;
 }
 
 .indicator-dots {

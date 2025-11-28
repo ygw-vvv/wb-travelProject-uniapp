@@ -1,20 +1,7 @@
 <template>
 	<view class="guide-homepage">
-		<!-- 页面标题 -->
-		<!-- <view class="fixed-title"> -->
-		<!-- 返回按钮 -->
-		<!-- <view class="back-btn" @click="navigateBack">
-				<image src="/static/icon/back.png" mode="aspectFill" class="back-icon"></image>
-			</view>
-
-			<view class="title">
-				向导详情
-			</view>
-		</view> -->
 
 		<!-- 轮播图 -->
-		<swiper class="swiper" :indicator-dots="true" :autoplay="true" interval="3000" duration="500" :circular="true"
-			style="border-radius: 16rpx;">
 		<swiper class="swiper" autoplay interval="3000" duration="500" @change="onSwiperChange">
 			<swiper-item v-for="(item, index) in this.guide.backgroundImgs.split(',')" :key="index">
 				<image :src="item" mode="aspectFill" class="swiper-image"></image>
@@ -34,9 +21,13 @@
 				<image :src="guide.img" mode="aspectFill" class="avatar"></image>
 				<view class="">
 					<view class="guide-name">
-						<text class="guide-name">
-							{{ guide.wizardName }}
-						</text>
+						<view class="">
+							<text class="guide-name">
+								{{ guide.wizardName }}
+							</text>
+						</view>
+
+
 					</view>
 					<view class="guide-tags">
 						<view class="tag">
@@ -48,7 +39,15 @@
 							{{ guide.level }}级{{ guideTypeName }}向导
 						</view>
 					</view>
+
 				</view>
+
+				<button class="share-button" open-type="share">
+					<view class="icon-share">
+						<image src="/static/icon/share.png" />
+					</view>
+					<view>分享</view>
+				</button>
 			</view>
 
 			<!-- 个人资料 / 评价 Tab -->
@@ -171,6 +170,7 @@ export default {
 			infoActive: 0, // 0 个人详情, 1 评价
 			comments: [],
 			currentIndex: 0, // 当前轮播图索引
+			isReal: true,
 		}
 	},
 	computed: {
@@ -178,13 +178,49 @@ export default {
 			return this.userStore.userInfo;
 		},
 	},
+
+	// 页面分享配置 - 发送给朋友
+	onShareAppMessage(res) {
+		return {
+			title: `向导 ${this.guide.wizardName} 的个人主页`,
+			path: `/pages/guide/pages/guideHomepage?guideId=${this.guideId}`,
+			imageUrl: this.guide.img || this.guide.avatar || '/static/default-avatar.png'
+		}
+	},
+
+	// 页面分享配置 - 分享到朋友圈
+	onShareTimeline() {
+		return {
+			title: `向导 ${this.guide.wizardName} 的个人主页`,
+			query: `guideId=${this.guideId}`,
+			imageUrl: this.guide.img || this.guide.avatar || '/static/default-avatar.png'
+		}
+	},
+
 	onLoad(option) {
 		console.log(option, "ddddddddddddddd")
 		this.guideId = option.guideId || option.id;
 		this.guidedataGet();
 		this.fetchComments();
 	},
+
+	onShow() {
+		this.getRealNameInfo();
+	},
+
 	methods: {
+		// 获取用户实名信息
+		getRealNameInfo() {
+			this.$http({
+				url: '/user/self',
+				method: 'GET',
+			}).then(res => {
+				console.log('获取用户实名信息成功', res)
+				this.isReal = res.isReal;
+			}).catch(err => {
+				console.error('获取用户实名信息失败', err);
+			});
+		},
 
 		// 轮播图切换事件
 		onSwiperChange(e) {
@@ -206,29 +242,38 @@ export default {
 		},
 
 		placeOrder(guide) {
-			if (this.userInfo.isWizard) {
-				uni.showToast({
-					title: '您是向导，不能下单哦',
-					icon: 'none'
-				});
+			if (!this.isReal) {
+				uni.showModal({
+					title: '提示',
+					content: '您尚未进行实名认证，是否前往实名认证？',
+					success: (res) => {
+						if (res.confirm) {
+							uni.navigateTo({ url: '/individual/pages/realname/index' })
+						}
+					}
+				})
 				return;
 			}
+
 			uni.navigateTo({
 				url: `/pages/guide/pages/appointment?guideId=${guide.id}`
 			});
 		},
+
 		navigateBack() {
 			uni.navigateBack({
 				delta: 1
 			})
 		},
+
+
+		// 获取向导详情
 		guidedataGet() {
 			this.$http({
 				url: "/guide/" + this.guideId,
 				method: "GET",
 			}).then((res) => {
 				this.guide = res || {};
-
 			}).catch(error => {
 				console.error("获取向导详情失败:", error);
 				uni.showToast({
@@ -237,6 +282,7 @@ export default {
 				});
 			})
 		},
+
 		// 切换个人资料/评价 tab
 		switchInfoTab(index) {
 			if (this.infoActive === index) return;
@@ -245,6 +291,8 @@ export default {
 				this.fetchComments();
 			}
 		},
+
+		// 获取评价列表
 		fetchComments() {
 			console.log("获取评价列表", this.guideId);
 			this.$http({
@@ -256,6 +304,8 @@ export default {
 			}).catch(() => {
 			})
 		},
+
+		// 时间戳转日期
 		formatDate(ts) {
 			if (!ts) return '';
 			const d = new Date(ts);
@@ -264,11 +314,37 @@ export default {
 			const day = String(d.getDate()).padStart(2, '0');
 			return `${y}-${m}-${day}`;
 		},
+
+		// 跳转到所有评价页面
 		navigateToAllEvaluate() {
 			uni.navigateTo({
 				url: `/pages/guide/pages/allEvaluate?guideId=${this.guideId}`
 			});
 		},
+
+		// // 分享功能
+		// shareGuide() {
+		// 	console.log('准备分享', {
+		// 		guideId: this.guideId,
+		// 		guideName: this.guide.wizardName,
+		// 		imageUrl: this.guide.img || this.guide.avatar
+		// 	});
+
+		// 	uni.showShareMenu({
+		// 		withShareTicket: true,
+		// 		menus: ['shareAppMessage', 'shareTimeline'],
+		// 		success: (res) => {
+		// 			console.log('分享菜单调用成功', res);
+		// 		},
+		// 		fail: (err) => {
+		// 			console.error('分享菜单调用失败', err);
+		// 			uni.showToast({
+		// 				title: '分享功能调用失败',
+		// 				icon: 'none'
+		// 			});
+		// 		}
+		// 	});
+		// }
 	}
 }
 </script>
@@ -385,6 +461,7 @@ export default {
 }
 
 .guide-name {
+
 	font-size: 36rpx;
 	font-weight: bold;
 	color: #333;
@@ -413,6 +490,32 @@ export default {
 	width: 26rpx;
 	height: 20rpx;
 }
+
+.share-button {
+	height: 60rpx;
+	background: none;
+	border: 1rpx solid #666;
+	padding: 0px 20rpx;
+	margin: 0;
+	display: flex;
+	align-items: center;
+	cursor: pointer;
+	margin-left: 100rpx;
+	border-radius: 40rpx;
+}
+
+.icon-share {
+	width: 40rpx;
+	height: 40rpx;
+	margin-right: 10rpx;
+	margin-bottom: 20rpx;
+}
+
+.icon-share image {
+	width: 40rpx;
+	height: 40rpx;
+}
+
 
 .info-tabs {
 	display: flex;

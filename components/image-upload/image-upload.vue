@@ -48,15 +48,28 @@ export default {
 		onError: {
 			type: Function,
 			default: null
+		},
+		// 新增 onStart 回调，用于通知父组件开始上传
+		onStart: {
+			type: Function,
+			default: null
+		},
+		// 新增 hideLoading 控制是否隐藏loading
+		hideLoading: {
+			type: Boolean,
+			default: true
 		}
 	},
 	methods: {
 		selectAndUpload() {
 			uni.chooseImage({
-				count: this.maxCount, //最多可以选择的图片张数，默认9
-				sourceType: [this.sourceType], //album 从相册选图，camera 使用相机，默认二者都有。如需直接开相机或直接选相册，请只使用一个选项
-				sizeType: ['original'], //original 原图，compressed 压缩图，默认二者都有
+				count: this.maxCount,
+				sourceType: [this.sourceType],
+				sizeType: ['original'],
 				success: (res) => {
+					// 通知父组件开始上传
+					this.onStart && this.onStart(res.tempFiles);
+
 					res.tempFiles.forEach((file) => {
 						if (!this.onBefore || this.onBefore(file)) {
 							// 调用上传图片的接口
@@ -67,10 +80,12 @@ export default {
 			})
 		},
 		uploadImage(file) {
-			// 显示加载提示
-			uni.showLoading({
-				title: '上传中...'
-			});
+			// 只有当 hideLoading 为 true 时才显示 loading
+			if (this.hideLoading) {
+				uni.showLoading({
+					title: '上传中...'
+				});
+			}
 
 			let action = `/image/upload?isPermanent=${this.isPermanent}&thumbSize=${this.thumbSize}`
 			uni.uploadFile({
@@ -78,7 +93,7 @@ export default {
 				header: {
 					accessToken: uni.getStorageSync("loginInfo").accessToken
 				},
-				filePath: file.path, // 要上传文件资源的路径
+				filePath: file.path,
 				name: 'file',
 				success: (res) => {
 					let data = JSON.parse(res.data);
@@ -96,13 +111,15 @@ export default {
 					console.log(err);
 					this.onError && this.onError(file, err);
 				},
+				// 只有当 hideLoading 为 true 时才隐藏 loading
 				complete: () => {
-					uni.hideLoading();
+					if (this.hideLoading) {
+						uni.hideLoading();
+					}
 				}
 			})
 		}
 	}
 }
 </script>
-
 <style></style>
