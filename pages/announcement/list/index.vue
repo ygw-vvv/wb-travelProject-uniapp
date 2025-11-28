@@ -9,7 +9,7 @@
                             <text class="title">{{ item.noticeTitle }}</text>
                             <!-- <view class="dot" v-if="item.unread"></view> -->
                         </view>
-                        <view class="excerpt" v-html="item.noticeContent"></view>
+                        <!-- <view class="excerpt" v-html="item.noticeContent"></view> -->
                         <view class="meta-row">
                             <text class="date">{{ formatDate(item.createTime) }}</text>
                             <view class="view-detail" @click.stop="openDetail(item)">
@@ -105,7 +105,7 @@ export default {
 }
 </script>
 
-<style scoped>F
+<style scoped>
 .announcement-page {
     background: #F9F9F9;
     min-height: 100vh;
