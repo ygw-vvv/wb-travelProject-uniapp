@@ -82,6 +82,16 @@
 							<text class="label">体重：</text>
 							<text class="value">{{ guide.weight }}kg</text>
 						</view>
+						<view class="info-row"></view>
+
+						<view class="service-box">
+							<text class="label">服务：</text>
+							<view class="" v-for="(item, index) in guide.tripServiceVos" :key="index">
+								<view class="service-item">{{ item.serviceName }} | {{ item.hourPrice / 100 + '元/小时' }}
+								</view>
+							</view>
+						</view>
+
 					</view>
 
 				</view>
@@ -724,5 +734,25 @@ export default {
 	width: 13rpx;
 	height: 23rpx;
 	margin-right: 10rpx;
+}
+
+.service-box {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 20rpx;
+}
+
+.service-item {
+	display: flex;
+    align-items: center;
+    padding: 0 10rpx;
+    font-size: 20rpx;
+    color: #666;
+    justify-content: space-between;
+    height: 45rpx;
+    background: #eee;
+    border-radius: 9rpx;
 }
 </style>

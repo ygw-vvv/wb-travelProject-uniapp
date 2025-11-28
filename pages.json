@@ -110,6 +110,12 @@
 			}
 		},
 		{
+			"path": "pages/mine/unusedCoupon",
+			"style": {
+				"navigationBarTitleText": "领取优惠券"
+			}
+		},
+		{
 			"path": "pages/guide/pages/guideDetails",
 			"style": {
 				"navigationStyle": "custom",

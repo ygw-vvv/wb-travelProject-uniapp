@@ -44,7 +44,7 @@
 									</view>
 
 									<!-- 按钮 -->
-									<view class="order-btn" @click.stop="navigateToOrder(item)">查看详情</view>
+									<view class="order-btn" @click.stop="navigateToOrder(item)">立即下单</view>
 								</view>
 							</view>
 						</view>
@@ -302,7 +302,7 @@ export default {
 
 .card-item {
 	width: 330rpx;
-	height: 480rpx;
+	height: 500rpx;
 	border-radius: 16rpx;
 	margin-bottom: 20rpx;
 	position: relative;
@@ -320,8 +320,8 @@ export default {
 	position: absolute;
 	top: 20rpx;
 	left: 20rpx;
-	background-color: rgba(0, 0, 0, 0.6);
-	color: #fff;
+	background-color: #fff;
+	color: #333;
 	font-size: 24rpx;
 	padding: 6rpx 12rpx;
 	border-radius: 20rpx;
@@ -332,7 +332,7 @@ export default {
 	font-size: 24rpx;
 	position: absolute;
 	z-index: 1;
-	bottom: 78rpx;
+	bottom: 95rpx;
 	left: 0;
 	color: #fff;
 	font-weight: bold;
@@ -340,8 +340,7 @@ export default {
 	flex-direction: row;
 	align-items: center;
 	width: 291rpx;
-	background: #000000;
-	opacity: 0.3;
+	background: rgba(0, 0, 0, 0.5);
 	border-radius: 0 0 35rpx 35rpx;
 }
 
@@ -360,11 +359,11 @@ export default {
 .order-btn {
 	position: absolute;
 	bottom: 5rpx;
-	right: 100rpx;
+	right: 44rpx;
 	background-color: #333;
 	color: #fff;
 	font-size: 24rpx;
-	padding: 10rpx 20rpx;
+	padding: 20rpx 70rpx;
 	border-radius: 30rpx;
 }
 
