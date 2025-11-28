@@ -13,7 +13,13 @@
 				<view class="chat-order-info-item">订单号：{{ orderDetail.orderNo }}</view>
 				<view class="chat-order-info-item">订单金额：{{ (orderDetail.price / 100).toFixed(2) }}</view>
 				<view class="chat-order-info-item">出发时间：{{
-					$date.formatDateTime(orderDetail.departTime).substr(0, 10)
+					$date.formatDateTime(orderDetail.departTime).substr(0, 16)
+				}}</view>
+				<view class="chat-order-info-item">预计结束时间：{{
+					$date.formatDateTime(orderDetail.endTime).substr(0, 16)
+				}}</view>
+				<view class="chat-order-info-item">服务时长：{{
+					orderDetail.duration+'小时'
 				}}</view>
 				<view class="chat-order-info-item">目的地：{{ orderDetail.destination }}</view>
 			</view>
@@ -369,7 +375,7 @@ export default {
 			}).then((res) => {
 				this.extendHours = hours;
 				this.payOrderType = 'RENEWAL';
-				this.payAmount = (res && typeof res.amount === 'number') ? res.amount : (res && res.data && res.data.amount) ? res.data.amount : 0;
+				this.payAmount = res.amountStr ;
 				this.userBalance = (this.userStore && this.userStore.userInfo && this.userStore.userInfo.balance) ? this.userStore.userInfo.balance : 0;
 				this.userHasPayPassword = !!(this.userStore && this.userStore.userInfo && this.userStore.userInfo.hasPayPassword);
 				this.$refs.extendPopup.close();
@@ -1967,7 +1973,8 @@ export default {
 	right: 0;
 	left: 0;
 	width: 688rpx;
-	height: 367rpx;
+	// height: 367rpx;
+	padding-bottom: 20rpx;
 	background: #FFFFFF;
 	box-shadow: 0rpx 0rpx 10rpx 0rpx rgba(17, 17, 17, 0.19);
 	border-radius: 20rpx;
