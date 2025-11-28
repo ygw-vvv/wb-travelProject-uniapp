@@ -17,7 +17,7 @@
 					<view class="info-identity" v-if="userInfo.isWizard">
 						<view class="identity-guide">
 							<image class="" src="/static/icon/vip.png" />
-							<text>{{ (userInfo.guideLevel || 0) + '级' }}{{ userInfo.guideTypeName[0] || '' }}</text>
+							<text>{{ (userInfo.guideLevel || 0) + '级' }}{{ userInfo.guideTypeName?.[0] || '' }}</text>
 						</view>
 					</view>
 				</view>
