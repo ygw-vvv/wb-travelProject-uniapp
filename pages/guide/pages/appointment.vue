@@ -154,6 +154,7 @@ export default {
 			couponDiscountRate: 0,//优惠券折扣率
 			occupiedHourRanges: [],
 			occupiedHours: [],
+			currentOccupiedDate: '', // 当前occupiedHours对应的日期
 			selectedDateStr: ''
 		}
 	},
@@ -359,6 +360,8 @@ export default {
 				this.selectedDate = e.detail;
 			} else if (e instanceof Date) {
 				this.selectedDate = e;
+			} else if (typeof e === 'string') {
+				this.selectedDate = e;
 			}
 			console.log('选择的日期时间:', this.selectedDate);
 			const d = this.ensureDate(this.selectedDate);
@@ -401,9 +404,11 @@ export default {
 				else if (Array.isArray(res?.rows)) arr = res.rows;
 				this.occupiedHourRanges = arr || [];
 				this.occupiedHours = (arr || []).map(s => parseInt(String(s).substring(0, 2))).filter(h => !isNaN(h));
+				this.currentOccupiedDate = dateStr;
 			}).catch(() => {
 				this.occupiedHourRanges = [];
 				this.occupiedHours = [];
+				this.currentOccupiedDate = dateStr;
 			});
 		},
 
@@ -482,6 +487,17 @@ export default {
 				uni.showToast({ title: '请选择预约日期时间', icon: 'none' });
 				return;
 			}
+
+			const d = this.ensureDate(this.selectedDate);
+			if (d) {
+				const dateStr = this.formatDateOnly(d);
+				if (dateStr !== this.currentOccupiedDate) {
+					uni.showToast({ title: '正在同步预约信息，请稍后...', icon: 'none' });
+					this.fetchOccupiedHours(dateStr);
+					return;
+				}
+			}
+
 			if (this.isConflictWithSelected(this.selectedDate, this.duration)) {
 				uni.showToast({ title: '所选时段含已预约小时，请调整时间', icon: 'none' });
 				return;
@@ -499,7 +515,7 @@ export default {
 			} else {
 				formattedScheduledDate = this.selectedDate;
 			}
-
+			console.log(this.selectedDate)
 			// 创建订单
 			this.$http({
 				url: "/order/create",
