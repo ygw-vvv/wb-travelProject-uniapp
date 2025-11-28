@@ -21,7 +21,7 @@ export default defineStore('userStore', {
 					method: 'GET'
 				}).then((userInfo) => {
 					this.setUserInfo(userInfo);
-					resolve();
+					resolve(userInfo);
 				}).catch((res) => {
 					reject(res);
 				});

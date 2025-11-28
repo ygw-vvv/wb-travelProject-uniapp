@@ -225,7 +225,6 @@ export default {
 			popupBtnDisabled: false
 		}
 	},
-
 	onLoad() {
 		console.log('onLoad')
 		this.getUserInfo()
@@ -259,13 +258,17 @@ export default {
 
 		// 获取用户信息
 		getUserInfo() {
-			this.$http({
-				url: "/user/self",
-				method: "GET",
-			}).then(res => {
-				console.log('获取用户信息', res)
-				this.userInfo = res
-			})
+			this.userStore.loadUser().then(res => {
+				console.log(res, 'resres')
+				this.userInfo = res;
+			});
+			// this.$http({
+			// 	url: "/user/self",
+			// 	method: "GET",
+			// }).then(res => {
+			// 	console.log('获取用户信息', res)
+			//
+			// })
 		},
 
 		onWallet() {
@@ -380,7 +383,7 @@ export default {
 			this.isOnline = this.isOnline == 0 ? 1 : 0
 			console.log('修改在线状态', this.isOnline)
 			this.$http({
-				url: "/guide/updateIsOpen/" + this.userInfo.id + '/' + this.isOnline,
+				url: "/guide/updateIsOpen/" + this.userInfo.guideId + '/' + this.isOnline,
 				method: "PUT",
 			}).then(res => {
 				console.log(res)
