@@ -44,7 +44,7 @@
 		<!-- 预约日期 -->
 		<view class="form-item">
 			<text class="label">预约日期</text>
-			<uni-datetime-picker v-model="selectedDate" type="datetime" returnType="date" :start="minDate"
+			<uni-datetime-picker v-model="selectedDate" type="datetime" returnType="datetime" :start="minDate"
 				:end="maxDate" placeholder="请选择预约日期和时间" @change="onDateChange" :border="false" />
 		</view>
 
@@ -366,10 +366,10 @@ export default {
 			console.log('选择的日期时间:', this.selectedDate);
 			const d = this.ensureDate(this.selectedDate);
 			if (d) {
-				const rounded = new Date(d);
-				rounded.setMinutes(0, 0, 0);
-				this.selectedDate = rounded;
-				this.selectedDateStr = this.formatDateOnly(rounded);
+				// const rounded = new Date(d);
+				// rounded.setMinutes(0, 0, 0);
+				this.selectedDate = d;
+				this.selectedDateStr = this.formatDateOnly(d);
 				this.fetchOccupiedHours(this.selectedDateStr);
 			}
 		},
