@@ -2,12 +2,12 @@
     <view class="announcement-page">
         <scroll-view class="list" scroll-y="true">
                 <view v-if="items.length > 0">
-<view class="card" v-for="(item, idx) in items" :key="idx" @click="openDetail(item)">
+                    <view class="card" v-for="(item, idx) in items" :key="idx" @click="openDetail(item)">
                 <view class="card-row">
                     <view class="card-content">
                         <view class="title-row">
                             <text class="title">{{ item.noticeTitle }}</text>
-                            <view class="dot" v-if="item.unread"></view>
+                            <!-- <view class="dot" v-if="item.unread"></view> -->
                         </view>
                         <view class="excerpt" v-html="item.noticeContent"></view>
                         <view class="meta-row">
