@@ -41,6 +41,18 @@
 			"path": "pages/register/register"
 		},
 		{
+			"path": "pages/login/useragreement",
+			"style": {
+				"navigationBarTitleText": "用户协议"
+			}
+		},
+		{
+			"path": "pages/login/privacyPolicy",
+			"style": {
+				"navigationBarTitleText": "隐私协议"
+			}
+		},
+		{
 			"path": "pages/friend/friend"
 		},
 		{

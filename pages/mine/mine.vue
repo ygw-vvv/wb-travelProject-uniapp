@@ -61,8 +61,20 @@
 					</view>
 				</view>
 
-				<view class="wallet-item" @click="onWallet(2)">
+				<view class="wallet-item buttom" @click="onWallet(2)">
 					<view>赏金余额</view>
+					<view style="margin-top: 15rpx;">
+						<text style="font-weight: bold;font-size: 32rpx;">{{
+							userInfo.rewardBalance / 100
+						}}
+						</text>
+						元
+					</view>
+				</view>
+
+
+				<view class="wallet-item" @click="onWallet(3)">
+					<view>车费</view>
 					<view style="margin-top: 15rpx;">
 						<text style="font-weight: bold;font-size: 32rpx;">{{
 							userInfo.rewardBalance / 100
@@ -167,7 +179,7 @@
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
 
-			<view class="linkitem" @click="onRealName()">
+			<view class="linkitem" @click="onRealName()" v-if="userInfo.isWizard">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/3.png" />
 					<view class="name">实名认证</view>

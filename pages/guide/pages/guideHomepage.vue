@@ -450,6 +450,7 @@ export default {
 	display: flex;
 	align-items: center;
 	margin-bottom: 30rpx;
+	position: relative;
 }
 
 .avatar {
@@ -500,8 +501,11 @@ export default {
 	display: flex;
 	align-items: center;
 	cursor: pointer;
-	margin-left: 100rpx;
 	border-radius: 40rpx;
+	position: absolute;
+	right:0;
+	top:50%;
+	margin-top: -30rpx;
 }
 
 .icon-share {

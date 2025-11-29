@@ -24,16 +24,16 @@
                 </view>
             </button>
 
-            <view class="agreement" @click="toggleAgree">
-                <view class="chk">
+            <view class="agreement" >
+                <view class="chk" @click="toggleAgree">
                     <view :class="['box', { checked: agree }]">
                         <text class="tick" v-if="agree">✔</text>
                     </view>
                 </view>
                 <text class="agree-text">我已阅读并接受</text>
-                <text class="link">《用户协议》</text>
+                <text class="link" @click="UserAgreement">《用户协议》</text>
                 <text class="agree-text">与</text>
-                <text class="link">《隐私协议》</text>
+                <text class="link" @click="PrivacyPolicy">《隐私协议》</text>
             </view>
         </view>
     </view>
@@ -57,7 +57,18 @@ export default {
         toggleAgree() {
             this.agree = !this.agree;
         },
-
+		UserAgreement(){
+			//用户协议详情跳转
+			uni.navigateTo({
+			    url: "/pages/login/useragreement"
+			})
+		},
+		PrivacyPolicy(){
+			//隐私协议详情跳转
+			uni.navigateTo({
+			    url: "/pages/login/privacyPolicy"
+			})
+		},
         // 登录点击事件
         async handleLoginClick(e) {
             p = new Promise(async (resolve, reject) => {
@@ -96,6 +107,9 @@ export default {
 
                 resolve(this.loginTempData);
             })
+			
+			
+			
         },
 
         // 取消手机号授权

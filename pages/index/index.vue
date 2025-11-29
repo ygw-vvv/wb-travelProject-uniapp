@@ -1,31 +1,3 @@
-<!--
- *                        _oo0oo_
- *                       o8888888o
- *                       88" . "88
- *                       (| -_- |)
- *                       0\  =  /0
- *                     ___/`---'\___
- *                   .' \\|     |// '.
- *                  / \\|||  :  |||// \
- *                 / _||||| -:- |||||- \
- *                |   | \\\  - /// |   |
- *                | \_|  ''\---/''  |_/ |
- *                \  .-\__  '-'  ___/-. /
- *              ___'. .'  /--.--\  `. .'___
- *           ."" '<  `.___\_<|>_/___.' >' "".
- *          | | :  `- \`.;`\ _ /`;.`/ - ` : | |
- *          \  \ `_.   \_ __\ /__ _/   .-` /  /
- *      =====`-.____`.___ \_____/___.-`___.-'=====
- *                        `=---='
- * 
- * 
- *      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
- * 
- *            佛祖保佑     永不宕机     永无BUG
- -->
-
-
-
 <template>
 	<view class="container">
 		<!-- 内容区域 -->
@@ -35,12 +7,40 @@
 				<view class="city">
 					{{ currentCity || '暂无定位' }}
 				</view>
-				<uni-search-bar class="uni-mt-10 uni-search-bar" radius="12" placeholder="请输入搜索内容" clearButton="auto"
-					cancelButton="none" @confirm="handleSearch" background="#fff" />
+				<uni-search-bar class="uni-mt-10 uni-search-bar" radius="12" placeholder="请输入向导名称" clearButton="auto"
+					cancelButton="none" @confirm="handleSearch" @input="onSearchInput" @clear="onSearchClear"
+					background="#fff" v-model="searchText" />
+			</view>
+
+			<!-- 搜索结果列表 -->
+			<view class="search-results-dropdown" v-if="searchResults.length > 0 && searchText">
+				<scroll-view class="search-results-scroll" scroll-y="true">
+					<view class="search-result-item" v-for="(item, index) in searchResults" :key="index"
+						@click="navigateToDetail(item)">
+						<view class="result-avatar">
+							<image :src="item.img" mode="aspectFill" class="result-avatar-img"></image>
+						</view>
+						<view class="result-content">
+							<text class="result-name">{{ item.wizardName }}</text>
+							<text class="result-desc">{{ item.description }}</text>
+						</view>
+					</view>
+				</scroll-view>
+			</view>
+
+			<view class="search-overlay" v-if="searchResults.length > 0 && searchText" @click="closeSearchResults">
+			</view>
+
+			<!-- 搜索loading状态 -->
+			<view class="search-loading" v-if="searchLoading">
+				<view class="loading-content">
+					<view class="loading-spinner"></view>
+					<text class="loading-text">搜索中...</text>
+				</view>
 			</view>
 
 			<!-- banner -->
-			<view class="banner">
+			<view class="banner" v-show="!searchText">
 				<swiper :indicator-dots="true" :autoplay="true" :interval="3000" :duration="500" :circular="true"
 					style="border-radius: 16rpx; overflow: hidden;">
 					<view class="" v-if="bannerList.length > 0">
@@ -48,12 +48,11 @@
 							<image :src="item.imageUrlReal" mode="aspectFill" class="banner-img"></image>
 						</swiper-item>
 					</view>
-
 				</swiper>
 			</view>
 
 			<!-- 分类导航 -->
-			<view class="category-nav">
+			<view class="category-nav" v-show="!searchText">
 				<swiper class="category-swiper" :indicator-dots="true" :autoplay="false" :circular="false"
 					:current="currentPage" @change="onCategoryChange">
 					<swiper-item v-for="(page, pageIndex) in categoryPages" :key="pageIndex">
@@ -73,33 +72,33 @@
 			</view>
 
 			<!-- 通知栏 -->
-			<view class="notification-bar">
+			<view class="notification-bar" v-show="!searchText">
 				<view class="notification-bar-bg" @click="navigateToAnnouncementList">
 					<view class="notification-left-img">
 						<image src="/static/icon/announcement.png" class="notification-icon-img" mode="aspectFit" />
 					</view>
-					 <!-- 右侧文字轮播 -->
+					<!-- 右侧文字轮播 -->
 					<view class="notification-right-text">
-						<swiper class="notice-swiper" vertical circular :autoplay="true" :interval="3000" :duration="500" v-if="notice && notice.length">
-    						<swiper-item v-for="(item, index) in notice" :key="item.noticeId || index">
-    						  <view class="notice-item">
-    						    <text class="notification-text">{{ item.noticeTitle }}</text>
-    						  </view>
-    						</swiper-item>
-  						</swiper>
+						<swiper class="notice-swiper" vertical circular :autoplay="true" :interval="3000"
+							:duration="500" v-if="notice && notice.length">
+							<swiper-item v-for="(item, index) in notice" :key="item.noticeId || index">
+								<view class="notice-item">
+									<text class="notification-text">{{ item.noticeTitle }}</text>
+								</view>
+							</swiper-item>
+						</swiper>
 						<text v-else class="notification-text">暂无通知</text>
 					</view>
 				</view>
 			</view>
 
-
 			<!-- 优惠卷banner -->
-			<view class="home-coupon" v-if="couponList.length > 0" @click="onViewCoupon">
+			<view class="home-coupon" v-if="couponList.length > 0 && !searchText" @click="onViewCoupon">
 				<image class="" src="/static/image/home_coupon.png" />
 			</view>
 
 			<!-- 分类列表 -->
-			<view class="category-list">
+			<view class="category-list" v-show="!searchText">
 				<!-- Tab切换 -->
 				<view class="tab-container">
 					<view class="tab-item" v-for="(tab, index) in tabs" :key="index"
@@ -126,7 +125,6 @@
 								<view class="item-tags">
 									<view class="tag-item" v-for="tag in item.wizardTypes" :key="tag">{{ tag.typeName }}
 									</view>
-
 								</view>
 							</view>
 						</view>
@@ -140,7 +138,6 @@
 		</view>
 	</view>
 </template>
-
 <script>
 import messageMix from '@/common/messageMix'
 
@@ -168,7 +165,13 @@ export default {
 			// 位置
 			currentCity: '',
 			notice: [],
-			couponList: []
+			couponList: [],
+			subscriptionChecked: false,
+			// 搜索结果
+			searchResults: [],
+			// 防抖定时器
+			searchTimer: null,
+			searchLoading: false,
 		}
 	},
 	computed: {
@@ -186,30 +189,100 @@ export default {
 	},
 
 	onShow() {
-
-		
-
-
-
 		console.log('onshow')
-			// 获取banner数据
-			this.getBanner();
-			// 获取热门推荐向导
-			this.getRecommend();
-			// 获取排行榜向导
-			this.getRanking();
-			// 获取未领取的优惠券
-			this.viewCoupon();
-			// 更新分类页面
-			this.updateCategoryPages();
-			// 获取通知栏数据
-			this.getNoecitList();
-			// 获取分类数据
-			this.getCategories();
-			// 获取当前位置
-			this.getLocation();
+		// 获取banner数据
+		this.getBanner();
+		// 获取热门推荐向导
+		this.getRecommend();
+		// 获取排行榜向导
+		this.getRanking();
+		// 获取未领取的优惠券
+		this.viewCoupon();
+		// 更新分类页面
+		this.updateCategoryPages();
+		// 获取通知栏数据
+		this.getNoecitList();
+		// 获取分类数据
+		this.getCategories();
+		// 获取当前位置
+		this.getLocation();
+		// 检查用户是否已关注公众号（延迟检查，避免频繁调用）
+		setTimeout(() => {
+			this.checkOfficialAccountSubscription();
+		}, 1000);
 	},
 	methods: {
+		// 关闭搜索结果
+		closeSearchResults() {
+			this.searchText = '';
+			this.searchResults = [];
+		},
+
+		// 公众号相关
+		// 检查用户是否已关注公众号
+		// async checkOfficialAccountSubscription() {
+		// 	try {
+		// 		// 避免重复检查
+		// 		if (this.subscriptionChecked) return;
+
+		// 		const res = await this.$http({
+		// 			url: "/user/checkOfficialAccountSubscription",
+		// 			method: "GET"
+		// 		});
+
+		// 		// 如果未关注公众号，则显示引导弹窗
+		// 		if (!res.subscribed) {
+		// 			this.showSubscribeGuide();
+		// 		}
+
+		// 		this.subscriptionChecked = true;
+		// 	} catch (error) {
+		// 		console.error('检查公众号关注状态失败:', error);
+		// 	}
+		// },
+
+		// 搜索输入处理
+		onSearchInput(value) {
+			this.searchText = value;
+
+			// 防抖处理，避免频繁调用接口
+			clearTimeout(this.searchTimer);
+			this.searchTimer = setTimeout(() => {
+				if (this.searchText.trim()) {
+					this.performSearch(this.searchText.trim());
+				} else {
+					this.searchResults = [];
+				}
+			}, 300);
+		},
+
+		// 清空搜索
+		onSearchClear() {
+			this.searchText = '';
+			this.searchResults = [];
+		},
+
+		// 执行搜索
+		async performSearch(keyword) {
+			try {
+				this.searchLoading = true; // 开始加载
+				const res = await this.$http({
+					url: "/guide/list",
+					method: "GET",
+					data: {
+						wizardName: keyword
+					}
+				});
+
+				this.searchResults = res.rows || [];
+			} catch (error) {
+				console.error('搜索失败:', error);
+				this.searchResults = [];
+			} finally {
+				this.searchLoading = false; // 加载完成
+			}
+		},
+
 		// 查看未领取的优惠券
 		viewCoupon() {
 			console.log('查看未领取的优惠券')
@@ -223,7 +296,6 @@ export default {
 			}).then((res) => {
 				console.log(res, '未领取的优惠券')
 				this.couponList = res.rows || [];
-
 			})
 		},
 
@@ -434,6 +506,156 @@ export default {
 	width: 600rpx;
 }
 
+/* 搜索结果样式 */
+.search-results-dropdown {
+	position: absolute;
+	left: 110rpx;
+	right: 20rpx;
+	background: #fff;
+	border-radius: 16rpx;
+	box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.15);
+	z-index: 1000;
+	height: 400rpx;
+	overflow: hidden;
+	padding:  0 10rpx;
+	overflow-y: scroll;
+}
+
+.search-results-scroll {
+	height: 400rpx;
+	overflow-y: scroll;
+}
+
+.search-result-item {
+	display: flex;
+	padding: 15rpx 20rpx;
+	border-bottom: 1rpx solid #eee;
+}
+
+.search-result-item:last-child {
+	border-bottom: 1rpx solid #ccc;
+}
+
+.result-avatar {
+	width: 80rpx;
+	height: 80rpx;
+	border-radius: 10rpx;
+	overflow: hidden;
+	margin-right: 15rpx;
+}
+
+.result-avatar-img {
+	width: 100%;
+	height: 100%;
+}
+
+.result-content {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+.result-name {
+	font-size: 28rpx;
+	font-weight: bold;
+	color: #333;
+	margin-bottom: 5rpx;
+}
+
+.result-desc {
+	font-size: 22rpx;
+	color: #666;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+}
+
+/* 遮罩层样式 */
+.search-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background: transparent;
+	z-index: 999;
+}
+
+/* loading状态样式 */
+.search-loading {
+	position: absolute;
+	height: 500rpx;
+	left: 110rpx;
+	right: 20rpx;
+	background: #fff;
+	border-radius: 16rpx;
+	box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.15);
+	z-index: 1000;
+	padding: 40rpx 0;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.loading-content {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.loading-spinner {
+	width: 50rpx;
+	height: 50rpx;
+	border: 4rpx solid #f3f3f3;
+	border-top: 4rpx solid #333;
+	border-radius: 50%;
+	animation: spin 1s linear infinite;
+	margin-bottom: 20rpx;
+}
+
+@keyframes spin {
+	0% {
+		transform: rotate(0deg);
+	}
+
+	100% {
+		transform: rotate(360deg);
+	}
+}
+
+.loading-text {
+	font-size: 26rpx;
+	color: #666;
+}
+
+/* 空状态样式 */
+.search-empty {
+	position: absolute;
+	left: 112rpx;
+	right: 20rpx;
+	background: #fff;
+	border-radius: 16rpx;
+	box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.15);
+	z-index: 1000;
+	padding: 60rpx 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.empty-image {
+	width: 160rpx;
+	height: 160rpx;
+	margin-bottom: 20rpx;
+}
+
+.empty-text {
+	font-size: 26rpx;
+	color: #999;
+}
+
 .banner {
 	margin-top: 20rpx;
 	padding: 0 20rpx;
@@ -556,34 +778,34 @@ export default {
 }
 
 .notification-right-text {
-  flex: 1;   
-  overflow: hidden; 
+	flex: 1;
+	overflow: hidden;
 }
 
 .notice-swiper {
-  height: 84rpx; 
+	height: 84rpx;
 }
 
 .notice-item {
-  height: 84rpx;         
-  display: flex;        
-  align-items: center;    
+	height: 84rpx;
+	display: flex;
+	align-items: center;
 }
 
 .notice-empty {
-  height: 84rpx;         
-  display: flex;          
-  align-items: center;
+	height: 84rpx;
+	display: flex;
+	align-items: center;
 }
 
-.home-coupon{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+.home-coupon {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
 }
 
-.home-coupon image{
+.home-coupon image {
 	width: 684rpx;
 	height: 161rpx;
 }
@@ -654,7 +876,7 @@ export default {
 }
 
 .list-item:last-child {
-	border-bottom: none;
+	border-bottom: 1rpx solid #eee;
 }
 
 .item-avatar {

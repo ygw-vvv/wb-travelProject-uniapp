@@ -73,7 +73,7 @@ export default {
 				{name: '全部', key: 'all'},
 				{name: '系统消息', key: 'system'},
 				// { name: '客户消息' },
-				{name: '群聊消息', key: 'group'}
+				//{name: '群聊消息', key: 'group'}
 			]
 		}
 	},

@@ -4,19 +4,28 @@
         <view class="top-card">
             <view class="cards card-left">
                 <view class="card-head">
-                    <text class="card-title">钱包余额(元)</text>
+                    <text class="card-title">钱包余额</text>
                     <text class="card-action" @click="withdraw('1')">去提现</text>
                 </view>
                 <text class="card-amount">¥ {{ formatAmount(balances.wallet) }}</text>
-                <text class="card-action" @click="goSetPwd">设置支付密码</text>
+                <!-- <text class="card-action" @click="goSetPwd">设置支付密码</text> -->
             </view>
 
             <view class="cards card-right">
                 <view class="card-head">
-                    <text class="card-title">赏金余额(元)</text>
+                    <text class="card-title">赏金余额</text>
                     <text class="card-action" @click="withdraw('2')">去提现</text>
                 </view>
                 <text class="card-amount">¥ {{ formatAmount(balances.bonus) }}</text>
+            </view>
+
+
+            <view class="cards card-fee">
+                <view class="card-head">
+                    <text class="card-title">车费</text>
+                    <text class="card-action" @click="withdraw('2')">去提现</text>
+                </view>
+                <text class="card-amount">¥ {{ formatAmount(balances.fee) }}</text>
             </view>
         </view>
 
@@ -61,8 +70,9 @@ export default {
             currentTab: 'all',
             tabs: [
                 { key: 'all', label: '全部' },
-                { key: 'recharge', label: '充值' },
-                { key: 'withdraw', label: '提现' }
+                { key: 'recharge', label: '钱包' },
+                { key: 'withdraw', label: '赏金' },
+                { key: 'fee', label: '车费' },
             ],
             balances: {
                 wallet: 0,
@@ -201,7 +211,7 @@ export default {
 .cards {
     height: 170rpx;
     flex: 1;
-    max-width: 340rpx;
+    max-width: 220rpx;
     border-radius: 18rpx;
     padding: 22rpx;
     color: #fff;
@@ -222,6 +232,10 @@ export default {
     color: #fff;
 }
 
+.card-fee {
+    background: linear-gradient(90deg, #d8c7b3, #5e4f46);
+}
+
 .card-head {
     display: flex;
     justify-content: space-between;
@@ -235,13 +249,13 @@ export default {
 }
 
 .card-action {
-    font-size: 24rpx;
+    font-size: 20rpx;
     opacity: 0.95;
     text-decoration: underline;
 }
 
 .card-amount {
-    font-size: 44rpx;
+    font-size: 30rpx;
     font-weight: 700;
     margin-top: 6rpx;
     color: #fff;
