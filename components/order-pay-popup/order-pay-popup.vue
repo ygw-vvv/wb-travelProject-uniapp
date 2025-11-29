@@ -25,7 +25,7 @@
             <view class="radio" :class="{ checked: selectedPayMethod == '3' }"></view>
           </view>
 
-          <view class="pay-method-item" v-if="orderType !== 'REWARD'" :class="{ active: selectedPayMethod == '2' }" @click="selectPayMethod('2')">
+          <view class="pay-method-item" :class="{ active: selectedPayMethod == '2' }" @click="selectPayMethod('2')">
             <view class="method-info">
               <image src="/static/icon/pay-wechat.png" mode="aspectFill" class="method-icon"></image>
               <view class="method-text">
@@ -190,7 +190,16 @@ export default {
     },
     wechatPay() {
       uni.showLoading({ title: '正在加载...' })
-      this.$http({
+      const isReward = this.orderType === 'REWARD'
+      const req = isReward ? {
+        url: '/order/reward',
+        method: 'POST',
+        data: {
+          orderOn: this.orderOn,
+          amount: Number(this.amount) || 0,
+          payType: this.selectedPayMethod
+        }
+      } : {
         url: '/order/pay',
         method: 'POST',
         data: {
@@ -199,7 +208,8 @@ export default {
           orderType: this.orderType,
           extendHours: this.orderType === 'RENEWAL' ? Number(this.extendHours) || undefined : undefined
         }
-      }).then(res => {
+      }
+      this.$http(req).then(res => {
         uni.hideLoading()
         if (res) {
           const p = res.jsapiParams
@@ -214,6 +224,7 @@ export default {
             paySign: p.paySign,
             success: () => {
               this.$emit('paid', { orderOn: this.orderOn, payType: this.selectedPayMethod, orderType: this.orderType })
+              this.closePayMethodPopup()
             }
           })
         }
