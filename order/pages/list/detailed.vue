@@ -152,7 +152,7 @@
 			<view class="person-info" v-else>暂无客服信息</view>
 		</view>
 
-		<view class="person-info-wrap" v-if="orderDetail.csName">
+		<view class="person-info-wrap">
 
 			<!-- 取消订单按钮 -->
 			<view class="order-closebtn" v-if="status == '0'" @click="cancelOrder">

@@ -2,13 +2,24 @@
 	<view class="mine">
 		<view class="mine-content">
 			<view class="content" @click="onModifyInfo()">
-				<view class="head-image">
-					<head-image :name="userInfo.nickName" :url="userInfo.headImageThumb" :size="120"></head-image>
-					<view class="status-guide-online" v-if="userInfo.online && (userInfo.isWizard || userInfo.isCustomer)">
+				<view class="head-image-wrapper">
+					<view class="head-image">
+						<head-image :name="userInfo.nickName" :url="userInfo.headImageThumb" :size="120"></head-image>
+						<view class="status-guide-online"
+							v-if="userInfo.online && (userInfo.isWizard || userInfo.isCustomer)">
+						</view>
+						<view class="status-guideo-offline"
+							v-else-if="!userInfo.online && (userInfo.isWizard || userInfo.isCustomer)"></view>
 					</view>
-					<view class="status-guideo-offline"
-						v-else-if="!userInfo.online && (userInfo.isWizard || userInfo.isCustomer)"></view>
+					<!-- 等级 -->
+					<view class="guide-level" v-if="userInfo.isWizard">
+						<view class="identity-guide">
+							<image class="" src="/static/icon/vip.png" />
+							<text>{{ (userInfo.guideLevel || 0) + '级' }}</text>
+						</view>
+					</view>
 				</view>
+
 				<view class="info-item">
 					<view class="info-primary">
 						<text class="nick-name">
@@ -16,16 +27,15 @@
 						</text>
 					</view>
 
-					<view class="info-identity" v-if="userInfo.isWizard || userInfo.isCustomer">
-						<view class="identity-guide" v-if="userInfo.isWizard">
-							<image class="" src="/static/icon/vip.png" />
-							<text>{{ (userInfo.guideLevel || 0) + '级' }}{{ userInfo.guideTypeName?.[0] || '' }}</text>
+					<!-- 标签放在名字下面 -->
+					<view class="info-tags" v-if="userInfo.isWizard">
+						<view class="tag-item" v-for="(item, index) in userInfo.guideTypeName.split(',')" :key="index">
+							{{ item }}
 						</view>
+					</view>
 
-
-						<view class="" v-if="userInfo.isCustomer">
-							客服
-						</view>
+					<view class="" v-if="userInfo.isCustomer">
+						客服
 					</view>
 				</view>
 
@@ -348,7 +358,7 @@ export default {
 			// 实名认证状态为1（已认证）- 直接跳转
 			if (this.userInfo.authentication?.status == 1) {
 				uni.navigateTo({
-					url: "/pages/mine/guide?status=" + this.userInfo.authentication.status
+					url: "/pages/mine/guide?status=" + this.userInfo?.authentication?.status
 				})
 				return;
 			}
@@ -610,6 +620,16 @@ page {
 		padding-right: 30rpx;
 		overflow: hidden;
 
+		.head-image-wrapper {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+
+			.guide-level {
+				margin-top: 10rpx;
+			}
+		}
+
 		.info-item {
 			display: flex;
 			align-items: flex-start;
@@ -619,13 +639,11 @@ page {
 
 			.info-text {
 				line-height: 1.5;
-				//margin-bottom: 10rpx;
 			}
 
 			.label-text {
 				font-size: $im-font-size-small;
 				color: $im-text-color-light;
-
 			}
 
 			.content-text {
@@ -656,6 +674,20 @@ page {
 					color: darkred;
 				}
 			}
+
+			.info-tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10rpx;
+
+				.tag-item {
+					font-size: 22rpx;
+					padding: 4rpx 12rpx;
+					background: #f0f0f0;
+					border: 1px solid #ccc;
+					border-radius: 20rpx;
+				}
+			}
 		}
 
 		.info-arrow {
@@ -670,11 +702,7 @@ page {
 
 
 .info-identity {
-	width: 194rpx;
-	height: 40rpx;
-	font-size: 22rpx;
-	background: #e5e5e5;
-	border-radius: 30rpx;
+
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -684,6 +712,10 @@ page {
 
 
 .identity-guide {
+	padding: 5rpx 18rpx;
+	font-size: 22rpx;
+	background: #e5e5e5;
+	border-radius: 30rpx;
 	display: flex;
 	flex-direction: row;
 	align-items: center;

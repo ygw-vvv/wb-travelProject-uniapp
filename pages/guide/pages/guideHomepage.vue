@@ -70,10 +70,10 @@
 							<text class="label">身高：</text>
 							<text class="value">{{ guide.height }}cm</text>
 						</view>
-						<view class="info-row">
+						<!-- <view class="info-row">
 							<text class="label">电话：</text>
 							<text class="value">{{ guide.phone }}</text>
-						</view>
+						</view> -->
 						<view class="info-row">
 							<text class="label">年龄：</text>
 							<text class="value">{{ guide.age }}</text>
@@ -181,6 +181,7 @@ export default {
 			comments: [],
 			currentIndex: 0, // 当前轮播图索引
 			isReal: true,
+			isWizard: false,
 		}
 	},
 	computed: {
@@ -227,6 +228,7 @@ export default {
 			}).then(res => {
 				console.log('获取用户实名信息成功', res)
 				this.isReal = res.isReal;
+				this.isWizard = res.isWizard
 			}).catch(err => {
 				console.error('获取用户实名信息失败', err);
 			});
@@ -242,6 +244,7 @@ export default {
 			this.currentIndex = index;
 		},
 
+		// 预览相册图片
 		previewPhoto(index) {
 			console.log(index, "index")
 			console.log(this.guide, "photos")
@@ -251,7 +254,10 @@ export default {
 			});
 		},
 
+		// 下单
 		placeOrder(guide) {
+			console.log(guide, "guide")
+			console
 			if (!this.isReal) {
 				uni.showModal({
 					title: '提示',
@@ -262,6 +268,14 @@ export default {
 						}
 					}
 				})
+				return;
+			}
+
+			if (this.isWizard) {
+				uni.showToast({
+					title: '您是向导，不能下单',
+					icon: 'none'
+				});
 				return;
 			}
 
@@ -331,30 +345,6 @@ export default {
 				url: `/pages/guide/pages/allEvaluate?guideId=${this.guideId}`
 			});
 		},
-
-		// // 分享功能
-		// shareGuide() {
-		// 	console.log('准备分享', {
-		// 		guideId: this.guideId,
-		// 		guideName: this.guide.wizardName,
-		// 		imageUrl: this.guide.img || this.guide.avatar
-		// 	});
-
-		// 	uni.showShareMenu({
-		// 		withShareTicket: true,
-		// 		menus: ['shareAppMessage', 'shareTimeline'],
-		// 		success: (res) => {
-		// 			console.log('分享菜单调用成功', res);
-		// 		},
-		// 		fail: (err) => {
-		// 			console.error('分享菜单调用失败', err);
-		// 			uni.showToast({
-		// 				title: '分享功能调用失败',
-		// 				icon: 'none'
-		// 			});
-		// 		}
-		// 	});
-		// }
 	}
 }
 </script>

@@ -8,8 +8,8 @@
 				<text class="iconfont icon-create-group"></text>
 			</view>
 			<view class="tip-title">还没有群聊</view>
-			<view class="tip-content">创建或加入群聊，与朋友们一起畅聊吧</view>
-			<button type="primary" @click="onCreateNewGroup">创建群聊</button>
+			<!-- <view class="tip-content">创建或加入群聊，与朋友们一起畅聊吧</view> -->
+			<!-- <button type="primary" @click="onCreateNewGroup">创建群聊</button> -->
 		</view>
 		<view class="group-items" v-else>
 			<scroll-view class="scroll-bar" scroll-with-animation="true" scroll-y="true">
