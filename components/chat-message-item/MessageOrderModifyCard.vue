@@ -52,15 +52,15 @@ export default {
 }
 
 .order-card .order-info {
-  display: flex;
+ 
   flex-wrap: wrap;
   justify-content: space-between;
 }
 
 .order-card .order-info-item {
-  width: 48%;
+ 
   font-size: 28rpx;
-  padding: 10rpx 0;
+   
   color: #333333;
   word-break: break-all;
 

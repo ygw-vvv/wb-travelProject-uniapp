@@ -76,9 +76,8 @@
 				<view class="wallet-item" @click="onWallet(3)">
 					<view>车费</view>
 					<view style="margin-top: 15rpx;">
-						<text style="font-weight: bold;font-size: 32rpx;">{{
-							userInfo.rewardBalance / 100
-						}}
+						<text style="font-weight: bold;font-size: 32rpx;">
+						{{ userInfo.free / 100 }}
 						</text>
 						元
 					</view>
@@ -201,7 +200,13 @@
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
-
+			<view class="linkitem" @click="onmyorder()" v-if="userInfo.isWizard">
+				<view style="display: flex;align-items: center;">
+					<image class="img" src="/static/image/mine/13.png" />
+					<view class="name">收益订单</view>
+				</view>
+				<uni-icons class="arrow" type="right" size="16"></uni-icons>
+			</view>
 			<!-- <view class="linkitem" @click="onBindBank()">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/9.png" />
@@ -419,11 +424,20 @@ export default {
 					console.log(res);
 					// 更新本地状态
 					this.userInfo.online = !this.userInfo.online;
-					uni.showToast({
-						title: '修改成功',
-						icon: 'success',
-						duration: 2000
-					});
+					if(newStatus == 0){
+						uni.showToast({
+							title: '您已离线！',
+							icon: 'none',
+							duration: 2000
+						});	
+					}else{
+						uni.showToast({
+							title: '开始接单！',
+							icon: 'none',
+							duration: 2000
+						});
+					}
+					
 				});
 			} else if (this.userInfo.isCustomer) {
 				this.$http({
@@ -491,7 +505,11 @@ export default {
 				url: "/individual/pages/album/index"
 			})
 		},
-
+		onmyorder(){
+			uni.navigateTo({
+				url: "/order/pages/list/myorder"
+			})
+		},
 		onPayPassword() {
 			uni.navigateTo({
 				url: "/individual/pages/paypwd/index"

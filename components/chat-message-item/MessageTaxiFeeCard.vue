@@ -52,14 +52,14 @@ export default {
   margin: 10rpx auto;
 }
 .order-info {
-  display: flex;
+   
   flex-wrap: wrap;
   justify-content: space-between;
 }
 .order-info-item {
-  width: 48%;
+   
   font-size: 28rpx;
-  padding: 10rpx 0;
+   
   color: #333333;
   word-break: break-all;
 }

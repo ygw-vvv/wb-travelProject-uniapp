@@ -517,15 +517,15 @@ export default {
 							padding: 20rpx;
 
 							.order-info {
-								display: flex;
+								 
 								flex-wrap: wrap;
 								justify-content: space-between;
 
 								.order-info-item {
-									width: 48%;
+									 
 									word-break: break-all;
 									font-size: 28rpx;
-									padding: 10rpx 0;
+									 
 									color: #333333;
 								}
 							}
@@ -642,14 +642,14 @@ export default {
 						padding: 20rpx;
 
 						.order-info {
-							display: flex;
+							 
 							flex-wrap: wrap;
 							justify-content: space-between;
 
 							.order-info-item {
-								width: 48%;
+								 
 								font-size: 28rpx;
-								padding: 10rpx 0;
+								 
 								color: #333333;
 								word-break: break-all;
 

@@ -18,6 +18,9 @@
                 <view class="tab-item" :class="{ active: currentTab === 2 }" @click="switchTab(2)">
                     赏金余额
                 </view>
+				<view class="tab-item" :class="{ active: currentTab === 3 }" @click="switchTab(3)">
+				    车费余额
+				</view>
             </view>
 
             <!-- 提现金额区域 -->
@@ -30,8 +33,9 @@
                     </view>
                     <text class="all-withdraw-btn" @click="selectAllWithdraw">全部提现</text>
                 </view>
-                <text class="available-balance">可提现余额 ¥{{ formatAmount(currentTab===1?walletBalance:rewardBalance)
-                    }}</text>
+                <text class="available-balance" v-if="currentTab===1" >可提现余额 ¥{{ formatAmount( walletBalance)}}</text>
+				<text class="available-balance" v-if="currentTab===2" >可提现余额 ¥{{ formatAmount(  rewardBalance )}}</text>
+				<text class="available-balance" v-if="currentTab===3" >可提现余额 ¥{{ formatAmount(  free )}}</text>
             </view>
         </view>
 

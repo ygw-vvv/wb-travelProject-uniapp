@@ -20,7 +20,7 @@
 					<text class="label">预约日期</text>
 					<text class="value">{{ formatOrderTime(orderDetail.scheduledDate) || '暂无' }}</text>
 				</view>
-				 <view class="detail-item">
+				 <view class="detail-item" v-if="!(status == 0 || status == 4)">
 					<text class="label">车费</text>
 					<text class="value">¥{{ orderDetail.fare / 100 || '' }}</text>
 				</view>
@@ -73,7 +73,7 @@
 
 
 					<!-- 等级和电话 -->
-					<view class="person-level-phone">
+					<!-- <view class="person-level-phone">
 						<view class="item-level">
 							<view class="label">等级:</view>
 							<view class="value">{{ orderDetail.guideLevel }}</view>
@@ -82,7 +82,7 @@
 							<view class="label">电话</view>
 							<view class="value">{{ orderDetail.guidePhone }}</view>
 						</view>
-					</view>
+					</view> -->
 				</view>
 				<view class="person-info" v-else>暂无向导信息</view>
 			</view>
@@ -108,12 +108,12 @@
 
 
 				<!-- 等级和电话 -->
-				<view class="person-level-phone">
+				<!-- <view class="person-level-phone">
 					<view class="item-phone">
 						<view class="label">电话</view>
 						<view class="value">{{ orderDetail.customerPhone }}</view>
 					</view>
-				</view>
+				</view> -->
 			</view>
 
 			<view class="person-info" v-else>暂无客户信息</view>
@@ -413,8 +413,8 @@ export default {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	margin-bottom: 20rpx;
-	padding: 30rpx 0;
+	margin-bottom: 10rpx;
+	padding: 20rpx 0;
 }
 
 .label {
@@ -481,6 +481,7 @@ export default {
 	border-top: 1rpx solid #ddd;
 	padding-top: 20rpx;
 	margin-top: 20rpx;
+	align-items: center;
 }
 
 .person-avatar {

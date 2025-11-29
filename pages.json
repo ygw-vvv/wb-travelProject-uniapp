@@ -196,6 +196,14 @@
 					}
 				},
 				{
+					"path": "pages/list/myorder",
+					"style": {
+						"navigationBarTitleText": "收益订单",
+						"onReachBottomDistance": 150,
+						"enablePullDownRefresh": true
+					}
+				},
+				{
 					"path": "pages/list/detailed",
 					"style": {
 						"navigationBarTitleText": "订单详情"
