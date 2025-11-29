@@ -605,7 +605,7 @@ export default {
 		},
 
 		onPaid() {
-			uni.navigateTo({
+			uni.reLaunch({
 				url: '/order/pages/list/detailed?orderId=' + (this.orderId || this.orderNo)
 			})
 		},

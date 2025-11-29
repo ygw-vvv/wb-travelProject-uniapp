@@ -75,7 +75,7 @@ export default {
   props: {
     orderType: { type: String, default: 'SERVICE' },
     amount: { type: [Number, String], default: '' },
-    balance: { type: Number, default: 0 },
+    // balance: { type: Number, default: 0 },
     hasPayPassword: { type: Boolean, default: false },
     extendHours: { type: [Number, String], default: '' }
   },
@@ -88,9 +88,15 @@ export default {
       orderOn: ''
     }
   },
+  computed: {
+    balance() {
+      return this.userStore.userInfo.balance;
+    }
+  },
   methods: {
     open(orderOn) {
-      this.orderOn = orderOn
+      this.orderOn = orderOn;
+      this.userStore.loadUser();
       this.$refs.payMethodPopup.open()
     },
     closePayMethodPopup() {
@@ -153,7 +159,8 @@ export default {
         data: {
           orderOn: this.orderOn,
           amount: Number(this.amount) || 0,
-          payType: this.selectedPayMethod
+          payType: this.selectedPayMethod,
+          password: this.payPassword
         }
       } : {
         url: '/order/pay',
@@ -171,7 +178,8 @@ export default {
         if (res.success) {
           this.closePasswordPopup()
           uni.showToast({ title: '支付成功', icon: 'success' })
-          this.$emit('paid', { orderOn: this.orderOn, payType: this.selectedPayMethod, orderType: this.orderType })
+          this.$emit('paid', { orderOn: this.orderOn, payType: this.selectedPayMethod, orderType: this.orderType });
+          this.closePayMethodPopup()
         } else {
           uni.showToast({ title: res.message || '支付失败', icon: 'none' })
         }
