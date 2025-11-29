@@ -20,11 +20,11 @@
 					<text class="label">预约日期</text>
 					<text class="value">{{ formatOrderTime(orderDetail.scheduledDate) || '暂无' }}</text>
 				</view>
-				<!-- <view class="detail-item">
+				 <view class="detail-item">
 					<text class="label">车费</text>
 					<text class="value">¥{{ orderDetail.fare / 100 || '' }}</text>
 				</view>
-				<view class="detail-item">
+				<!--<view class="detail-item">
 					<text class="label">保险</text>
 					<text class="value">¥{{ orderDetail.insuranceFee || '' }}</text>
 				</view> -->
@@ -37,7 +37,7 @@
 					</view>
 				</view>
 
-				<view class="order-info order-btn" @click.stop="enterGroupChat(orderDetail)">
+				<view class="order-info order-btn" v-if="orderDetail.status === '2' || orderDetail.status === '1'" @click.stop="enterGroupChat(orderDetail)">
 					<view class="" style="margin: 0 auto;">
 						进入群聊
 					</view>

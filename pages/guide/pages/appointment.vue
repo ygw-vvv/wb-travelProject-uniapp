@@ -498,11 +498,6 @@ export default {
 				}
 			}
 
-			if (this.isConflictWithSelected(this.selectedDate, this.duration)) {
-				uni.showToast({ title: '所选时段含已预约小时，请调整时间', icon: 'none' });
-				return;
-			}
-
 			uni.showLoading({
 				title: '正在创建订单...'
 			});

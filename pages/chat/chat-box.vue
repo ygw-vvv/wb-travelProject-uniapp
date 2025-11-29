@@ -665,7 +665,7 @@ export default {
 						type: this.$enums.MESSAGE_TYPE.LOCATION,
 						content: JSON.stringify(payload),
 					});
-					this.chatStore.insertMessage(localMsg, this.chat);
+					// this.chatStore.insertMessage(localMsg, this.chat);
 
 					// 发送请求到后端
 					this.$http({
