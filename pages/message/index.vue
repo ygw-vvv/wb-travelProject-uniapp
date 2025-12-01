@@ -137,6 +137,7 @@ export default {
 	display: flex;
 	background-color: #fff;
 	border-bottom: none;
+	justify-content: center;
 	padding: 20rpx 10rpx;
 	box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.1);
 	flex-shrink: 0;
@@ -150,7 +151,7 @@ export default {
 	padding: 10rpx 0;
 	transition: all 0.3s;
 	background: #fff;
-	border-radius: 30rpx;
+	/* border-radius: 30rpx; */
 	margin: 0 10rpx;
 }
 
@@ -158,7 +159,7 @@ export default {
 	color: #fff;
 	font-size: 26rpx;
 	background: #333;
-	border-radius: 30rpx;
+	/* border-radius: 30rpx; */
 }
 
 .nav-bar {
