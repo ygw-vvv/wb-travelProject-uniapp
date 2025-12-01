@@ -1,4 +1,37 @@
-<template>
+<!--
+ *                        _oo0oo_
+ *                       o8888888o
+ *                       88" . "88
+ *                       (| -_- |)
+ *                       0\  =  /0
+ *                     ___/`---'\___
+ *                   .' \\|     |// '.
+ *                  / \\|||  :  |||// \
+ *                 / _||||| -:- |||||- \
+ *                |   | \\\  - /// |   |
+ *                | \_|  ''\---/''  |_/ |
+ *                \  .-\__  '-'  ___/-. /
+ *              ___'. .'  /--.--\  `. .'___
+ *           ."" '<  `.___\_<|>_/___.' >' "".
+ *          | | :  `- \`.;`\ _ /`;.`/ - ` : | |
+ *          \  \ `_.   \_ __\ /__ _/   .-` /  /
+ *      =====`-.____`.___ \_____/___.-`___.-'=====
+ *                        `=---='
+ * 
+ * 
+ *      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ * 
+ *            佛祖保佑     永不宕机     永无BUG    
+ * 
+ * @Author: 仙人板板你站到 1802607417@qq.com
+ * @Date: 2025-11-28 13:43:25
+ * @LastEditors: 仙人板板你站到 1802607417@qq.com
+ * @LastEditTime: 2025-12-01 10:12:23
+ * @FilePath: \im-uniapp\pages\index\index.vue
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ -->
+
+     <template>
 	<view class="container">
 		<!-- 内容区域 -->
 		<view class="content-wrapper">
@@ -207,9 +240,9 @@ export default {
 		// 获取当前位置
 		this.getLocation();
 		// 检查用户是否已关注公众号（延迟检查，避免频繁调用）
-		setTimeout(() => {
-			this.checkOfficialAccountSubscription();
-		}, 1000);
+		// setTimeout(() => {
+		// 	this.checkOfficialAccountSubscription();
+		// }, 1000);
 	},
 	methods: {
 		// 关闭搜索结果
