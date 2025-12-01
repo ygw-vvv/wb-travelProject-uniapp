@@ -32,17 +32,16 @@
 								<view class="card-item" v-for="(item, index) in pageData[pageIndex]" :key="index"
 									@click="navigateToDetail(item)">
 									<!-- 图片背景 -->
-									<image :src="item.img" mode="aspectFill" class="card-bg"></image>
-
-									<!-- 标签：五级向导 -->
-									<view class="label-badge">{{ item.level }}级向导</view>
-
-									<!-- 信息-->
-									<view class="info-text">
-										<view class="info-text-name">{{ item.wizardName }}</view>
-										<view class="info-text-price">¥{{ item.price / 100 }}/小时</view>
+									<view class="img_box">
+										<image :src="item.img" mode="aspectFill" class="card-bg"></image>
+										<!-- 标签：五级向导 -->
+										<view class="label-badge">{{ item.level }}级向导</view>
+										<!-- 信息-->
+										<view class="info-text">
+											<view class="info-text-name">{{ item.wizardName }}</view>
+											<view class="info-text-price">¥{{ item.price / 100 }}/小时</view>
+										</view>
 									</view>
-
 									<!-- 按钮 -->
 									<view class="order-btn" @click.stop="navigateToOrder(item)">立即下单</view>
 								</view>
@@ -320,18 +319,21 @@ export default {
 
 .card-item {
 	width: 330rpx;
-	height: 500rpx;
 	border-radius: 16rpx;
 	margin-bottom: 20rpx;
-	position: relative;
 	overflow: hidden;
 }
 
-.card-bg {
-	position: absolute;
+.img_box{
 	width: 100%;
-	height: 406rpx;
+	height: 408rpx;
+	position: relative;
 	border-radius: 35rpx;
+	overflow: hidden;
+}
+.card-bg {
+	width: 100%;
+	height: 408rpx;
 }
 
 .label-badge {
@@ -350,39 +352,42 @@ export default {
 	font-size: 24rpx;
 	position: absolute;
 	z-index: 1;
-	bottom: 95rpx;
+	bottom: 0;
 	left: 0;
 	color: #fff;
 	font-weight: bold;
-	display: flex;
-	flex-direction: row;
-	align-items: center;
+	text-align: center;
 	width: 291rpx;
 	background: rgba(0, 0, 0, 0.5);
 	border-radius: 0 0 35rpx 35rpx;
-}
-
-.info-text-name {
 	font-size: 24rpx;
-	border-right: 1px solid #fff;
-	padding-right: 20rpx;
-	margin-left: 80rpx;
 }
 
-.info-text-price {
-	font-size: 24rpx;
-	margin-left: 20rpx;
-}
+.info-text-name,.info-text-price { 
+	display: inline-block;
+	margin:0 10rpx ;
+	position: relative;
+} 
+ .info-text-name::after{
+	 content: ' ';
+	 position: absolute;
+	 right:-6px;
+	 top:50%;
+	 background: #fff;
+	 height: 14px;
+	 width: 2px;
+	 margin-top: -7px;
+ }
 
-.order-btn {
-	position: absolute;
-	bottom: 5rpx;
-	right: 44rpx;
+.order-btn { 
 	background-color: #333;
 	color: #fff;
 	font-size: 24rpx;
-	padding: 20rpx 70rpx;
 	border-radius: 30rpx;
+	width: 220rpx;
+	padding: 15rpx 0;
+	text-align: center;
+	margin: 20rpx auto 0 auto;
 }
 
 .loading-text {

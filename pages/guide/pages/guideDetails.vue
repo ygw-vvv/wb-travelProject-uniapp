@@ -259,6 +259,7 @@ export default {
 .guide-item {
     display: flex;
     padding: 20rpx 0;
+	align-items: center;
 }
 
 .guide-item:last-child {
@@ -280,9 +281,7 @@ export default {
 }
 
 .guide-content {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
+     width: 200rpx;
 }
 
 .guide-header {

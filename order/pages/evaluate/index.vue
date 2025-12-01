@@ -193,7 +193,7 @@ export default {
         navigateToDetail(order) {
             console.log(order);
             uni.navigateTo({
-                url: '/order/pages/evaluate/detailed?orderNo=' + order.orderNo + '&status=' + order.isComment + '&guideId=' + order.guideId
+                url: '/order/pages/evaluate/detailed?orderNo=' + order.orderNo + '&status=' + order.isComment + '&guideId=' + order.guideId + '&order=' + JSON.stringify(order)
             });
         }
     }

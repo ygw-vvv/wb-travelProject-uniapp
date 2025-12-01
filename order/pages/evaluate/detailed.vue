@@ -2,10 +2,10 @@
     <view class="evaluate-page">
         <!-- 页面标题 -->
         <view class="evaluate-header">
-            <text class="evaluate-title">和美食向导王小二同行感觉怎么样？</text>
+            <text class="evaluate-title">和向导{{ orderDetail.guideName }}同行感觉怎么样？</text>
             <view class="evaluate-info">
-                <text>出发时间：2025/11/8</text>
-                <text>目的地：翠屏山</text>
+                <text>出发时间：{{ formatCouponTime(orderDetail.serviceStartTime) }}</text>
+                <text>目的地：{{ orderDetail.destination }}</text>
             </view>
         </view>
 
@@ -44,6 +44,7 @@
 </template>
 
 <script>
+import { formatDateTime } from '@/common/date.js'
 export default {
     data() {
         return {
@@ -53,10 +54,12 @@ export default {
             isEvaluated: false, // 标识是否已评价
             orderStatus: '',    // 订单状态
             orderId: '',        // 订单ID
-            guideId: ''         // 向导ID
+            guideId: '',       // 向导ID
+            orderDetail: {},
         }
     },
     onLoad(options) {
+        this.orderDetail = JSON.parse(options.order);
         this.sn = options.orderNo;
         console.log('订单编号:', this.sn);
         this.orderStatus = options.status;
@@ -69,6 +72,12 @@ export default {
         this.getEvaluateDetail();
     },
     methods: {
+
+        formatCouponTime(time) {
+            if (!time) return ''
+            return formatDateTime(time)
+        },
+
 
         // 星级改变事件
         onStarChange(e) {
