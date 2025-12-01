@@ -94,15 +94,20 @@ export default {
 			return this.tabs.length * this.windowWidth;
 		}
 	},
+	onShow() {
+		this.GuideClassification();
+	},
+
 	onLoad() {
 		uni.getSystemInfo({
 			success: (res) => {
 				this.windowWidth = res.windowWidth;
 			}
 		});
-		this.GuideClassification();
 	},
 	methods: {
+
+		// 切换Tab
 		switchTab(index) {
 			this.activeTab = index;
 			this.updateTabScroll();
@@ -112,6 +117,7 @@ export default {
 			}
 		},
 
+		// 更新Tab的滚动位置
 		onSwiperChange(e) {
 			this.activeTab = e.detail.current;
 			this.updateTabScroll();
@@ -121,6 +127,7 @@ export default {
 			}
 		},
 
+		// 获取Tab的滚动位置
 		updateTabScroll() {
 			this.$nextTick(() => {
 				const tabWidth = 120;
@@ -128,6 +135,7 @@ export default {
 			});
 		},
 
+		// 加载更多
 		loadMore(pageIndex) {
 			if (!this.hasMore[pageIndex] || this.loading[pageIndex]) return;
 			this.loadDataForTab(pageIndex, true);
@@ -140,6 +148,7 @@ export default {
 			this.loadDataForTab(pageIndex, false, true);
 		},
 
+		// 加载数据
 		loadDataForTab(tabIndex, loadMore = false, isRefresh = false) {
 			if (this.page[tabIndex] === undefined) {
 				this.$set(this.page, tabIndex, 1);
@@ -190,18 +199,27 @@ export default {
 			});
 		},
 
+		// 跳转详情
 		navigateToDetail(item) {
 			uni.navigateTo({
 				url: '/pages/guide/pages/guideHomepage?id=' + item.id
 			});
 		},
 
+		// 跳转订单
 		navigateToOrder(item) {
 			uni.navigateTo({
 				url: `/pages/guide/pages/appointment?guideId=${item.id}`
 			});
 		},
 
+		// 跳转预约
+		navigateToAppointment(item) {
+			uni.navigateTo({
+				url: '/pages/guide/pages/appointment?guideId=' + item.id
+			});
+		},
+		// 获取分类
 		GuideClassification() {
 			this.$http({
 				url: "/index/wizardType/page",

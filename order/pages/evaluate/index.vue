@@ -11,10 +11,9 @@
         <!-- 订单列表 -->
         <scroll-view class="order-list" scroll-y @scrolltolower="onReachBottom" :refresher-enabled="true"
             :refresher-triggered="refreshing" @refresherrefresh="onPullDownRefresh">
-            <view v-for="(order, index) in orderList" :key="index" class="order-item"
-                @click="navigateToDetail(order)">
+            <view v-for="(order, index) in orderList" :key="index" class="order-item" @click="navigateToDetail(order)">
                 <view class="order-header">
-                    <text class="order-title">订单编号：{{ order.sn || '暂无' }}</text>
+                    <text class="order-title">订单编号：{{ order.orderNo || '暂无' }}</text>
                     <text class="order-status" :class="getStatusClass(order.isComment)">
                         {{ order.isComment == 1 ? '已评价' : '待评价' }}
                     </text>
@@ -23,9 +22,21 @@
                     <text class="info-label">订单日期：</text>
                     <text class="info-value">{{ formatTime(order.createTime) }}</text>
                 </view>
+
                 <view class="order-info">
                     <text class="info-label">订单金额：</text>
-                    <text class="info-value">¥{{ order.amount }}</text>
+                    <text class="info-value">¥{{ order.price / 100 }}</text>
+                </view>
+
+                <view class="order-info">
+                    <text class="info-label">打赏金额：</text>
+                    <text class="info-value">¥{{ order.refundAmount / 100 }}</text>
+                </view>
+
+
+                <view class="order-info">
+                    <text class="info-label">车费：</text>
+                    <text class="info-value">¥{{ order.fare / 100 }}</text>
                 </view>
 
                 <view class="order-info">
@@ -112,7 +123,7 @@ export default {
                 }
 
                 if (res) {
-                    console.log('评价列表',res)
+                    console.log('评价列表', res)
                     if (isRefresh) {
                         this.orderList = res.rows || [];
                         this.noMoreData = false;
@@ -245,10 +256,11 @@ export default {
 }
 
 .order-title {
-    font-size: 32rpx;
+    font-size: 28rpx;
     color: #333;
     font-weight: bold;
     font-family: Microsoft YaHei;
+    padding: 5rpx 13rpx;
 }
 
 .order-status {
@@ -257,12 +269,12 @@ export default {
     font-size: 24rpx;
     border-radius: 0rpx 20rpx 0rpx 20rpx;
     text-align: center;
-    line-height: 60rpx;
+    line-height: 40rpx;
     position: absolute;
     top: 0;
     right: 0;
-    width: 150rpx;
-    height: 60rpx;
+    width: 80rpx;
+    height: 40rpx;
 }
 
 .status-unpaid {

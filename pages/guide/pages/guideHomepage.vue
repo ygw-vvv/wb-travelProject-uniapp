@@ -257,19 +257,18 @@ export default {
 		// 下单
 		placeOrder(guide) {
 			console.log(guide, "guide")
-			console
-			if (!this.isReal) {
-				uni.showModal({
-					title: '提示',
-					content: '您尚未进行实名认证，是否前往实名认证？',
-					success: (res) => {
-						if (res.confirm) {
-							uni.navigateTo({ url: '/individual/pages/realname/index' })
-						}
-					}
-				})
-				return;
-			}
+			// if (!this.isReal) {
+			// 	uni.showModal({
+			// 		title: '提示',
+			// 		content: '您尚未进行实名认证，是否前往实名认证？',
+			// 		success: (res) => {
+			// 			if (res.confirm) {
+			// 				uni.navigateTo({ url: '/individual/pages/realname/index' })
+			// 			}
+			// 		}
+			// 	})
+			// 	return;
+			// }
 
 			if (this.isWizard) {
 				uni.showToast({

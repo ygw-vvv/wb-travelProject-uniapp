@@ -104,7 +104,7 @@
 		</view>
 
 		<order-pay-popup ref="orderPay" :order-type="'SERVICE'" :amount="totalPrice || orderDetail.price"
-			:balance="userBalance" :has-pay-password="userSelf.hasPayPassword" @paid="onPaid" />
+			:balance="userBalance" :has-pay-password="userSelf.hasPayPassword" @paid="onPaid" :paymentAmount="totalPrice || orderDetail.price" />
 
 
 		<coupon-selector ref="couponSelector" :coupons="availableCoupons" :selected-id="selectedCouponId"

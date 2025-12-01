@@ -100,14 +100,14 @@
 						</file-upload>
 						<view class="tool-name">文件</view>
 					</view> -->
-					<view class="chat-tools-item">
+					<view class="chat-tools-item" v-if="!isOrderFinished">
 						<image-upload :maxCount="9" sourceType="album" :onBefore="onUploadImageBefore"
 							:onSuccess="onUploadImageSuccess" :onError="onUploadImageFail">
 							<view class="tool-icon iconfont icon-picture"></view>
 						</image-upload>
 						<view class="tool-name">相册</view>
 					</view>
-					<view class="chat-tools-item">
+					<view class="chat-tools-item" v-if="!isOrderFinished">
 						<image-upload sourceType="camera" :onBefore="onUploadImageBefore"
 							:onSuccess="onUploadImageSuccess" :onError="onUploadImageFail">
 							<view class="tool-icon iconfont icon-camera"></view>
@@ -131,7 +131,7 @@
                         <view class="tool-icon iconfont icon-receipt"></view>
                         <view class="tool-name">发送订单</view>
                     </view> -->
-					<view class="chat-tools-item" v-if="!isOrderFinished" @click="onCancelOrder()">
+					<view class="chat-tools-item" v-if="!isOrderFinished && showIcon == true" @click="onCancelOrder()">
 						<view class="tool-icon iconfont icon-remove"></view>
 						<view class="tool-name">取消订单</view>
 					</view>
@@ -143,7 +143,7 @@
 						<view class="tool-icon iconfont icon-play"></view>
 						<view class="tool-name">开始订单</view>
 					</view>
-					<view class="chat-tools-item" v-if="!isOrderFinished" @click="onFinishOrder()">
+					<view class="chat-tools-item" v-if="!(isOrderFinished || showIcon)" @click="onFinishOrder()">
 						<view class="tool-icon iconfont icon-success"></view>
 						<view class="tool-name">结束订单</view>
 					</view>
@@ -304,6 +304,7 @@ export default {
 			popupOrderStatusText: '订单未完成',
 			showOrderCard: true,
 			showInput: true,
+			showIcon: true,
 		}
 	},
 	components: { OrderPayPopup },
@@ -1326,6 +1327,13 @@ export default {
 					this.popupOrderStatusText = '订单已退款';
 				}else{
 					this.showInput = true;
+				}
+
+
+				if(res.status === '1'){
+					this.showIcon = true;
+				} else if(res.status === '2'){
+					this.showIcon = false;
 				}
 			});
 		},

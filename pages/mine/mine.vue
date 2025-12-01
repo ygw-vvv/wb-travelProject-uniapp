@@ -170,13 +170,13 @@
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view> -->
 
-			<view class="linkitem" @click="onPayPassword()">
+			<!-- <view class="linkitem" @click="onPayPassword()">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/16.png" />
 					<view class="name">支付密码</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
-			</view>
+			</view> -->
 
 			<view class="linkitem" @click="onRealName()" v-if="userInfo.isWizard">
 				<view style="display: flex;align-items: center;">

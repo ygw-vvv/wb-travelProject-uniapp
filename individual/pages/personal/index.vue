@@ -19,6 +19,13 @@
             <input class="value" v-model="formInfo.userName" placeholder="请输入姓名" />
         </view>
 
+
+        <!-- 手机号 -->
+        <view class="info-item">
+            <text class="label">手机号</text>
+            <input class="value" v-model="formInfo.phone" placeholder="请输入手机号" :disabled="true" @click="showPhoneInput" />
+        </view>
+
         <!-- 性别 -->
         <view class="info-item">
             <view class="avatar-title">
@@ -142,7 +149,8 @@ export default {
                 this.formInfo.userName.trim() &&
                 this.formInfo.height &&
                 this.formInfo.weight &&
-                this.formInfo.introduction.trim()
+                this.formInfo.introduction.trim() &&
+                this.formInfo.phone
             );
         }
     },
@@ -213,7 +221,8 @@ export default {
                 height: data.height || '',
                 weight: data.weight || '',
                 introduction: data.description || '',
-                albumImages: data.backgroundImgs ? data.backgroundImgs.split(',') : []
+                albumImages: data.backgroundImgs ? data.backgroundImgs.split(',') : [],
+                phone: data.phone || ''
             };
 
             if (data.age) {
@@ -264,6 +273,13 @@ export default {
             const birthYear = new Date(this.formInfo.birthday).getFullYear();
             const currentYear = new Date().getFullYear();
             this.formInfo.age = currentYear - birthYear;
+        },
+
+        showPhoneInput() {
+            uni.showToast({
+                title: '手机号不可修改，如需更换请联系管理员',
+                icon: 'none'
+            });
         },
         submit() {
             if (!this.isFormValid) {

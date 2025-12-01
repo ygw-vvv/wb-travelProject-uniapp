@@ -11,7 +11,7 @@
                 <!-- <text class="card-action" @click="goSetPwd">设置支付密码</text> -->
             </view>
 
-            <view class="cards card-right">
+            <view class="cards card-right" v-if="userInfo.isWizard">
                 <view class="card-head">
                     <text class="card-title">赏金余额</text>
                     <text class="card-action" @click="withdraw('2')">去提现</text>
@@ -19,13 +19,12 @@
                 <text class="card-amount">¥ {{ formatAmount(balances.bonus) }}</text>
             </view>
 
-
-            <view class="cards card-fee">
+            <view class="cards card-fee" v-if="userInfo.isWizard">
                 <view class="card-head">
                     <text class="card-title">车费</text>
                     <text class="card-action" @click="withdraw('2')">去提现</text>
                 </view>
-                <text class="card-amount">¥ {{ formatAmount(balances.fee) }}</text>
+                <text class="card-amount">¥ {{ formatAmount(balances.free) }}</text>
             </view>
         </view>
 
@@ -76,7 +75,8 @@ export default {
             ],
             balances: {
                 wallet: 0,
-                bonus: 0
+                bonus: 0,
+                free: 0
             },
             list: [],
             pageNum: 1,
@@ -93,6 +93,10 @@ export default {
     computed: {
         filteredList() {
             return this.list;
+        },
+
+        userInfo(){
+            return this.userStore.userInfo;
         }
     },
     methods: {
@@ -100,6 +104,8 @@ export default {
             const self = await request({ url: '/user/self' });
             this.balances.wallet = (self && self.balance) ? Number(self.balance) / 100 : 0;
             this.balances.bonus = (self && self.rewardBalance) ? Number(self.rewardBalance) / 100 : 0;
+            this.balances.free = (self && self.free) ? Number(self.free) / 100 : 0;
+
         },
         async loadTransactions() {
             this.pageNum = 1;
@@ -160,7 +166,8 @@ export default {
         },
         toUpperType(tabKey) {
             if (tabKey === 'recharge') return 'RECHARGE';
-            if (tabKey === 'withdraw') return 'WITHDRAW';
+            if (tabKey === 'withdraw') return 'REWARD';
+            if (tabKey === 'fee') return 'FARE';
             return '';
         },
         async loadMore() {
@@ -211,7 +218,7 @@ export default {
 .cards {
     height: 170rpx;
     flex: 1;
-    max-width: 220rpx;
+    /* max-width: 220rpx; */
     border-radius: 18rpx;
     padding: 22rpx;
     color: #fff;
