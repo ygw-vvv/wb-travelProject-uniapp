@@ -21,7 +21,7 @@
               <view class="method-text">
                 <text class="method-name">余额支付</text>
                 <text class="method-desc">可用余额 ¥{{ balance / 100 }}</text>
-              </view>
+              </view>                                                               
             </view>
             <view class="radio" :class="{ checked: selectedPayMethod == '3' }"></view>
           </view>

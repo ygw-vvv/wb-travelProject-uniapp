@@ -65,6 +65,7 @@ export default {
 	},
 	methods: {
 		onSelectMenu(item, chatIdx) {
+			console.log(item, chatIdx);
 			switch (item.key) {
 				case 'DELETE':
 					this.removeChat(chatIdx);

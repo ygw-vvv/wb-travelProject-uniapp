@@ -50,7 +50,7 @@
 
             <view class="list-item">
                 <text class="label">联系电话</text>
-                <input class="value" :class="{ 'input-has-value': phone }" v-model="phone" placeholder="请输入联系电话" />
+                <input class="value" :disabled="true" @click="phoneInput" :class="{ 'input-has-value': phone }" v-model="userInfo.phone" placeholder="请输入联系电话" />
             </view>
 
             <!-- 性别选择器 -->
@@ -222,6 +222,9 @@ export default {
         }
     },
     computed: {
+        userInfo() {
+            return this.uni.setStorage.userInfo
+        },
         startDate() {
             return '1950-01-01';
         },
@@ -344,6 +347,12 @@ export default {
             })
         },
 
+        phoneInput() {
+            uni.showToast({
+                title: '联系电话不可修改，如有变更请联系管理员',
+                icon: 'none'
+            });
+        },
         // 获取当前经纬度
         getCurrentLocation() {
             uni.getLocation({
@@ -531,7 +540,7 @@ export default {
                 tenantId: this.selectedAgent.tenantId,
                 img: this.avatarUrl,
                 wizardName: this.name,
-                phone: this.phone,
+                phone: this.userInfo.phone,
                 sex: this.genderArray[this.genderIndex].value,
                 age: this.age,
                 height: this.height,

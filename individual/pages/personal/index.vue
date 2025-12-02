@@ -23,7 +23,8 @@
         <!-- 手机号 -->
         <view class="info-item">
             <text class="label">手机号</text>
-            <input class="value" v-model="formInfo.phone" placeholder="请输入手机号" :disabled="true" @click="showPhoneInput" />
+            <input class="value" v-model="formInfo.phone" placeholder="请输入手机号" :disabled="true"
+                @click="showPhoneInput" />
         </view>
 
         <!-- 性别 -->
@@ -233,8 +234,9 @@ export default {
 
             // 清空之前的选择
             this.selectedTags = [];
+
             if (data.wizardType && this.tagArray.length > 0) {
-                const savedTagIds = data.wizardType.toString().split(',').map(id => parseInt(id));
+                const savedTagIds = data.wizardType.toString().split(',');
 
                 // 根据ID找到对应的索引并选中
                 savedTagIds.forEach(tagId => {
@@ -251,6 +253,7 @@ export default {
             this.formInfo.avatarUrl = this.userInfo.headImage || '';
             this.formInfo.userName = this.userInfo.userName || '';
             this.formInfo.sex = this.userInfo.sex || 0;
+            this.formInfo.phone = this.userInfo.phone || '';
         },
 
         handleAvatarUpload(file, res) {
@@ -524,7 +527,7 @@ export default {
 
 .tag-item {
     padding: 10rpx 20rpx;
-    background-color: #f5f5f5;
+    background-color: #f5f5f5;  
     border-radius: 30rpx;
     font-size: 26rpx;
     color: #666;
