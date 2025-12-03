@@ -1,5 +1,8 @@
 <template>
 	<view class="appointment-page">
+		<!-- 使用自定义loading组件 -->
+		<loading :show="isLoading" text="正在加载中"></loading>
+		
 		<!-- 订单详情内容 -->
 		<view class="appointment-content">
 			<view class="order-header">
@@ -173,6 +176,7 @@
 
 <script>
 import { formatDateTime, toTimeText } from '@/common/date.js';
+
 export default {
 	data() {
 		return {
@@ -188,6 +192,9 @@ export default {
 			orderNo: '',
 			status: "",
 			orderId: '',
+			pollingCount: 0, // 轮询计数器
+			maxPollingCount: 5, // 最大轮询次数
+			isLoading: false // 控制loading显示
 
 		};
 	},
@@ -198,9 +205,66 @@ export default {
 		if (options.orderId) {
 			this.orderId = options.orderId;
 		}
-		this.getOrderDetail();
+		this.startPolling(); // 开始轮询
 	},
 	methods: {
+		// 开始轮询
+		startPolling() {
+			this.pollingCount = 0;
+			this.isLoading = true;
+			this.getOrderDetailWithPolling();
+		},
+		
+		// 带轮询的获取订单详情
+		getOrderDetailWithPolling() {
+			if (this.pollingCount >= this.maxPollingCount) {
+				this.isLoading = false;
+				return;
+			}
+			
+			this.pollingCount++;
+			this.$http({
+				url: '/order/' + this.orderId,
+				method: 'GET',
+			}).then(res => {
+				if (res) {
+					this.orderDetail = res
+					console.log('订单详情:', this.orderDetail)
+					this.orderNo = res.orderNo;
+					
+					// 如果接口返回数据且status为1，则停止轮询
+					if (res.status == 1) {
+						console.log('订单已支付成功')
+						this.isLoading = false;
+						return;
+					}
+					
+					// 如果还没达到最大轮询次数，继续轮询
+					if (this.pollingCount < this.maxPollingCount) {
+						setTimeout(() => {
+							this.getOrderDetailWithPolling();
+						}, 1000); // 间隔1秒
+					} else {
+						this.isLoading = false;
+					}
+				} else {
+					uni.showToast({
+						title: res.message || '获取订单详情失败',
+						icon: 'none'
+					});
+					
+					// 如果获取失败但还没达到最大轮询次数，继续轮询
+					if (this.pollingCount < this.maxPollingCount) {
+						setTimeout(() => {
+							this.getOrderDetailWithPolling();
+						}, 1000); // 间隔1秒
+					} else {
+						this.isLoading = false;
+					}
+				}
+			});
+		},
+
 		enterGroupChat(order) {
 			if (!order || !order.orderNo) {
 				uni.showToast({
@@ -253,21 +317,20 @@ export default {
 			}
 		},
 
-		// 获取订单详情
+		// 获取订单详情（原始方法保持不变，但不再在onLoad中调用）
 		getOrderDetail() {
-			uni.showLoading({
-				title: '加载中...'
-			});
+			this.isLoading = true;
 			this.$http({
 				url: '/order/' + this.orderId,
 				method: 'GET',
 			}).then(res => {
 				if (res) {
-					uni.hideLoading();
+					this.isLoading = false;
 					this.orderDetail = res
 					console.log('订单详情:', this.orderDetail)
 					this.orderNo = res.orderNo;
 				} else {
+					this.isLoading = false;
 					uni.showToast({
 						title: res.message || '获取订单详情失败',
 						icon: 'none'
