@@ -207,13 +207,13 @@
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
 			</view>
-			<!-- <view class="linkitem" @click="onBindBank()">
+			<view class="linkitem" @click="onBindBank()">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/9.png" />
 					<view class="name">提现银行卡绑定</view>
 				</view>
 				<uni-icons class="arrow" type="right" size="16"></uni-icons>
-			</view> -->
+			</view>
 			<view class="linkitem" @click="onPrivacy()">
 				<view style="display: flex;align-items: center;">
 					<image class="img" src="/static/image/mine/4.png" />

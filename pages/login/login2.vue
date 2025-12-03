@@ -217,7 +217,7 @@ export default {
         // 获取用户基本信息
         getUserProfile(e) {
             return new Promise((resolve, reject) => {
-                uni.getUserProfile({
+                wx.getUserProfile({
                     desc: '用于获取头像，昵称等信息',
                     success: (res) => {
                         console.log('用户基本信息:', res.userInfo);
@@ -255,6 +255,8 @@ export default {
                     method: 'GET'
                 }).then((res) => {
                     const data = res && res.data ? res.data : res;
+                    uni.setStorageSync('openId', data.openid);
+                    // console.log('获取openid响应:', data.openid);
                     if (data && (data.errcode && data.errcode !== 0)) {
                         console.warn('获取openid错误:', data);
                         if (retry < 1 && data.errcode === 40029) {

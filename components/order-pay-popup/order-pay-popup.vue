@@ -31,7 +31,7 @@
               <image src="/static/icon/pay-wechat.png" mode="aspectFill" class="method-icon"></image>
               <view class="method-text">
                 <text class="method-name">微信支付</text>
-                <text class="method-desc">微信钱包支付</text>
+                <!-- <text class="method-desc">微信支付</text> -->
               </view>
             </view>
             <view class="radio" :class="{ checked: selectedPayMethod === '2' }"></view>
@@ -59,6 +59,7 @@ export default {
     extendHours: { type: [Number, String], default: '' }
   },
   emits: ['paid'],
+  
   data() {
     return {
       selectedPayMethod: '',
@@ -99,8 +100,8 @@ export default {
         }
         this.balancePay()
       } else if (this.selectedPayMethod === '2') {
-        // 微信支付
-        this.wechatPay()
+        // 汇付天下支付
+        this.huifuPay()
       }
     },
 
@@ -153,46 +154,64 @@ export default {
         uni.showToast({ title: err, icon: 'none' })
       })
     },
-    wechatPay() {
-      uni.showLoading({ title: '正在加载...' })
+    huifuPay() {
+      uni.showLoading({ title: '正在加载，请稍后...' })
       const isReward = this.orderType === 'REWARD'
       const req = isReward ? {
-        url: '/order/reward',
+        url: '/payment/huifu/wechat/miniPay',
         method: 'POST',
         data: {
-          orderOn: this.orderOn,
+          orderId: null,
+          orderNo: this.orderOn,
           amount: Number(this.amount) || 0,
-          payType: this.selectedPayMethod
+          subject: "订单支付",
+          body: "订单支付",
+          openId: uni.getStorageSync('openId') || "",
+          userId: null,
+          expireTime: 30,
+          attach: "订单支付"
         }
       } : {
-        url: '/order/pay',
+        url: '/payment/huifu/wechat/miniPay',
         method: 'POST',
         data: {
-          orderOn: this.orderOn,
-          payType: this.selectedPayMethod,
-          orderType: this.orderType,
-          extendHours: this.orderType === 'RENEWAL' ? Number(this.extendHours) || undefined : undefined
+          orderId: null,
+          orderNo: this.orderOn,
+          amount: Number(this.amount) || 0,
+          subject: "订单支付",
+          body: "订单支付",
+          openId: uni.getStorageSync('openId') || "",
+          userId: null,
+          expireTime: 30,
+          attach: "订单支付"
         }
       }
+      
+      // 先创建支付订单
       this.$http(req).then(res => {
         uni.hideLoading()
-        if (res) {
-          const p = res.jsapiParams
-          if (!p) {
-            return
-          }
+          console.log('支付订单创建成功，调起支付', res)
+          const payInfo = res.miniPayInfo
           uni.requestPayment({
-            timeStamp: p.timeStamp,
-            nonceStr: p.nonceStr,
-            package: p.package,
-            signType: p.signType,
-            paySign: p.paySign,
+            appId: payInfo.appId,
+            timeStamp: payInfo.timeStamp,
+            nonceStr: payInfo.nonceStr,
+            package: payInfo.packageValue,
+            signType: payInfo.signType,
+            paySign: payInfo.paySign,
             success: () => {
               this.$emit('paid', { orderOn: this.orderOn, payType: this.selectedPayMethod, orderType: this.orderType })
               this.closePayMethodPopup()
+            },
+            fail: (err) => {
+              console.error('支付失败', err)
+              uni.showToast({ title: '支付已取消', icon: 'none' })
             }
           })
-        }
+      }).catch(err => {
+        uni.hideLoading()
+        uni.showToast({ title: '支付调起失败', icon: 'none' })
+        console.error('支付请求失败', err)
       })
     }
   }
