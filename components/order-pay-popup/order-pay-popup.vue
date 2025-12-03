@@ -91,129 +91,111 @@ export default {
         return
       }
 
-      // 直接根据选择的支付方式进行支付
+      // 统一调用支付接口
+      this.handlePay()
+    },
+
+    handlePay() {
+      // 余额支付前置校验
       if (this.selectedPayMethod === '3') {
-        // 余额支付
         if (Number(this.balance) < Number(this.amount)) {
           uni.showToast({ title: '余额不足，请选择其他支付方式', icon: 'none' })
           return
         }
-        this.balancePay()
+      }
+      uni.showLoading({ title: '支付处理中...' })
+      // 映射支付类型
+      let payType = 'HUIFU'
+      if (this.selectedPayMethod === '3') {
+        payType = 'BALANCE'
       } else if (this.selectedPayMethod === '2') {
-        // 汇付天下支付
-        this.huifuPay()
+        payType = 'HUIFU'
       }
-    },
 
-    // 删除 showPasswordPopup 和 closePasswordPopup 方法
-
-    // 修改 confirmPayPassword 方法为直接调用支付
-    // confirmPayPassword() {
-    //   if (!this.payPassword) {
-    //     uni.showToast({ title: '请输入支付密码', icon: 'none' })
-    //     return
-    //   }
-    //   this.balancePay()
-    // },
-
-    balancePay() {
-      uni.showLoading({ title: '支付中...' })
-      const isReward = this.orderType === 'REWARD'
-      const req = isReward ? {
-        url: '/order/reward',
+      const req = {
+        url: '/order/payment/pay',
         method: 'POST',
         data: {
-          orderOn: this.orderOn,
-          amount: Number(this.amount) || 0,
-          payType: this.selectedPayMethod
-          // 删除 password 字段
-        }
-      } : {
-        url: '/order/pay',
-        method: 'POST',
-        data: {
-          orderOn: this.orderOn,
-          payType: this.selectedPayMethod,
+          orderNo: this.orderOn,
           orderType: this.orderType,
-          extendHours: this.orderType === 'RENEWAL' ? Number(this.extendHours) || undefined : undefined
-          // 删除 password 字段
+          payType: payType,
+          amount: Number(this.amount) || 0,
+          subject: "订单支付",
+          openId: uni.getStorageSync('openId') || "",
+          extra: {
+            // 如果有额外参数可以在这里添加
+            extendHours: this.orderType === 'RENEWAL' ? Number(this.extendHours) || undefined : undefined
+          }
         }
       }
+
       this.$http(req).then(res => {
         uni.hideLoading()
-        if (res.success) {
-          // 不再关闭密码弹窗
-          uni.showToast({ title: '支付成功', icon: 'success' })
-          this.$emit('paid', { orderOn: this.orderOn, payType: this.selectedPayMethod, orderType: this.orderType });
-          this.closePayMethodPopup()
+        if (res.code === 200 && res.data && res.data.success) {
+          const payData = res.data
+          
+          // 余额支付直接成功
+          if (payType === 'BALANCE') {
+             this.onPaySuccess(payType)
+             return
+          }
+
+          // 微信/汇付支付需要调起小程序支付
+          if (payData.data && payData.data.pay_info) {
+             const payInfo = payData.data.pay_info
+             // 适配 pay_info 结构，有些时候是 JSON 对象，有些时候可能是字符串
+             const paymentParams = typeof payInfo === 'string' ? JSON.parse(payInfo) : payInfo
+             
+             uni.requestPayment({
+               provider: 'wxpay',
+               timeStamp: paymentParams.timeStamp || String(Date.now() / 1000),
+               nonceStr: paymentParams.nonceStr,
+               package: paymentParams.package || paymentParams.packageValue,
+               signType: paymentParams.signType || 'RSA',
+               paySign: paymentParams.paySign,
+               success: () => {
+                 this.onPaySuccess(payType)
+               },
+               fail: (err) => {
+                 console.error('支付失败', err)
+                 if (err.errMsg.indexOf('cancel') > -1) {
+                   uni.showToast({ title: '支付已取消', icon: 'none' })
+                 } else {
+                   uni.showToast({ title: '支付失败', icon: 'none' })
+                 }
+               }
+             })
+          } else {
+             // 可能是预支付成功但没有 pay_info (例如不需要前端拉起，或者数据结构不一致)
+             // 检查是否有 prepay_id 等
+             if (payData.data.prepay_id) {
+                // 这里的逻辑已经在后端处理成 pay_info 了，如果还是没有，说明有问题
+                uni.showToast({ title: '获取支付参数失败', icon: 'none' })
+             } else {
+                // 可能是其他情况，直接提示成功? 不，通常 WECHAT 必须拉起支付
+                uni.showToast({ title: payData.msg || '支付发起失败', icon: 'none' })
+             }
+          }
+          
         } else {
-          uni.showToast({ title: res.message || '支付失败', icon: 'none' })
+          uni.showToast({ title: res.msg || '支付请求失败', icon: 'none' })
         }
       }).catch(err => {
         uni.hideLoading()
-        uni.showToast({ title: err, icon: 'none' })
+        console.error(err)
+        uni.showToast({ title: '网络异常', icon: 'none' })
       })
     },
-    huifuPay() {
-      uni.showLoading({ title: '正在加载，请稍后...' })
-      const isReward = this.orderType === 'REWARD'
-      const req = isReward ? {
-        url: '/payment/huifu/wechat/miniPay',
-        method: 'POST',
-        data: {
-          orderId: null,
-          orderNo: this.orderOn,
-          amount: Number(this.amount) || 0,
-          subject: "订单支付",
-          body: "订单支付",
-          openId: uni.getStorageSync('openId') || "",
-          userId: null,
-          expireTime: 30,
-          attach: "订单支付"
-        }
-      } : {
-        url: '/payment/huifu/wechat/miniPay',
-        method: 'POST',
-        data: {
-          orderId: null,
-          orderNo: this.orderOn,
-          amount: Number(this.amount) || 0,
-          subject: "订单支付",
-          body: "订单支付",
-          openId: uni.getStorageSync('openId') || "",
-          userId: null,
-          expireTime: 30,
-          attach: "订单支付"
-        }
-      }
-      
-      // 先创建支付订单
-      this.$http(req).then(res => {
-        uni.hideLoading()
-          console.log('支付订单创建成功，调起支付', res)
-          const payInfo = res.miniPayInfo
-          uni.requestPayment({
-            appId: payInfo.appId,
-            timeStamp: payInfo.timeStamp,
-            nonceStr: payInfo.nonceStr,
-            package: payInfo.packageValue,
-            signType: payInfo.signType,
-            paySign: payInfo.paySign,
-            success: () => {
-              this.$emit('paid', { orderOn: this.orderOn, payType: this.selectedPayMethod, orderType: this.orderType })
-              this.closePayMethodPopup()
-            },
-            fail: (err) => {
-              console.error('支付失败', err)
-              uni.showToast({ title: '支付已取消', icon: 'none' })
-            }
-          })
-      }).catch(err => {
-        uni.hideLoading()
-        uni.showToast({ title: '支付调起失败', icon: 'none' })
-        console.error('支付请求失败', err)
-      })
-    }
+
+    onPaySuccess(payType) {
+       uni.showToast({ title: '支付成功', icon: 'success' })
+       this.$emit('paid', { 
+         orderOn: this.orderOn, 
+         payType: this.selectedPayMethod, // 保持原来的 '2', '3' 格式回传，以免影响父组件逻辑
+         orderType: this.orderType 
+       });
+       this.closePayMethodPopup()
+    },
   }
 }
 </script>
