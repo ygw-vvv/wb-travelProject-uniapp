@@ -2,7 +2,7 @@
  * @Author: 仙人板板你站到 1802607417@qq.com
  * @Date: 2025-10-24 14:37:39
  * @LastEditors: 仙人板板你站到 1802607417@qq.com
- * @LastEditTime: 2025-11-15 09:44:06
+ * @LastEditTime: 2025-12-03 14:29:30
  * @FilePath: \im-uniapp\common\request.js
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -24,6 +24,9 @@ const request = (options) => {
 	if (loginInfo) {
 		header.accessToken = loginInfo.accessToken;
 	}
+	
+	// 移除自动显示loading的逻辑，改为由使用页面手动控制
+	
 	return new Promise(function (resolve, reject) {
 		uni.request({
 			url: UNI_APP.BASE_URL + options.url,
@@ -32,6 +35,8 @@ const request = (options) => {
 			data: options.data || {},
 			timeout: options.timeout || 10000,
 			async success(res) {
+				// 移除自动隐藏loading的逻辑，改为由使用页面手动控制
+				
 				if (res.data.code == 200) {
 					return resolve(res.data.data || res.data)
 				} else if (res.data.code == 400) {
@@ -73,13 +78,15 @@ const request = (options) => {
 				}
 			},
 			fail(error) {
-				uni.showToast({
-					title: "网络似乎有点不给力哟",
-					icon: "none",
-					duration: 1500
-				})
-				return reject(error)
-			}
+			// 移除自动隐藏loading的逻辑，改为由使用页面手动控制
+			
+			uni.showToast({
+				title: "网络似乎有点不给力哟",
+				icon: "none",
+				duration: 1500
+			})
+			return reject(error)
+		}
 		});
 	});
 }

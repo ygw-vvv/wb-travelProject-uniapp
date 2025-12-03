@@ -51,7 +51,7 @@
 						<!-- 空数据状态 -->
 						<view v-else-if="!loading[pageIndex] && !refreshing[pageIndex]" class="empty-state">
 							<image class="empty-icon" src="/static/icon/nodata.png" mode="aspectFit"></image>
-							<text class="empty-text">暂无数据</text>
+							<!-- <text class="empty-text">暂无数据</text> -->
 						</view>
 
 						<!-- 加载更多提示 -->

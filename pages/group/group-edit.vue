@@ -1,5 +1,6 @@
 <template>
 	<view class="page group-edit">
+		<loading :show="loading" :text="loadingText"></loading>
 		<nav-bar back>修改群资料</nav-bar>
 		<view class="form">
 			<view class="form-item">
@@ -39,6 +40,8 @@
 export default {
 	data() {
 		return {
+			loading: false,
+			loadingText: '加载中...',
 			group: {},
 			rules: {
 				name: {
@@ -54,6 +57,8 @@ export default {
 
 	methods: {
 		submit() {
+			this.loading = true;
+			this.loadingText = '提交中...';
 			if (this.group.id) {
 				this.modifyGroup();
 			} else {
@@ -70,6 +75,7 @@ export default {
 				method: "PUT",
 				data: this.group
 			}).then((group) => {
+				this.loading = false;
 				this.groupStore.updateGroup(group);
 				uni.showToast({
 					title: "修改群聊信息成功",
@@ -82,6 +88,8 @@ export default {
 					uni.navigateBack();
 				}, 1000);
 
+			}).catch(() => {
+				this.loading = false;
 			})
 		},
 		createNewGroup() {
@@ -90,6 +98,7 @@ export default {
 				method: 'POST',
 				data: this.group
 			}).then((group) => {
+				this.loading = false;
 				this.groupStore.addGroup(group);
 				uni.showToast({
 					title: `群聊创建成功，快邀请小伙伴进群吧`,
@@ -102,19 +111,26 @@ export default {
 					});
 				}, 1500)
 
+			}).catch(() => {
+				this.loading = false;
 			})
 		},
 		loadGroupInfo(id) {
+			this.loading = true;
+			this.loadingText = '加载中...';
 			this.$http({
 				url: `/group/find/${id}`,
 				method: 'GET'
 			}).then((group) => {
+				this.loading = false;
 				this.group = group;
 				// 更新聊天页面的群聊信息
 				this.chatStore.updateChatFromGroup(group);
 				// 更新聊天列表的群聊信息
 				this.groupStore.updateGroup(group);
 
+			}).catch(() => {
+				this.loading = false;
 			});
 		},
 		initNewGroup() {

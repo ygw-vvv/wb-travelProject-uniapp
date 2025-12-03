@@ -1,5 +1,6 @@
 <template>
     <view class="realname-container">
+        <loading :show="loading" :text="loadingText"></loading>
         <!-- 页面标题 -->
         <view class="title">请上传身份证正面与反面</view>
 
@@ -66,6 +67,8 @@ export default {
     },
     data() {
         return {
+            loading: false,
+            loadingText: '加载中...',
             name: '',
             idCard: '',
             frontImageUrl: '', // 存储上传后的人像面图片 URL
@@ -98,6 +101,8 @@ export default {
     methods: {
         // 获取用户实名信息
         getRealNameInfo() {
+            this.loading = true;
+            this.loadingText = '加载中...';
             this.$http({
                 url: '/user/self',
                 method: 'GET',
@@ -110,8 +115,10 @@ export default {
                     this.name = this.authentication.userRealName;
                     this.idCard = this.authentication.idNumber;
                 }
+                this.loading = false;
             }).catch(err => {
                 console.error('获取用户实名信息失败', err);
+                this.loading = false;
             });
         },
 
@@ -181,12 +188,15 @@ export default {
 
             // 提交表单数据
             console.log('提交表单数据:', data);
+            this.loading = true;
+            this.loadingText = '提交中...';
             this.$http({
                 url: '/authen/upload',
                 method: 'POST',
                 data: data
             }).then(res => {
                 console.log('提交成功', res);
+                this.loading = false;
                 uni.showToast({ title: '提交成功，等待审核', icon: 'success' });
                 setTimeout(() => {
                     uni.navigateBack({
@@ -195,6 +205,7 @@ export default {
                 }, 1500);
             }).catch(err => {
                 console.error('提交失败', err);
+                this.loading = false;
                 uni.showToast({ title: '提交失败，请稍后重试', icon: 'none' });
             })
         }

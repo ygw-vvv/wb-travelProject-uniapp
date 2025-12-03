@@ -1,5 +1,6 @@
 <template>
 	<view class="page mine-edit">
+		<loading :show="loading" :text="loadingText"></loading>
 		<nav-bar back>修改我的信息</nav-bar>
 		<view class="form">
 			<view class="form-item">
@@ -48,6 +49,8 @@
 export default {
 	data() {
 		return {
+			loading: false,
+			loadingText: '加载中...',
 			signTextAlign: 'right',
 			userInfo: {}
 		}
@@ -61,11 +64,14 @@ export default {
 			this.userInfo.headImageThumb = res.data.thumbUrl;
 		},
 		onSubmit() {
+			this.loading = true;
+			this.loadingText = '提交中...';
 			this.$http({
 				url: "/user/update",
 				method: "PUT",
 				data: this.userInfo
 			}).then(() => {
+				this.loading = false;
 				this.userStore.setUserInfo(this.userInfo);
 				uni.showToast({
 					title: "修改成功",
@@ -76,6 +82,8 @@ export default {
 						delta: 1
 					});
 				}, 1000);
+			}).catch(() => {
+				this.loading = false;
 			})
 		},
 		onLineChange(e) {

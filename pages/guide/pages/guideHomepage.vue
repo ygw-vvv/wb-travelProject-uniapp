@@ -1,5 +1,6 @@
 <template>
 	<view class="guide-homepage">
+		<loading :show="loading" :text="loadingText"></loading>
 
 		<!-- 轮播图 -->
 		<swiper class="swiper" autoplay interval="3000" duration="500" @change="onSwiperChange">
@@ -160,6 +161,8 @@ export default {
 	name: "GuideHomepage",
 	data() {
 		return {
+			loading: false,
+			loadingText: '加载中...',
 			// 向导信息
 			guide: {
 				avatar: '', // 对应 headImage 或默认头像
@@ -211,8 +214,13 @@ export default {
 	onLoad(option) {
 		console.log(option, "ddddddddddddddd")
 		this.guideId = option.guideId || option.id;
-		this.guidedataGet();
-		this.fetchComments();
+		this.loading = true;
+		this.loadingText = '加载向导信息...';
+		// 同时请求向导详情和评论
+		Promise.all([this.guidedataGet(), this.fetchComments()])
+			.finally(() => {
+				this.loading = false;
+			});
 	},
 
 	onShow() {
@@ -292,7 +300,7 @@ export default {
 
 		// 获取向导详情
 		guidedataGet() {
-			this.$http({
+			return this.$http({
 				url: "/guide/" + this.guideId,
 				method: "GET",
 			}).then((res) => {
@@ -311,14 +319,18 @@ export default {
 			if (this.infoActive === index) return;
 			this.infoActive = index;
 			if (index === 1) {
-				this.fetchComments();
+				this.loading = true;
+				this.loadingText = '加载评价列表...';
+				this.fetchComments().finally(() => {
+					this.loading = false;
+				});
 			}
 		},
 
 		// 获取评价列表
 		fetchComments() {
 			console.log("获取评价列表", this.guideId);
-			this.$http({
+			return this.$http({
 				url: '/tripEvaluation/list/' + this.guideId,
 				method: "GET"
 			}).then((res) => {

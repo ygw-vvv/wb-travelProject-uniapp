@@ -26,14 +26,17 @@
  * @Author: 仙人板板你站到 1802607417@qq.com
  * @Date: 2025-11-28 13:43:25
  * @LastEditors: 仙人板板你站到 1802607417@qq.com
- * @LastEditTime: 2025-12-01 10:12:23
+ * @LastEditTime: 2025-12-03 16:02:14
  * @FilePath: \im-uniapp\pages\index\index.vue
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  -->
 
      <template>
 	<view class="container">
+		<!-- 全局loading组件 -->
+		<loading :show="globalLoading" :text="globalLoadingText"></loading>
 		<!-- 内容区域 -->
+		 
 		<view class="content-wrapper">
 			<!-- 搜索框 -->
 			<view class="search">
@@ -205,6 +208,9 @@ export default {
 			// 防抖定时器
 			searchTimer: null,
 			searchLoading: false,
+			// 全局loading状态
+			globalLoading: false,
+			globalLoadingText: '正在加载中...',
 		}
 	},
 	computed: {
@@ -223,22 +229,26 @@ export default {
 
 	onShow() {
 		console.log('onshow')
-		// 获取banner数据
-		this.getBanner();
-		// 获取热门推荐向导
-		this.getRecommend();
-		// 获取排行榜向导
-		this.getRanking();
-		// 获取未领取的优惠券
-		this.viewCoupon();
+		// 显示全局loading
+		this.globalLoading = true;
+		this.globalLoadingText = '正在加载中...';
+		
+		// 使用Promise.all等待所有请求完成
+		Promise.all([
+			this.getBanner(),
+			this.getRecommend(),
+			this.getRanking(),
+			this.viewCoupon(),
+			this.getNoecitList(),
+			this.getCategories(),
+			this.getLocation()
+		]).finally(() => {
+			// 所有请求完成后隐藏loading
+			this.globalLoading = false;
+		});
+		
 		// 更新分类页面
 		this.updateCategoryPages();
-		// 获取通知栏数据
-		this.getNoecitList();
-		// 获取分类数据
-		this.getCategories();
-		// 获取当前位置
-		this.getLocation();
 		// 检查用户是否已关注公众号（延迟检查，避免频繁调用）
 		// setTimeout(() => {
 		// 	this.checkOfficialAccountSubscription();
@@ -319,7 +329,7 @@ export default {
 		// 查看未领取的优惠券
 		viewCoupon() {
 			console.log('查看未领取的优惠券')
-			this.$http({
+			return this.$http({
 				url: "/template/list",
 				method: "GET",
 				data: {
@@ -340,13 +350,19 @@ export default {
 
 		// 获取当前位置经纬度
 		getLocation() {
-			let that = this;
-			uni.getStorage({
-				key: 'cityName',
-				success: function (res) {
-					that.currentCity = res.data;
-				}
-			})
+			return new Promise((resolve) => {
+				let that = this;
+				uni.getStorage({
+					key: 'cityName',
+					success: function (res) {
+						that.currentCity = res.data;
+						resolve();
+					},
+					fail: function () {
+						resolve();
+					}
+				})
+			});
 		},
 		// 更新分类页面
 		updateCategoryPages() {
@@ -368,7 +384,7 @@ export default {
 		// 获取banner数据
 		getBanner() {
 			console.log('获取banner')
-			this.$http({
+			return this.$http({
 				url: "/index/banner/list",
 				method: "POST"
 			}).then((res) => {
@@ -389,7 +405,7 @@ export default {
 		},
 		// 获取热门推荐向导
 		getRecommend() {
-			this.$http({
+			return this.$http({
 				url: "/index/guide/list",
 				method: "GET"
 			}).then((res) => {
@@ -401,7 +417,7 @@ export default {
 		},
 		// 获取排行榜数据
 		getRanking() {
-			this.$http({
+			return this.$http({
 				url: "/guide/rank",
 				method: "GET"
 			}).then((res) => {
@@ -413,7 +429,7 @@ export default {
 		// 获取向导分类数据
 		getCategories() {
 			console.log('获取向导分类数据')
-			this.$http({
+			return this.$http({
 				url: "/guide/categories",
 				method: "GET"
 			}).then((res) => {
@@ -430,7 +446,7 @@ export default {
 		// 获取通知列表
 		getNoecitList() {
 			console.log('获取通知列表')
-			this.$http({
+			return this.$http({
 				url: "/index/notice/page",
 				method: "GET",
 				data: {
@@ -969,7 +985,7 @@ export default {
 
 .no-data {
 	width: 190rpx;
-	height: 160rpx;
+	height: 240rpx;
 	margin: 100rpx auto;
 }
 

@@ -30,9 +30,9 @@
                 </view>
 
 
-                <view class="notext">     
+                <!-- <view class="notext">     
                     暂无公告
-                </view>
+                </view> -->
             </view>
 
             <!-- 底部空白 -->

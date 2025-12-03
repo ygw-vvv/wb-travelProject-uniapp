@@ -1,5 +1,6 @@
 <template>
   <view>
+    <loading :show="loading" :text="loadingText"></loading>
     <uni-popup ref="payMethodPopup" type="bottom">
       <view class="pay-method-popup">
         <view class="popup-header">
@@ -62,6 +63,8 @@ export default {
   
   data() {
     return {
+      loading: false,
+      loadingText: '支付中...',
       selectedPayMethod: '',
       orderOn: ''
       // 删除 payPassword 和 isPasswordFocus
@@ -103,7 +106,8 @@ export default {
           return
         }
       }
-      uni.showLoading({ title: '支付处理中...' })
+      this.loading = true;
+      this.loadingText = '支付中...';
       // 映射支付类型
       let payType = 'HUIFU'
       if (this.selectedPayMethod === '3') {
@@ -128,12 +132,14 @@ export default {
           }
         }
       }
-
+      this.loading = true;
+      this.loadingText = '正在加载，请稍后...';
       this.$http(req).then(res => {
-        uni.hideLoading()
+        this.loading = false;
+        uni.showToast({ title: err, icon: 'none' })
         if (res.code === 200 && res.data && res.data.success) {
           const payData = res.data
-          
+
           // 余额支付直接成功
           if (payType === 'BALANCE') {
              this.onPaySuccess(payType)
@@ -145,7 +151,7 @@ export default {
              const payInfo = payData.data.pay_info
              // 适配 pay_info 结构，有些时候是 JSON 对象，有些时候可能是字符串
              const paymentParams = typeof payInfo === 'string' ? JSON.parse(payInfo) : payInfo
-             
+
              uni.requestPayment({
                provider: 'wxpay',
                timeStamp: paymentParams.timeStamp || String(Date.now() / 1000),
@@ -176,23 +182,22 @@ export default {
                 uni.showToast({ title: payData.msg || '支付发起失败', icon: 'none' })
              }
           }
-          
+
         } else {
           uni.showToast({ title: res.msg || '支付请求失败', icon: 'none' })
         }
       }).catch(err => {
-        uni.hideLoading()
-        console.error(err)
-        uni.showToast({ title: '网络异常', icon: 'none' })
+        this.loading = false;
+        uni.showToast({ title: '支付调起失败', icon: 'none' })
       })
     },
 
     onPaySuccess(payType) {
        uni.showToast({ title: '支付成功', icon: 'success' })
-       this.$emit('paid', { 
-         orderOn: this.orderOn, 
+       this.$emit('paid', {
+         orderOn: this.orderOn,
          payType: this.selectedPayMethod, // 保持原来的 '2', '3' 格式回传，以免影响父组件逻辑
-         orderType: this.orderType 
+         orderType: this.orderType
        });
        this.closePayMethodPopup()
     },

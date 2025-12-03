@@ -1,3 +1,11 @@
+/*
+ * @Author: 仙人板板你站到 1802607417@qq.com
+ * @Date: 2025-11-15 09:22:17
+ * @LastEditors: 仙人板板你站到 1802607417@qq.com
+ * @LastEditTime: 2025-12-03 15:51:54
+ * @FilePath: \im-uniapp\main.js
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 import App from './App'
 import request from './common/request';
 import emotion from './common/emotion.js';
@@ -19,6 +27,7 @@ import barGroup from '@/components/bar/bar-group'
 import arrowBar from '@/components/bar/arrow-bar'
 import btnBar from '@/components/bar/btn-bar'
 import switchBar from '@/components/bar/switch-bar'
+import loading from "@/components/loading/loading.vue";
 // #ifdef H5
 import * as recorder from './common/recorder-h5';
 import ImageResize from "quill-image-resize-mp";
@@ -41,6 +50,8 @@ export function createApp() {
 	app.component('arrow-bar', arrowBar);
 	app.component('btn-bar', btnBar);
 	app.component('switch-bar', switchBar);
+	app.component('loading', loading);
+	// 移除全局loading组件注册
 	app.config.globalProperties.$http = request;
 	app.config.globalProperties.$wsApi = socketApi;
 	app.config.globalProperties.$msgType = messageType;
@@ -50,6 +61,7 @@ export function createApp() {
 	app.config.globalProperties.$enums = enums;
 	app.config.globalProperties.$date = date;
 	app.config.globalProperties.$rc = recorder;
+
 	// 初始化时再挂载store对象
 	app.config.globalProperties.$mountStore = () => {
 		app.config.globalProperties.chatStore = useChatStore();

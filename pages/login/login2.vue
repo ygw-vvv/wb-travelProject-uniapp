@@ -1,10 +1,12 @@
 <template>
     <view class="login-page">
         <text class="brand">江语客</text>
+        <!-- 全局loading组件 -->
+        <loading :show="loggingIn" :text="'登录中...'"></loading>
 
         <view class="center">
             <view class="avatar">
-                <image class="avatar" :src="userInfo.avatarUrl || '/static/test/1.jpg'" />
+                <image class="avatar" :src="userInfo.avatarUrl || '/static/image/defaultAvatar.png'" />
             </view>
             <view class="welcome-box">
                 <text class="welcome">欢迎登录江语客</text>
@@ -36,6 +38,8 @@
                 <text class="link" @click="PrivacyPolicy">《隐私协议》</text>
             </view>
         </view>
+
+        
     </view>
 </template>
 
@@ -538,5 +542,51 @@ export default {
     background: #14AD79;
     color: #fff;
     border: none;
+}
+
+/* 页面级loading组件样式 */
+.loading-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.3);
+}
+
+.loading-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.95);
+    padding: 40rpx;
+    border-radius: 20rpx;
+    box-shadow: 0 0 20rpx rgba(0, 0, 0, 0.1);
+}
+
+.loading-image {
+    width: 80rpx;
+    height: 80rpx;
+    margin-bottom: 20rpx;
+}
+
+.loading-text {
+    font-size: 28rpx;
+    color: #333;
+    text-align: center;
 }
 </style>

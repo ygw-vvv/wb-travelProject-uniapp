@@ -1,5 +1,6 @@
 <template>
   <view class="order-page">
+    <loading :show="loading" :text="loadingText"></loading>
     <!-- Tab栏 -->
     <view class="tab-bar">
       <view class="tab-item" v-for="(tab, index) in tabs" :key="index" :class="{ active: activeTab === index }"
@@ -75,6 +76,8 @@ import { formatDateTime, toTimeText } from '@/common/date.js';
 export default {
   data() {
     return {
+      loading: false,
+      loadingText: '加载中...',
       activeTab: 0,
       tabs: [
         { name: '全部', status: null },
@@ -125,16 +128,13 @@ export default {
       if (statusValue !== null) {
         filter.status = statusValue;
       }
-      uni.showLoading({
-        title: '加载中...'
-      });
+      this.loadingText = '加载订单数据...';
       this.$http({
         url: '/order/my/list',
         method: 'GET',
         data: filter
       }).then(res => {
         if (res && res.length >= 0) {
-          uni.hideLoading();
           if (refresh) {
             // 下拉刷新时替换数据
             this.orderList = [...res];

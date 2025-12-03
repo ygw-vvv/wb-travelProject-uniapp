@@ -49,9 +49,9 @@
                             <view class="no-data">
                                 <image src="/static/icon/nodata.png"></image>
                             </view>
-                            <view class="" style="margin-left: 20rpx;">
-                                <text>没有更多数据了</text>
-                            </view>
+                            // <view class="" style="margin-left: 20rpx;">
+                            //     <text>没有更多数据了</text>
+                            // </view>
                         </view>
                     </view>
                 </scroll-view>
@@ -331,7 +331,7 @@ export default {
 
 .no-data {
     width: 190rpx;
-    height: 160rpx;
+    height: 240rpx;
     margin: 100rpx auto;
 }
 

@@ -44,10 +44,15 @@
                     <text class="info-value">{{ order.destination }}</text>
                 </view>
             </view>
-
+                <image class="loading-icon" src="/static/icon/loading_icon.gif" />
             <!-- 加载更多提示 -->
             <view class="loading-more" v-if="orderList.length > 0">
-                <text v-if="loadingMore">正在加载更多...</text>
+                <text v-if="loadingMore">
+                    <image class="loading-icon" src="/static/icon/loading_icon.gif" />
+                    <view class="loading-text">
+                        正在加载更多...
+                    </view>
+                </text>
                 <text v-else-if="noMoreData">没有更多数据了</text>
                 <text v-else>上拉加载更多</text>
             </view>
@@ -336,6 +341,19 @@ export default {
     text-align: center;
     padding: 20rpx;
     color: #999;
+    font-size: 26rpx;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.loading-icon {
+    width: 332rpx;
+    height: 332rpx;
+    margin-bottom: 10rpx;
+}
+
+.loading-text {
     font-size: 26rpx;
 }
 </style>

@@ -1,5 +1,6 @@
 <template>
     <view class="page">
+        <loading :show="loading" :text="loadingText"></loading>
         <view class="header">
             <view class="header-left" @click="navigateBack">
                 <image class="back-icon" style="width: 13rpx; height: 23rpx;" src="/static/icon/back.png" />
@@ -53,6 +54,8 @@ export default {
     name: 'login2',
     data() {
         return {
+            loading: false,
+            loadingText: '加载中...',
             agree: true,
             status: '',
             btnText: '向导入驻'
@@ -68,6 +71,8 @@ export default {
 
     methods: {
         getGuideStatus() {
+            this.loading = true;
+            this.loadingText = '加载中...';
             this.$http({
                 url: '/guide/review',
                 method: 'POST',
@@ -86,8 +91,10 @@ export default {
                 } else if (res.data == null) { 
                     this.status = 3;
                 }
+                this.loading = false;
             }).catch(err => {
-                this.status = 3
+                this.status = 3;
+                this.loading = false;
             })
         },
 
@@ -107,15 +114,21 @@ export default {
                 return;
             }
             if (this.status == 1) {
+                this.loading = true;
+                this.loadingText = '跳转中...';
                 uni.navigateTo({
                     url: '/individual/pages/personal/index'
                 });
+                this.loading = false;
                 return;
             }
             if (this.status == 3 || this.status == 2) {
+                this.loading = true;
+                this.loadingText = '跳转中...';
                 uni.navigateTo({
                     url: '/pages/mine/guideSettle'
                 });
+                this.loading = false;
             }
 
 

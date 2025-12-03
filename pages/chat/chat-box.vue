@@ -638,9 +638,26 @@ export default {
 							method: 'POST',
 							data: { orderOn: orderNo }
 						}).then(() => {
+							// 调用退款接口
+							this.$http({
+								url: `/payment/huifu/refund`,
+								method: 'POST',
+								data: {
+									orderNo: orderNo,
+									reqSeqId: 'REFUND' + new Date().getTime(),
+									totalAmount: this.orderDetail.price,
+									refundAmount: this.orderDetail.price,
+									orgReqDate: this.$date.formatDate(new Date())
+								}
+							}).then(() => {
+								uni.showToast({ title: '已取消订单并发起退款', icon: 'success' });
+							}).catch((e) => {
+								uni.showToast({ title: '订单已取消，退款发起失败:' + e.msg, icon: 'none' });
+							});
+							
 							localMsg.content = '已取消订单';
 							localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
-							uni.showToast({ title: '已取消订单', icon: 'success' });
+							// uni.showToast({ title: '已取消订单', icon: 'success' });
 							this.loadOrderCard(this.group);
 						});
 					}

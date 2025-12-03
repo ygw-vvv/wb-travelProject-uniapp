@@ -59,11 +59,15 @@
                 </view>
             </scroll-view>
         </view>
+        
+        <!-- 全局loading组件 -->
+        <loading :show="globalLoading" :text="globalLoadingText"></loading>
     </view>
 </template>
 
 <script>
 import { formatDateTime } from '@/common/date.js'
+
 export default {
     data() {
         return {
@@ -80,7 +84,9 @@ export default {
             refreshing: false, // 下拉刷新状态
             loading: false,    // 上拉加载状态
             loadingText: '加载中...',
-            hasMoreUse: true     // 已领取是否还有更多数据
+            hasMoreUse: true,     // 已领取是否还有更多数据
+            globalLoading: false, // 全局loading状态
+            globalLoadingText: '正在加载中' // 全局loading文本
         };
     },
 
@@ -122,6 +128,10 @@ export default {
                 this.loadingText = '加载中...';
             }
 
+            // 显示全局loading
+            this.globalLoading = true;
+            this.globalLoadingText = '正在加载优惠券...';
+            
             const params = {
                 pageNum: this.pageNum,
                 pageSize: this.pageSize
@@ -149,6 +159,8 @@ export default {
             }).finally(() => {
                 this.refreshing = false;
                 this.loading = false;
+                // 隐藏全局loading
+            this.globalLoading = false;
             });
         },
 

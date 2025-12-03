@@ -1,12 +1,20 @@
+<template>
+	<view class="app-container">
+		<slot></slot>
+	</view>
+</template>
+
 <script>
-import App from './App'
 import http from './common/request';
 import * as msgType from './common/messageType';
 import * as enums from './common/enums';
 import * as wsApi from './common/wssocket';
 import UNI_APP from '@/.env.js'
 
+
 export default {
+	components: {
+	},
 	data() {
 		return {
 			isExit: false, // 是否已退出
@@ -538,6 +546,12 @@ export default {
 </script>
 
 <style lang="scss">
+.app-container {
+	width: 100%;
+	height: 100vh;
+	overflow: hidden;
+}
+
 @import "@/uni_modules/uview-plus/index.scss";
 @import "@/im.scss";
 @import url('./static/icon/iconfont.css');

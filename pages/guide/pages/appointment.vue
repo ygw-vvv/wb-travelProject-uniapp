@@ -1,5 +1,6 @@
 <template>
 	<view class="appointment-page">
+		<loading :show="loading" :text="loadingText"></loading>
 
 		<!-- 用户信息 -->
 		<view class="user-info">
@@ -120,6 +121,8 @@ export default {
 	components: { OrderPayPopup, CouponSelector },
 	data() {
 		return {
+			loading: false,
+			loadingText: '加载中...',
 			mapSelectorVisible: false,
 			userInfo: {},
 			userSelf: {},
@@ -200,9 +203,8 @@ export default {
 		// 初始化页面数据
 		async initPageData() {
 			try {
-				uni.showLoading({
-					title: '加载中...'
-				});
+				this.loading = true;
+				this.loadingText = '加载页面数据...';
 
 				// 获取向导数据和服务项目列表
 				await Promise.all([
@@ -213,10 +215,10 @@ export default {
 				// 获取当前位置信息（在服务项目获取完成后执行）
 				await this.getCurrentLocation();
 
-				uni.hideLoading();
+				this.loading = false;
 			} catch (error) {
 				console.error('初始化数据失败:', error);
-				uni.hideLoading();
+				this.loading = false;
 				uni.showToast({
 					title: '数据加载失败',
 					icon: 'none'
@@ -498,9 +500,8 @@ export default {
 				}
 			}
 
-			uni.showLoading({
-				title: '正在创建订单...'
-			});
+			this.loading = true;
+			this.loadingText = '正在创建订单...';
 
 			// 格式化预约日期
 			let formattedScheduledDate = '';
@@ -527,10 +528,16 @@ export default {
 					couponId: this.selectedCouponId // 优惠券ID
 				}
 			}).then(res => {
-				uni.hideLoading();
+				this.loading = false;
 				console.log('创建订单成功', res)
 				this.showPayMethodSelector(res.orderNo);
 				this.orderId = res.orderNo;
+			}).catch(error => {
+				this.loading = false;
+				uni.showToast({
+					title: '创建订单失败',
+					icon: 'none'
+				});
 			})
 		},
 
