@@ -27,7 +27,7 @@
 
           <view class="pay-method-item" :class="{ active: selectedPayMethod == '2' }" @click="selectPayMethod('2')">
             <view class="method-info">
-              <image src="/static/icon/pay-wechat.png" mode="aspectFill" class="method-icon"></image>
+              <image src="/static/icon/pay-HUIFU.png" mode="aspectFill" class="method-icon"></image>
               <view class="method-text">
                 <text class="method-name">微信支付</text>
                 <text class="method-desc">微信钱包支付</text>
