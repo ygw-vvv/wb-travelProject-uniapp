@@ -731,28 +731,23 @@ export default {
 			}
 			uni.showModal({
 				title: '结束订单',
-				content: '确认服务已完成并结束订单？',
+				content: '确认申请结束订单并退款？',
+				editable: true,
+				placeholderText: '请输入原因',
 				success: (res) => {
 					if (res.confirm) {
-						const localMsg = this.buildTmpMessage({
-							groupId: this.group.id,
-							type: this.$enums.MESSAGE_TYPE.TIP_TEXT,
-							content: `已发起结束订单`
-						});
-						// this.chatStore.insertMessage(localMsg, this.chat);
+						const reason = res.content || '用户手动结束订单';
 						this.$http({
-							url: `/order/finish`,
+							url: `/order/refund/apply`,
 							method: 'POST',
-							data: { orderOn: orderNo }
+							data: { orderOn: orderNo, reason: reason }
 						}).then(() => {
-							// localMsg.content = '订单已完成';
-							// localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
-							// uni.showToast({ title: '订单已完成', icon: 'success' });
-							this.popupOrderStatusText = '订单已完成';
+							uni.showToast({ title: '已申请退款', icon: 'success' });
+							this.popupOrderStatusText = '退款审核中';
 							this.toggle('center');
 							this.loadOrderCard(this.group);
 						}).catch((e) => {
-							uni.showToast({ title: e.msg || '结束订单失败', icon: 'none' });
+							uni.showToast({ title: e.msg || '申请退款失败', icon: 'none' });
 						});
 					}
 				}
