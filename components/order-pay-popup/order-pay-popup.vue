@@ -113,18 +113,18 @@ export default {
       }
       // 余额支付检查
       if (this.selectedPayMethod === '3') {
-        if (!this.hasPayPassword) {
-          uni.showModal({
-            title: '提示',
-            content: '您尚未设置支付密码，是否前往设置？',
-            success: (res) => {
-              if (res.confirm) {
-                uni.navigateTo({ url: '/individual/pages/paypwd/index' })
-              }
-            }
-          })
-          return
-        }
+        // if (!this.hasPayPassword) {
+        //   uni.showModal({
+        //     title: '提示',
+        //     content: '您尚未设置支付密码，是否前往设置？',
+        //     success: (res) => {
+        //       if (res.confirm) {
+        //         uni.navigateTo({ url: '/individual/pages/paypwd/index' })
+        //       }
+        //     }
+        //   })
+        //   return
+        // }
         // 余额单位为分，amount单位为元，需转换比较
         if (Number(this.balance) < Number(this.amount) * 100) {
           uni.showToast({ title: '余额不足，请选择其他支付方式', icon: 'none' })
