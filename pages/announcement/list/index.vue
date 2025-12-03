@@ -1,38 +1,51 @@
 <template>
     <view class="announcement-page">
-        <scroll-view class="list" scroll-y="true">
-                <view v-if="items.length > 0">
-                    <view class="card" v-for="(item, idx) in items" :key="idx" @click="openDetail(item)">
-                <view class="card-row">
-                    <view class="card-content">
-                        <view class="title-row">
-                            <text class="title">{{ item.noticeTitle }}</text>
-                            <!-- <view class="dot" v-if="item.unread"></view> -->
-                        </view>
-                        <!-- <view class="excerpt" v-html="item.noticeContent"></view> -->
-                        <view class="meta-row">
-                            <text class="date">{{ formatDate(item.createTime) }}</text>
-                            <view class="view-detail" @click.stop="openDetail(item)">
-                                <text>查看详情</text>
-                                <image src="/static/icon/right.png" class="arrow" mode="aspectFill" />
+        <scroll-view 
+            class="list" 
+            scroll-y="true"
+            @scrolltolower="onReachBottom"
+            refresher-enabled
+            :refresher-triggered="refreshing"
+            @refresherrefresh="onPullDownRefresh"
+        >
+            <!-- 数据列表 -->
+            <view v-if="items.length > 0">
+                <view class="card" v-for="(item, idx) in items" :key="idx" @click="openDetail(item)">
+                    <view class="card-row">
+                        <view class="card-content">
+                            <view class="title-row">
+                                <text class="title">{{ item.noticeTitle }}</text>
+                                <!-- <view class="dot" v-if="item.unread"></view> -->
+                            </view>
+                            <!-- <view class="excerpt" v-html="item.noticeContent"></view> -->
+                            <view class="meta-row">
+                                <text class="date">{{ formatDate(item.createTime) }}</text>
+                                <view class="view-detail" @click.stop="openDetail(item)">
+                                    <text>查看详情</text>
+                                    <image src="/static/icon/right.png" class="arrow" mode="aspectFill" />
+                                </view>
                             </view>
                         </view>
                     </view>
                 </view>
             </view>
-
-                </view>
             
-            <!-- 公告列表 -->
-            <view v-else class="announceMentList"> 
+            <!-- 加载状态 -->
+            <loading v-if="loading && items.length === 0" :show="true" text="正在加载中..."></loading>
+            
+            <!-- 空状态 -->
+            <view v-else-if="!loading && items.length === 0" class="announceMentList">
                 <view class="announcement-box">
-                    <image src="/static/icon/nodata.png" class="announcement" alt="公告" mode="aspectFill" />
+                    <image src="/static/icon/nodata.png"></image>
                 </view>
+            </view>
 
-
-                <!-- <view class="notext">     
-                    暂无公告
-                </view> -->
+            <!-- 底部加载提示 -->
+            <view v-if="items.length > 0 && loadingMore" class="loading-more">
+                正在加载更多...
+            </view>
+            <view v-else-if="items.length > 0 && !hasMore" class="loading-more">
+                没有更多数据了
             </view>
 
             <!-- 底部空白 -->
@@ -46,37 +59,25 @@ export default {
     name: "AnnouncementList",
     data() {
         return {
-            items: [
-                {
-                    id: 1,
-                    title: "中国突破人造太阳关键技术！",
-                    excerpt: "以至如今茫茫的太空中，足足烧了50亿年之久的太阳，其核心的动力就是那一颗颗不断的核聚变的“火...",
-                    time: Date.now() - 1000 * 60 * 60,
-                    unread: true
-                },
-                {
-                    id: 2,
-                    title: "中国突破人造太阳关键技术！",
-                    excerpt: "以至如今茫茫的太空中，足足烧了50亿年之久的太阳，其核心的动力就是那一颗颗不断的核聚变的“火...",
-                    time: Date.now() - 1000 * 60 * 60 * 24,
-                    unread: false
-                }
-            ]
+            items: [],
+            pageNum: 1,
+            pageSize: 10,
+            hasMore: true,
+            loading: false,
+            loadingMore: false,
+            refreshing: false
         }
     },
 
-    // onload(){
-    //     this.getAnnounList()
-    // },
-
-    mounted(){
-        this.getAnnounList()
+    onLoad() {
+        this.loadAnnouncements();
     },
     
     methods: {
         openDetail(item) {
             uni.navigateTo({ url: `/pages/announcement/deited/detailed?id=${item.noticeId}` });
         },
+        
         formatDate(ts) {
             if (!ts) return "";
             const d = new Date(ts);
@@ -89,17 +90,55 @@ export default {
         },
 
         // 获取公告列表
-        getAnnounList(){
-            this.$http({
-                url:"/index/notice/page",
-                methods:"GET",
-                data:{
-                    pageNum:"1", 
-                    pageSize:"10"
-                }}).then(res=>{
-                    console.log('哈哈哈哈哈',res)
-                    this.items = res.rows
-                })
+        async loadAnnouncements(reset = false) {
+            if (!reset && !this.hasMore) return;
+            
+            this.loading = reset;
+            this.loadingMore = !reset;
+            
+            try {
+                const res = await this.$http({
+                    url: "/index/notice/page",
+                    method: "GET",
+                    data: {
+                        pageNum: reset ? 1 : this.pageNum,
+                        pageSize: this.pageSize
+                    }
+                });
+                
+                if (reset) {
+                    this.items = res.rows;
+                    this.pageNum = 1;
+                } else {
+                    this.items = [...this.items, ...res.rows];
+                }
+                
+                // 更新页码和是否有更多数据
+                if (res.rows.length < this.pageSize) {
+                    this.hasMore = false;
+                } else {
+                    this.hasMore = true;
+                    this.pageNum = reset ? 2 : this.pageNum + 1;
+                }
+            } catch (err) {
+                console.error("获取公告列表失败:", err);
+            } finally {
+                this.loading = false;
+                this.loadingMore = false;
+                this.refreshing = false;
+            }
+        },
+
+        // 下拉刷新
+        onPullDownRefresh() {
+            this.refreshing = true;
+            this.loadAnnouncements(true);
+        },
+
+        // 上拉加载更多
+        onReachBottom() {
+            if (this.loading || this.loadingMore || !this.hasMore) return;
+            this.loadAnnouncements(false);
         }
     }
 }
@@ -210,10 +249,10 @@ export default {
   height: 160rpx;
 }
 
-.notext {
-    margin-top: 20rpx;
-    font-size: 28rpx;
+.loading-more {
+    text-align: center;
+    padding: 20rpx;
+    font-size: 26rpx;
     color: #999;
-    margin: 20rpx auto 0 ;
 }
 </style>

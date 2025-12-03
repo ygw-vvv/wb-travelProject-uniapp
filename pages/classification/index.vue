@@ -48,10 +48,12 @@
 							</view>
 						</view>
 
+						<!-- 加载状态 -->
+						<loading v-if="loading[pageIndex] && (!pageData[pageIndex] || pageData[pageIndex].length === 0)" :show="true" text="正在加载中..."></loading>
+
 						<!-- 空数据状态 -->
-						<view v-else-if="!loading[pageIndex] && !refreshing[pageIndex]" class="empty-state">
-							<image class="empty-icon" src="/static/icon/nodata.png" mode="aspectFit"></image>
-							<!-- <text class="empty-text">暂无数据</text> -->
+						<view v-else-if="!loading[pageIndex] && (!pageData[pageIndex] || pageData[pageIndex].length === 0) && !refreshing[pageIndex]" class="empty-state">
+							<image src="/static/icon/nodata.png"></image>
 						</view>
 
 						<!-- 加载更多提示 -->

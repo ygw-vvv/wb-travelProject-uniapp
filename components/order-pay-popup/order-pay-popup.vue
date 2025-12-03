@@ -22,7 +22,7 @@
               <view class="method-text">
                 <text class="method-name">余额支付</text>
                 <text class="method-desc">可用余额 ¥{{ balance / 100 }}</text>
-              </view>                                                               
+              </view>
             </view>
             <view class="radio" :class="{ checked: selectedPayMethod == '3' }"></view>
           </view>
@@ -60,7 +60,7 @@ export default {
     extendHours: { type: [Number, String], default: '' }
   },
   emits: ['paid'],
-  
+
   data() {
     return {
       loading: false,
@@ -123,7 +123,7 @@ export default {
           orderNo: this.orderOn,
           orderType: this.orderType,
           payType: payType,
-          amount: Number(this.amount) || 0,
+          amount: Number(this.amount) * 100 || 0,
           subject: "订单支付",
           openId: uni.getStorageSync('openId') || "",
           extra: {
@@ -135,56 +135,50 @@ export default {
       this.loading = true;
       this.loadingText = '正在加载，请稍后...';
       this.$http(req).then(res => {
+        console.log('支付接口返回', res)
         this.loading = false;
-        uni.showToast({ title: err, icon: 'none' })
-        if (res.code === 200 && res.data && res.data.success) {
-          const payData = res.data
+        const payData = res
+        console.log('当前支付类型', payType)
+        // 余额支付直接成功
+        if (payType === 'BALANCE') {
+          this.onPaySuccess(payType)
+          return
+        }
+        // 微信/汇付支付需要调起小程序支付
+        if (payData.data && payData.data.pay_info) {
+          console.log('微信/汇付支付', payData)
+          const payInfo = payData.data.pay_info
+          const paymentParams = typeof payInfo === 'string' ? JSON.parse(payInfo) : payInfo
 
-          // 余额支付直接成功
-          if (payType === 'BALANCE') {
-             this.onPaySuccess(payType)
-             return
-          }
-
-          // 微信/汇付支付需要调起小程序支付
-          if (payData.data && payData.data.pay_info) {
-             const payInfo = payData.data.pay_info
-             // 适配 pay_info 结构，有些时候是 JSON 对象，有些时候可能是字符串
-             const paymentParams = typeof payInfo === 'string' ? JSON.parse(payInfo) : payInfo
-
-             uni.requestPayment({
-               provider: 'wxpay',
-               timeStamp: paymentParams.timeStamp || String(Date.now() / 1000),
-               nonceStr: paymentParams.nonceStr,
-               package: paymentParams.package || paymentParams.packageValue,
-               signType: paymentParams.signType || 'RSA',
-               paySign: paymentParams.paySign,
-               success: () => {
-                 this.onPaySuccess(payType)
-               },
-               fail: (err) => {
-                 console.error('支付失败', err)
-                 if (err.errMsg.indexOf('cancel') > -1) {
-                   uni.showToast({ title: '支付已取消', icon: 'none' })
-                 } else {
-                   uni.showToast({ title: '支付失败', icon: 'none' })
-                 }
-               }
-             })
-          } else {
-             // 可能是预支付成功但没有 pay_info (例如不需要前端拉起，或者数据结构不一致)
-             // 检查是否有 prepay_id 等
-             if (payData.data.prepay_id) {
-                // 这里的逻辑已经在后端处理成 pay_info 了，如果还是没有，说明有问题
-                uni.showToast({ title: '获取支付参数失败', icon: 'none' })
-             } else {
-                // 可能是其他情况，直接提示成功? 不，通常 WECHAT 必须拉起支付
-                uni.showToast({ title: payData.msg || '支付发起失败', icon: 'none' })
-             }
-          }
-
+          uni.requestPayment({
+            provider: 'wxpay',
+            timeStamp: paymentParams.timeStamp || String(Date.now() / 1000),
+            nonceStr: paymentParams.nonceStr,
+            package: paymentParams.package || paymentParams.packageValue,
+            signType: paymentParams.signType || 'RSA',
+            paySign: paymentParams.paySign,
+            success: () => {
+              this.onPaySuccess(payType)
+            },
+            fail: (err) => {
+              console.error('支付失败', err)
+              if (err.errMsg.indexOf('cancel') > -1) {
+                uni.showToast({ title: '支付已取消', icon: 'none' })
+                this.loading = false;
+              } else {
+                uni.showToast({ title: '支付失败', icon: 'none' })
+                this.loading = false;
+              }
+            }
+          })
         } else {
-          uni.showToast({ title: res.msg || '支付请求失败', icon: 'none' })
+          if (payData.data.prepay_id) {
+            uni.showToast({ title: '获取支付参数失败', icon: 'none' })
+            this.loading = false;
+          } else {
+            uni.showToast({ title: payData.msg || '支付发起失败', icon: 'none' })
+            this.loading = false;
+          }
         }
       }).catch(err => {
         this.loading = false;
@@ -193,13 +187,13 @@ export default {
     },
 
     onPaySuccess(payType) {
-       uni.showToast({ title: '支付成功', icon: 'success' })
-       this.$emit('paid', {
-         orderOn: this.orderOn,
-         payType: this.selectedPayMethod, // 保持原来的 '2', '3' 格式回传，以免影响父组件逻辑
-         orderType: this.orderType
-       });
-       this.closePayMethodPopup()
+      uni.showToast({ title: '支付成功', icon: 'success' })
+      this.$emit('paid', {
+        orderOn: this.orderOn,
+        payType: this.selectedPayMethod, // 保持原来的 '2', '3' 格式回传，以免影响父组件逻辑
+        orderType: this.orderType
+      });
+      this.closePayMethodPopup()
     },
   }
 }

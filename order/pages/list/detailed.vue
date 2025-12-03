@@ -256,7 +256,7 @@ export default {
 		// 获取订单详情
 		getOrderDetail() {
 			uni.showLoading({
-				title: '取消中...'
+				title: '加载中...'
 			});
 			this.$http({
 				url: '/order/' + this.orderId,

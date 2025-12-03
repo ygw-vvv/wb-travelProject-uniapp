@@ -3,156 +3,176 @@
 		<loading :show="loading" :text="loadingText"></loading>
 
 		<!-- 轮播图 -->
-		<swiper class="swiper" autoplay interval="3000" duration="500" @change="onSwiperChange">
-			<swiper-item v-for="(item, index) in this.guide.backgroundImgs.split(',')" :key="index">
-				<image :src="item" mode="aspectFill" class="swiper-image"></image>
-			</swiper-item>
-		</swiper>
+		<scroll-view 
+			class="scroll-area"
+			scroll-y="true"
+			@scrolltolower="onReachBottom"
+			refresher-enabled
+			:refresher-triggered="refreshing"
+			@refresherrefresh="onPullDownRefresh"
+		>
+			<swiper class="swiper" autoplay interval="3000" duration="500" @change="onSwiperChange">
+				<swiper-item v-for="(item, index) in this.guide.backgroundImgs.split(',')" :key="index">
+					<image :src="item" mode="aspectFill" class="swiper-image"></image>
+				</swiper-item>
+			</swiper>
 
-		<!-- 自定义指示器 -->
-		<view class="custom-indicator">
-			<view v-for="(item, index) in guide.backgroundImgs.split(',')" :key="index" class="indicator-dot"
-				:class="{ active: currentIndex === index }" @click="switchToIndex(index)"></view>
-		</view>
+			<!-- 自定义指示器 -->
+			<view class="custom-indicator">
+				<view v-for="(item, index) in guide.backgroundImgs.split(',')" :key="index" class="indicator-dot"
+					:class="{ active: currentIndex === index }" @click="switchToIndex(index)"></view>
+			</view>
 
-		<!-- 向导信息区域 -->
-		<view class="guide-info-container">
-			<!-- 头像和基本信息 -->
-			<view class="guide-header">
-				<image :src="guide.img" mode="aspectFill" class="avatar"></image>
-				<view class="">
-					<view class="guide-name">
-						<view class="">
-							<text class="guide-name">
-								{{ guide.wizardName }}
-							</text>
+			<!-- 向导信息区域 -->
+			<view class="guide-info-container">
+				<!-- 头像和基本信息 -->
+				<view class="guide-header">
+					<image :src="guide.img" mode="aspectFill" class="avatar"></image>
+					<view class="">
+						<view class="guide-name">
+							<view class="">
+								<text class="guide-name">
+									{{ guide.wizardName }}
+								</text>
+							</view>
+
+
 						</view>
-
+						<view class="guide-tags">
+							<view class="tag">
+								<image class="tag-icon" src="/static/image/certification.png" />
+								<view class="tag-text" style="margin-left: 10rpx;">已认证</view>
+							</view>
+							<view class="tag">
+								<image class="tag-icon" src="/static/icon/vip.png" />
+								{{ guide.level }}级{{ guideTypeName }}向导
+							</view>
+						</view>
 
 					</view>
-					<view class="guide-tags">
-						<view class="tag">
-							<image class="tag-icon" src="/static/image/certification.png" />
-							<view class="tag-text" style="margin-left: 10rpx;">已认证</view>
-						</view>
-						<view class="tag">
-							<image class="tag-icon" src="/static/icon/vip.png" />
-							{{ guide.level }}级{{ guideTypeName }}向导
-						</view>
-					</view>
 
+					<button class="share-button" open-type="share">
+						<view class="icon-share">
+							<image src="/static/icon/share.png" />
+						</view>
+						<view>分享</view>
+					</button>
 				</view>
 
-				<button class="share-button" open-type="share">
-					<view class="icon-share">
-						<image src="/static/icon/share.png" />
-					</view>
-					<view>分享</view>
-				</button>
-			</view>
+				<!-- 个人资料 / 评价 Tab -->
+				<view class="info-tabs">
+					<view class="tab-item" :class="{ active: infoActive === 0 }" @click="switchInfoTab(0)">个人详情</view>
+					<view class="tab-item " style="margin-left: 30rpx;" :class="{ active: infoActive === 1 }"
+						@click="switchInfoTab(1)">评价 <text class="badge" v-if="comments.length">({{ comments.length
+						}})</text></view>
+				</view>
 
-			<!-- 个人资料 / 评价 Tab -->
-			<view class="info-tabs">
-				<view class="tab-item" :class="{ active: infoActive === 0 }" @click="switchInfoTab(0)">个人详情</view>
-				<view class="tab-item " style="margin-left: 30rpx;" :class="{ active: infoActive === 1 }"
-					@click="switchInfoTab(1)">评价 <text class="badge" v-if="comments.length">({{ comments.length
-					}})</text></view>
-			</view>
+				<!-- 个人资料 -->
+				<view v-if="infoActive === 0" class="personal-info">
+					<view class="info-item">
+						<view class="info-content">
+							<view class="info-row">
+								<text class="label">性别：</text>
+								<text class="value">{{ guide.sex === 1 ? '男' : '女' }}</text>
+							</view>
+							<view class="info-row">
+								<text class="label">身高：</text>
+								<text class="value">{{ guide.height }}cm</text>
+							</view>
+							<!-- <view class="info-row">
+								<text class="label">电话：</text>
+								<text class="value">{{ guide.phone }}</text>
+							</view> -->
+							<view class="info-row">
+								<text class="label">年龄：</text>
+								<text class="value">{{ guide.age }}</text>
+							</view>
+							<view class="info-row">
+								<text class="label">体重：</text>
+								<text class="value">{{ guide.weight }}kg</text>
+							</view>
+							<view class="info-row"></view>
 
-			<!-- 个人资料 -->
-			<view v-if="infoActive === 0" class="personal-info">
-				<view class="info-item">
-					<view class="info-content">
-						<view class="info-row">
-							<text class="label">性别：</text>
-							<text class="value">{{ guide.sex === 1 ? '男' : '女' }}</text>
-						</view>
-						<view class="info-row">
-							<text class="label">身高：</text>
-							<text class="value">{{ guide.height }}cm</text>
-						</view>
-						<!-- <view class="info-row">
-							<text class="label">电话：</text>
-							<text class="value">{{ guide.phone }}</text>
-						</view> -->
-						<view class="info-row">
-							<text class="label">年龄：</text>
-							<text class="value">{{ guide.age }}</text>
-						</view>
-						<view class="info-row">
-							<text class="label">体重：</text>
-							<text class="value">{{ guide.weight }}kg</text>
-						</view>
-						<view class="info-row"></view>
-
-						<view class="service-box">
-							<text class="label">服务：</text>
-							<view class="" v-for="(item, index) in guide.tripServiceVos" :key="index">
-								<view class="service-item">{{ item.serviceName }} | {{ item.hourPrice / 100 + '元/小时' }}
+							<view class="service-box">
+								<text class="label">服务：</text>
+								<view class="" v-for="(item, index) in guide.tripServiceVos" :key="index">
+									<view class="service-item">{{ item.serviceName }} | {{ item.hourPrice / 100 + '元/小时' }}
+									</view>
 								</view>
 							</view>
+
 						</view>
 
 					</view>
-
 				</view>
-			</view>
 
-			<!-- 评价列表 -->
-			<view v-else class="reviews-section">
-				<view class="info-title">
-					<view class="">评价 ({{ comments.length }}) </view>
-					<view class="dropdown" @click="navigateToAllEvaluate">
-						<view class="">全部</view>
-						<image class="dropdown-icon" src="/static/icon/right.png" />
-					</view>
-				</view>
-				<view v-if="comments && comments.length > 0" class="reviews-list">
-					<view class="review-item" v-for="(c, idx) in comments" :key="idx">
-						<view class="review-left">
-							<image :src="c.userActive || '/static/default-avatar.png'" class="review-avatar"
-								mode="aspectFill"></image>
+				<!-- 评价列表 -->
+				<view v-else class="reviews-section">
+					<view class="info-title">
+						<view class="">评价 ({{ comments.length }}) </view>
+						<view class="dropdown" @click="navigateToAllEvaluate">
+							<view class="">全部</view>
+							<image class="dropdown-icon" src="/static/icon/right.png" />
 						</view>
-						<view class="review-right">
-							<view class="review-header">
-								<text class="review-name">{{ c.targetName || '匿名' }}</text>
-								<text class="review-date">{{ c.createTime ? formatDate(c.createTime) : '' }}</text>
+					</view>
+					<view v-if="comments && comments.length > 0" class="reviews-list">
+						<view class="review-item" v-for="(c, idx) in comments" :key="idx">
+							<view class="review-left">
+								<image :src="c.userActive || '/static/default-avatar.png'" class="review-avatar"
+									mode="aspectFill"></image>
 							</view>
-							<view class="review-rating">
-								<uni-rate :readonly="true" :value="c.score" :max="5" :size="20" allow-half
-									touchable="false" />
-							</view>
+							<view class="review-right">
+								<view class="review-header">
+									<text class="review-name">{{ c.targetName || '匿名' }}</text>
+									<text class="review-date">{{ c.createTime ? formatDate(c.createTime) : '' }}</text>
+								</view>
+								<view class="review-rating">
+									<uni-rate :readonly="true" :value="c.score" :max="5" :size="20" allow-half
+										touchable="false" />
+								</view>
 
-							<text class="review-content">{{ c.content || c.comment || '暂无评价内容' }}</text>
+								<text class="review-content">{{ c.content || c.comment || '暂无评价内容' }}</text>
+							</view>
 						</view>
 					</view>
+					<view v-else class="no-reviews">暂无评价</view>
+					
+					<!-- 评价列表底部加载提示 -->
+					<view v-if="infoActive === 1 && commentsLoading" class="loading-more">
+						正在加载更多评价...
+					</view>
+					<view v-else-if="infoActive === 1 && !hasMoreComments" class="loading-more">
+						没有更多评价了
+					</view>
 				</view>
-				<view v-else class="no-reviews">暂无评价</view>
-			</view>
 
-			<!-- 自我介绍 -->
-			<view class="self-introduction" v-if="infoActive === 0">
-				<view class="info-title">自我介绍</view>
-				<text class="introduction-text">{{ guide.description || guide.signature || guide.introduction }}</text>
-			</view>
+				<!-- 自我介绍 -->
+				<view class="self-introduction" v-if="infoActive === 0">
+					<view class="info-title">自我介绍</view>
+					<text class="introduction-text">{{ guide.description || guide.signature || guide.introduction }}</text>
+				</view>
 
-			<!-- 我的相册 -->
-			<view class="photo-album" v-if="infoActive === 0">
-				<view class="info-title">相册</view>
-				<scroll-view class="album-grid" scroll-x="true" show-scrollbar="false"
-					v-if="guide.wizardAlbums && guide.wizardAlbums.length > 0">
-					<image v-for="(photo, index) in guide.wizardAlbums" :key="index" :src="photo" mode="aspectFill"
-						class="album-photo" @click="previewPhoto(index)"></image>
-				</scroll-view>
+				<!-- 我的相册 -->
+				<view class="photo-album" v-if="infoActive === 0">
+					<view class="info-title">相册</view>
+					<scroll-view class="album-grid" scroll-x="true" show-scrollbar="false"
+						v-if="guide.wizardAlbums && guide.wizardAlbums.length > 0">
+						<image v-for="(photo, index) in guide.wizardAlbums" :key="index" :src="photo" mode="aspectFill"
+							class="album-photo" @click="previewPhoto(index)"></image>
+					</scroll-view>
 
-				<view class="no-photo" v-else>暂未上传相册照片</view>
-			</view>
+					<view class="no-photo" v-else>暂未上传相册照片</view>
+				</view>
 
-			<!-- 立即下单按钮 -->
-			<view class="order-button" v-if="infoActive === 0">
-				<view class="btn-order" @click="placeOrder(guide)">立即下单</view>
+				<!-- 立即下单按钮 -->
+				<view class="order-button" v-if="infoActive === 0">
+					<view class="btn-order" @click="placeOrder(guide)">立即下单</view>
+				</view>
+				
+				<!-- 页面底部空白 -->
+				<view style="height: 30rpx;"></view>
 			</view>
-		</view>
+		</scroll-view>
 	</view>
 </template>
 

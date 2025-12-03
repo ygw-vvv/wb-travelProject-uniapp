@@ -166,7 +166,7 @@
 						</view>
 					</view>
 
-					<view class="no-data" v-else>
+					<view class="no-data" v-else-if="dataLoaded && currentItems.length === 0">
 						<image src="/static/icon/nodata.png"></image>
 					</view>
 				</scroll-view>
@@ -211,6 +211,8 @@ export default {
 			// 全局loading状态
 			globalLoading: false,
 			globalLoadingText: '正在加载中...',
+			// 数据加载状态
+			dataLoaded: false
 		}
 	},
 	computed: {
@@ -231,6 +233,7 @@ export default {
 		console.log('onshow')
 		// 显示全局loading
 		this.globalLoading = true;
+		this.dataLoaded = false;
 		this.globalLoadingText = '正在加载中...';
 		
 		// 使用Promise.all等待所有请求完成
@@ -245,6 +248,7 @@ export default {
 		]).finally(() => {
 			// 所有请求完成后隐藏loading
 			this.globalLoading = false;
+			this.dataLoaded = true;
 		});
 		
 		// 更新分类页面
