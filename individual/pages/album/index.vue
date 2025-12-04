@@ -5,7 +5,7 @@
             <!-- 上传按钮 -->
             <view class="image-item upload-item">
                 <image-upload :maxCount="9" :onSuccess="handleUploadSuccess" :onError="handleUploadError"
-                    :onStart="handleUploadStart" :hideLoading="false">
+                    :onStart="handleUploadStart">
                     <view class="upload-button">
                         <text class="add-text">+</text>
                         <text class="upload-text">上传照片</text>
@@ -121,11 +121,6 @@ export default {
             this.completedUploads = 0;
             this.uploadedBatch = [];
             this.isUploading = true;
-
-            // 显示加载提示
-            uni.showLoading({
-                title: `上传中...(${this.completedUploads}/${this.totalUploads})`
-            });
         },
 
         // 处理上传成功的回调
@@ -154,11 +149,6 @@ export default {
                 this.images.push(...uploadedImages);
                 this.deleteDataImg.push(...uploadedImages);
 
-                // 更新loading提示
-                uni.showLoading({
-                    title: `上传中... (${this.completedUploads}/${this.totalUploads})`
-                });
-
                 // 只有当所有图片都上传完成后再同步到服务器
                 if (this.completedUploads >= this.totalUploads && this.isUploading) {
                     // 同步到服务器
@@ -174,8 +164,6 @@ export default {
                             icon: 'none'
                         });
                     }).finally(() => {
-                        // 隐藏loading
-                        uni.hideLoading();
                         this.isUploading = false;
                         // 重置批次数据
                         this.uploadedBatch = [];
@@ -185,7 +173,6 @@ export default {
                 }
             } else {
                 if (this.completedUploads >= this.totalUploads && this.isUploading) {
-                    uni.hideLoading();
                     this.isUploading = false;
                     this.uploadedBatch = [];
                     this.totalUploads = 0;
@@ -203,7 +190,6 @@ export default {
             this.completedUploads++;
 
             if (this.completedUploads >= this.totalUploads && this.isUploading) {
-                uni.hideLoading();
                 this.isUploading = false;
                 this.uploadedBatch = [];
                 this.totalUploads = 0;

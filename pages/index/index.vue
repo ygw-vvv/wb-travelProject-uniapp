@@ -32,240 +32,147 @@
  -->
 
      <template>
-  <view class="container">
-    <!-- 全局loading组件 -->
-    <loading :show="globalLoading" :text="globalLoadingText"></loading>
-    <!-- 内容区域 -->
+	<view class="container">
+		<!-- 全局loading组件 -->
+		<loading :show="globalLoading" :text="globalLoadingText"></loading>
+		<!-- 内容区域 -->
+		 
+		<view class="content-wrapper">
+			<!-- 搜索框 -->
+			<view class="search">
+				<view class="city">
+					{{ currentCity || '暂无定位' }}
+				</view>
+				<uni-search-bar class="uni-mt-10 uni-search-bar" radius="12" placeholder="请输入向导名称" clearButton="auto"
+					cancelButton="none" @confirm="handleSearch" @input="onSearchInput" @clear="onSearchClear"
+					background="#fff" v-model="searchText" />
+			</view>
 
-    <view class="content-wrapper">
-      <!-- 搜索框 -->
-      <view class="search">
-        <view class="city">
-          {{ currentCity || "暂无定位" }}
-        </view>
-        <uni-search-bar
-          class="uni-mt-10 uni-search-bar"
-          radius="12"
-          placeholder="请输入向导名称"
-          clearButton="auto"
-          cancelButton="none"
-          @confirm="handleSearch"
-          @input="onSearchInput"
-          @clear="onSearchClear"
-          background="#fff"
-          v-model="searchText"
-        />
-      </view>
+			<!-- 搜索结果列表 -->
+			<view class="search-results-dropdown" v-if="searchResults.length > 0 && searchText">
+				<scroll-view class="search-results-scroll" scroll-y="true">
+					<view class="search-result-item" v-for="(item, index) in searchResults" :key="index"
+						@click="navigateToDetail(item)">
+						<view class="result-avatar">
+							<image :src="item.img" mode="aspectFill" class="result-avatar-img"></image>
+						</view>
+						<view class="result-content">
+							<text class="result-name">{{ item.wizardName }}</text>
+							<text class="result-desc">{{ item.description }}</text>
+						</view>
+					</view>
+				</scroll-view>
+			</view>
 
-      <!-- 搜索结果列表 -->
-      <view
-        class="search-results-dropdown"
-        v-if="searchResults.length > 0 && searchText"
-      >
-        <scroll-view class="search-results-scroll" scroll-y="true">
-          <view
-            class="search-result-item"
-            v-for="(item, index) in searchResults"
-            :key="index"
-            @click="navigateToDetail(item)"
-          >
-            <view class="result-avatar">
-              <image
-                :src="item.img"
-                mode="aspectFill"
-                class="result-avatar-img"
-              ></image>
-            </view>
-            <view class="result-content">
-              <text class="result-name">{{ item.wizardName }}</text>
-              <text class="result-desc">{{ item.description }}</text>
-            </view>
-          </view>
-        </scroll-view>
-      </view>
+			<view class="search-overlay" v-if="searchResults.length > 0 && searchText" @click="closeSearchResults">
+			</view>
 
-      <view
-        class="search-overlay"
-        v-if="searchResults.length > 0 && searchText"
-        @click="closeSearchResults"
-      >
-      </view>
+			<!-- 搜索loading状态 -->
+			<view class="search-loading" v-if="searchLoading">
+				<view class="loading-content">
+					<view class="loading-spinner"></view>
+					<text class="loading-text">搜索中...</text>
+				</view>
+			</view>
 
-      <!-- 搜索loading状态 -->
-      <view class="search-loading" v-if="searchLoading">
-        <view class="loading-content">
-          <view class="loading-spinner"></view>
-          <text class="loading-text">搜索中...</text>
-        </view>
-      </view>
+			<!-- banner -->
+			<view class="banner" v-show="!searchText">
+				<swiper :indicator-dots="true" :autoplay="true" :interval="3000" :duration="500" :circular="true"
+					style="border-radius: 16rpx; overflow: hidden;">
+					<view class="" v-if="bannerList.length > 0">
+						<swiper-item v-for="(item, index) in bannerList" :key="index">
+							<image :src="item.imageUrlReal" mode="aspectFill" class="banner-img"></image>
+						</swiper-item>
+					</view>
+				</swiper>
+			</view>
 
-      <!-- banner -->
-      <view class="banner" v-show="!searchText">
-        <swiper
-          :indicator-dots="true"
-          :autoplay="true"
-          :interval="3000"
-          :duration="500"
-          :circular="true"
-          style="border-radius: 16rpx; overflow: hidden"
-        >
-          <view class="" v-if="bannerList.length > 0">
-            <swiper-item v-for="(item, index) in bannerList" :key="index">
-              <image
-                :src="item.imageUrlReal"
-                mode="aspectFill"
-                class="banner-img"
-              ></image>
-            </swiper-item>
-          </view>
-        </swiper>
-      </view>
+			<!-- 分类导航 -->
+			<view class="category-nav" v-show="!searchText">
+				<swiper class="category-swiper" :indicator-dots="true" :autoplay="false" :circular="false"
+					:current="currentPage" @change="onCategoryChange">
+					<swiper-item v-for="(page, pageIndex) in categoryPages" :key="pageIndex">
+						<view class="category-grid">
+							<view class="category-row" v-for="(row, rowIndex) in page" :key="rowIndex">
+								<view class="category-item" v-for="(item, index) in row" :key="index"
+									@click="goToCategory(item)">
+									<view class="category-icon">
+										<image :src="item.icon" class="icon-img" mode="aspectFit"></image>
+									</view>
+									<text class="category-text">{{ item.name }}</text>
+								</view>
+							</view>
+						</view>
+					</swiper-item>
+				</swiper>
+			</view>
 
-      <!-- 分类导航 -->
-      <view class="category-nav" v-show="!searchText">
-        <swiper
-          class="category-swiper"
-          :indicator-dots="true"
-          :autoplay="false"
-          :circular="false"
-          :current="currentPage"
-          @change="onCategoryChange"
-        >
-          <swiper-item
-            v-for="(page, pageIndex) in categoryPages"
-            :key="pageIndex"
-          >
-            <view class="category-grid">
-              <view
-                class="category-row"
-                v-for="(row, rowIndex) in page"
-                :key="rowIndex"
-              >
-                <view
-                  class="category-item"
-                  v-for="(item, index) in row"
-                  :key="index"
-                  @click="goToCategory(item)"
-                >
-                  <view class="category-icon">
-                    <image
-                      :src="item.icon"
-                      class="icon-img"
-                      mode="aspectFit"
-                    ></image>
-                  </view>
-                  <text class="category-text">{{ item.name }}</text>
-                </view>
-              </view>
-            </view>
-          </swiper-item>
-        </swiper>
-      </view>
+			<!-- 通知栏 -->
+			<view class="notification-bar" v-show="!searchText">
+				<view class="notification-bar-bg" @click="navigateToAnnouncementList">
+					<view class="notification-left-img">
+						<image src="/static/icon/announcement.png" class="notification-icon-img" mode="aspectFit" />
+					</view>
+					<!-- 右侧文字轮播 -->
+					<view class="notification-right-text">
+						<swiper class="notice-swiper" vertical circular :autoplay="true" :interval="3000"
+							:duration="500" v-if="notice && notice.length">
+							<swiper-item v-for="(item, index) in notice" :key="item.noticeId || index">
+								<view class="notice-item">
+									<text class="notification-text">{{ item.noticeTitle }}</text>
+								</view>
+							</swiper-item>
+						</swiper>
+						<text v-else class="notification-text">暂无通知</text>
+					</view>
+				</view>
+			</view>
 
-      <!-- 通知栏 -->
-      <view class="notification-bar" v-show="!searchText">
-        <view class="notification-bar-bg" @click="navigateToAnnouncementList">
-          <view class="notification-left-img">
-            <image
-              src="/static/icon/announcement.png"
-              class="notification-icon-img"
-              mode="aspectFit"
-            />
-          </view>
-          <!-- 右侧文字轮播 -->
-          <view class="notification-right-text">
-            <swiper
-              class="notice-swiper"
-              vertical
-              circular
-              :autoplay="true"
-              :interval="3000"
-              :duration="500"
-              v-if="notice && notice.length"
-            >
-              <swiper-item
-                v-for="(item, index) in notice"
-                :key="item.noticeId || index"
-              >
-                <view class="notice-item">
-                  <text class="notification-text">{{ item.noticeTitle }}</text>
-                </view>
-              </swiper-item>
-            </swiper>
-            <text v-else class="notification-text">暂无通知</text>
-          </view>
-        </view>
-      </view>
+			<!-- 优惠卷banner -->
+			<view class="home-coupon" v-if="couponList.length > 0 && !searchText" @click="onViewCoupon">
+				<image class="" src="/static/image/home_coupon.png" />
+			</view>
 
-      <!-- 优惠卷banner -->
-      <view
-        class="home-coupon"
-        v-if="couponList.length > 0 && !searchText"
-        @click="onViewCoupon"
-      >
-        <image class="" src="/static/image/home_coupon.png" />
-      </view>
+			<!-- 分类列表 -->
+			<view class="category-list" v-show="!searchText">
+				<!-- Tab切换 -->
+				<view class="tab-container">
+					<view class="tab-item" v-for="(tab, index) in tabs" :key="index"
+						:class="{ active: activeTab === index }" @click="switchTab(index)">
+						{{ tab.name }}
+					</view>
+				</view>
 
-      <!-- 分类列表 -->
-      <view class="category-list" v-show="!searchText">
-        <!-- Tab切换 -->
-        <view class="tab-container">
-          <view
-            class="tab-item"
-            v-for="(tab, index) in tabs"
-            :key="index"
-            :class="{ active: activeTab === index }"
-            @click="switchTab(index)"
-          >
-            {{ tab.name }}
-          </view>
-        </view>
+				<!-- 内容区域 -->
+				<scroll-view class="content-scroll-container" scroll-y="true">
+					<view class="content-container" v-if="currentItems.length > 0">
+						<view class="list-item" v-for="(item, index) in currentItems" :key="index"
+							@click="navigateToDetail(item)">
+							<view class="item-avatar">
+								<image :src="item.img" mode="aspectFill" class="avatar-img"></image>
+							</view>
+							<view class="item-content">
+								<view class="item-header">
+									<text class="item-name">{{ item.wizardName }}</text>
+								</view>
+								<view class="item-description">
+									<text class="description-text">{{ item.description }}</text>
+								</view>
+								<view class="item-tags">
+									<view class="tag-item" v-for="tag in item.wizardTypes" :key="tag">{{ tag.typeName }}
+									</view>
+								</view>
+							</view>
+						</view>
+					</view>
 
-        <!-- 内容区域 -->
-        <scroll-view class="content-scroll-container" scroll-y="true">
-          <view class="content-container" v-if="currentItems.length > 0">
-            <view
-              class="list-item"
-              v-for="(item, index) in currentItems"
-              :key="index"
-              @click="navigateToDetail(item)"
-            >
-              <view class="item-avatar">
-                <image
-                  :src="item.img"
-                  mode="aspectFill"
-                  class="avatar-img"
-                ></image>
-              </view>
-              <view class="item-content">
-                <view class="item-header">
-                  <text class="item-name">{{ item.wizardName }}</text>
-                </view>
-                <view class="item-description">
-                  <text class="description-text">{{ item.description }}</text>
-                </view>
-                <view class="item-tags">
-                  <view
-                    class="tag-item"
-                    v-for="tag in item.wizardTypes"
-                    :key="tag"
-                    >{{ tag.typeName }}
-                  </view>
-                </view>
-              </view>
-            </view>
-          </view>
-
-          <view
-            class="no-data"
-            v-else-if="dataLoaded && currentItems.length === 0"
-          >
-            <image src="/static/icon/nodata.png"></image>
-          </view>
-        </scroll-view>
-      </view>
-    </view>
-  </view>
+					<view class="no-data" v-else-if="dataLoaded && currentItems.length === 0">
+						<image src="/static/icon/nodata.png"></image>
+					</view>
+				</scroll-view>
+			</view>
+		</view>
+	</view>
 </template>
 <script>
 import messageMix from "@/common/messageMix";

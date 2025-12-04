@@ -53,10 +53,10 @@
 				<view class="wallet-item buttom" @click="onWallet(1)">
 					<view>钱包余额</view>
 					<view style="margin-top: 15rpx;">
-						<text style="font-weight: bold;font-size: 32rpx;">{{
+						<text style="font-weight: bold;font-size: 32rpx;" v-if="!balanceHidden">{{
 							userInfo.balance / 100
-						}}
-						</text>
+						}}</text>
+						<text style="font-weight: bold;font-size: 32rpx;" v-else>****</text>
 						元
 					</view>
 				</view>
@@ -64,10 +64,10 @@
 				<view class="wallet-item buttom" @click="onWallet(2)">
 					<view>赏金余额</view>
 					<view style="margin-top: 15rpx;">
-						<text style="font-weight: bold;font-size: 32rpx;">{{
+						<text style="font-weight: bold;font-size: 32rpx;" v-if="!balanceHidden">{{
 							userInfo.rewardBalance / 100
-						}}
-						</text>
+						}}</text>
+						<text style="font-weight: bold;font-size: 32rpx;" v-else>****</text>
 						元
 					</view>
 				</view>
@@ -76,11 +76,19 @@
 				<view class="wallet-item" @click="onWallet(3)">
 					<view>车费</view>
 					<view style="margin-top: 15rpx;">
-						<text style="font-weight: bold;font-size: 32rpx;">
-						{{ userInfo.free / 100 }}
+						<text style="font-weight: bold;font-size: 32rpx;" v-if="!balanceHidden">
+							{{ userInfo.free / 100 }}
 						</text>
+						<text style="font-weight: bold;font-size: 32rpx;" v-else>****</text>
 						元
 					</view>
+				</view>
+
+
+				<!-- 隐藏与显示 -->
+				<view class="eye-box" @click="toggleBalanceVisibility">
+					<image class="eye-icon" :class="{ hidden: balanceHidden }" src="/static/icon/eye.png" />
+					<image class="eye-icon" :class="{ hidden: !balanceHidden }" src="/static/icon/eye_close.png" />
 				</view>
 
 			</view>
@@ -88,14 +96,20 @@
 				<view class="wallet-item" @click="onWallet()">
 					<view>账户余额</view>
 					<view style="margin-top: 15rpx;">
-						<text style="font-weight: bold;font-size: 32rpx;">{{
+						<text style="font-weight: bold;font-size: 32rpx;" v-if="!balanceHidden">{{
 							userInfo.balance / 100
-						}}
-						</text>
+						}}</text>
+						<text style="font-weight: bold;font-size: 32rpx;" v-else>****</text>
 						元
 					</view>
 				</view>
 				<view class="wallet-btn">提现</view>
+
+				<!-- 隐藏与显示 -->
+				<view class="eye-box" @click="toggleBalanceVisibility">
+					<image class="eye-icon" :class="{ hidden: balanceHidden }" src="/static/icon/eye.png" />
+					<image class="eye-icon" :class="{ hidden: !balanceHidden }" src="/static/icon/eye_close.png" />
+				</view>
 			</view>
 
 
@@ -257,7 +271,8 @@ export default {
 			isRrdealName: true,
 			btnText: '去认证',
 			popupText: '您还没有进行实名认证，暂不能入驻向导',
-			popupBtnDisabled: false
+			popupBtnDisabled: false,
+			balanceHidden: false // 默认显示余额
 		}
 	},
 	onLoad() {
@@ -283,6 +298,10 @@ export default {
 	},
 
 	methods: {
+		// 切换余额显示/隐藏状态
+		toggleBalanceVisibility() {
+			this.balanceHidden = !this.balanceHidden;
+		},
 
 		closeAllPopups() {
 			// 关闭实名认证弹框
@@ -424,20 +443,20 @@ export default {
 					console.log(res);
 					// 更新本地状态
 					this.userInfo.online = !this.userInfo.online;
-					if(newStatus == 0){
+					if (newStatus == 0) {
 						uni.showToast({
 							title: '您已离线！',
 							icon: 'none',
 							duration: 2000
-						});	
-					}else{
+						});
+					} else {
 						uni.showToast({
 							title: '开始接单！',
 							icon: 'none',
 							duration: 2000
 						});
 					}
-					
+
 				});
 			} else if (this.userInfo.isCustomer) {
 				this.$http({
@@ -505,7 +524,7 @@ export default {
 				url: "/individual/pages/album/index"
 			})
 		},
-		onmyorder(){
+		onmyorder() {
 			uni.navigateTo({
 				url: "/order/pages/list/myorder"
 			})
@@ -625,6 +644,28 @@ page {
 		align-items: center;
 		justify-content: space-between;
 		padding: 30rpx;
+		position: relative;
+
+		.eye-box {
+			position: absolute;
+			top: 20rpx;
+			right: 20rpx;
+			width: 40rpx;
+			height: 40rpx;
+
+			.eye-icon {
+				position: absolute;
+				width: 30rpx;
+				height: 20rpx;
+				transition: opacity 0.3s ease;
+			}
+
+			.eye-icon.hidden {
+				opacity: 0;
+				pointer-events: none;
+			}
+		}
+
 
 		.wallet-item {
 			font-size: 24rpx;
@@ -767,6 +808,29 @@ page {
 	align-items: center;
 	justify-content: center;
 	padding: 30rpx;
+	position: relative;
+
+	.eye-box {
+		position: absolute;
+		top: 20rpx;
+		right: 20rpx;
+		width: 40rpx;
+		height: 40rpx;
+
+		.eye-icon {
+			position: absolute;
+			width: 30rpx;
+			height: 20rpx;
+			transition: opacity 0.3s ease;
+		}
+
+		.eye-icon.hidden {
+			opacity: 0;
+			pointer-events: none;
+		}
+	}
+
+
 
 	.wallet-item {
 		font-size: 24rpx;

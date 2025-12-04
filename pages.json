@@ -190,13 +190,17 @@
 				{
 					"path": "pages/list/index",
 					"style": {
-						"navigationBarTitleText": "我的订单"
+						"navigationBarTitleText": "我的订单",
+						"onReachBottomDistance": 150,
+						"enablePullDownRefresh": true
 					}
 				},
 				{
 					"path": "pages/list/myorder",
 					"style": {
-						"navigationBarTitleText": "收益订单"
+						"navigationBarTitleText": "收益订单",
+						"onReachBottomDistance": 150,
+						"enablePullDownRefresh": true
 					}
 				},
 				{
