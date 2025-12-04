@@ -6,16 +6,16 @@
                 <image class="back-icon" style="width: 13rpx; height: 23rpx;" src="/static/icon/back.png" />
             </view>
             <view class="header-title">
-                <text class="title">江语客</text>
+                <text class="title">吒爺NUZAR</text>
             </view>
         </view>
 
         <view class="center">
             <view class="avatar">
-                <image class="avatar" src="#" />
+                <image class="avatar" src="/static/image/logo.png" />
             </view>
             <view class="welcome-box">
-                <text class="welcome">欢迎入驻江语客</text>
+                <text class="welcome">欢迎入驻吒爺NUZAR</text>
                 <view class="welcome-bg"></view>
             </view>
 
@@ -215,9 +215,7 @@ export default {
 .avatar {
     width: 190rpx;
     height: 190rpx;
-    background: #333333;
     border-radius: 18rpx;
-    box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.08);
     margin-bottom: 28rpx;
 }
 

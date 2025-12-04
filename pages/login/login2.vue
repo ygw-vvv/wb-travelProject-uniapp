@@ -1,15 +1,15 @@
 <template>
     <view class="login-page">
-        <text class="brand">江语客</text>
+        <text class="brand">吒爺NUZAR</text>
         <!-- 全局loading组件 -->
         <loading :show="loggingIn" :text="'登录中...'"></loading>
 
         <view class="center">
             <view class="avatar">
-                <image class="avatar" :src="userInfo.avatarUrl || '/static/image/defaultAvatar.png'" />
+                <image class="avatar" src="/static/image/logo.png" />
             </view>
             <view class="welcome-box">
-                <text class="welcome">欢迎登录江语客</text>
+                <text class="welcome">欢迎登录吒爺NUZAR</text>
                 <view class="welcome-bg"></view>
             </view>
 
@@ -355,9 +355,7 @@ export default {
 .avatar {
     width: 190rpx;
     height: 190rpx;
-    background: #333333;
     border-radius: 18rpx;
-    box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.08);
     margin-bottom: 28rpx;
 }
 
