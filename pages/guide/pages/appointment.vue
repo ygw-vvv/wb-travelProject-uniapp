@@ -608,7 +608,7 @@ export default {
 
 		onPaid() {
 			uni.reLaunch({
-				url: '/order/pages/list/detailed?orderId=' + (this.orderId || this.orderNo)
+				url: '/order/pages/list/detailed?orderId=' + (this.orderId || this.orderNo) + '&type=SERVICE'
 			})
 		},
 	}

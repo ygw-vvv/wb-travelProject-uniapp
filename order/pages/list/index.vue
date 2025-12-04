@@ -117,13 +117,11 @@ export default {
   // 页面上拉触底
   onReachBottom() {
     const now = Date.now();
-    // 节流，防止频繁触发
     if (now - this.lastScrollTime < 500) {
       return;
     }
     this.lastScrollTime = now;
 
-    // 更严格的条件检查
     if (!this.loadingMore && this.hasMore && !this.refreshing && !this.isRequesting && this.filteredOrderList.length > 0) {
       this.loadData(false);
     }
@@ -133,7 +131,7 @@ export default {
     // 获取我的订单
     async loadData(refresh = false) {
       // 防止重复加载
-      if (this.isRequesting || this.loading || this.loadingMore) {
+      if ((this.isRequesting || this.loading || this.loadingMore) && !refresh) {
         // 停止下拉刷新状态
         if (this.refreshing) {
           this.refreshing = false;
@@ -155,15 +153,13 @@ export default {
 
         // 获取当前tab对应的状态值
         const currentTab = this.tabs[this.activeTab];
-        const statusValue = currentTab ? currentTab.status : null;
-
         let filter = {
           pageNum: refresh ? 1 : this.pageNum,
           pageSize: this.pageSize,
         }
 
-        if (statusValue !== null) {
-          filter.status = statusValue;
+        if (currentTab && currentTab.status !== null) {
+          filter.status = currentTab.status;
         }
 
         this.loadingText = '加载订单数据...';
@@ -176,11 +172,9 @@ export default {
 
         if (res && res.length >= 0) {
           if (refresh) {
-            // 下拉刷新时替换数据
             this.orderList = [...res];
-            this.pageNum = 2; // 下一次加载从第2页开始
+            this.pageNum = 2;
           } else {
-            // 上拉加载时追加数据
             this.orderList = this.orderList.concat(res);
             this.pageNum++;
           }
@@ -213,10 +207,21 @@ export default {
         uni.stopPullDownRefresh();
       }
     },
-
+    refreshTab() {
+      this.pageNum = 1;
+      this.hasMore = true;
+      this.orderList = [];
+      this.loading = true;
+      this.isRequesting = false;
+      this.lastScrollTime = 0;
+      this.loadData(true);
+    },
     // 切换tab
     switchTab(index) {
-      if (this.activeTab === index) return;
+      if (this.activeTab === index) {
+        this.refreshTab();
+        return
+      };
 
       this.activeTab = index;
       this.pageNum = 1;
@@ -286,11 +291,13 @@ export default {
     },
 
     getStatusClass(status) {
-      switch (status) {
+      // 统一转换为字符串比较
+      const statusStr = String(status);
+      switch (statusStr) {
         case "0":
           return 'status-unpaid';
         case "1":
-          return 'status-completed';
+          return 'status-paid';
         case "2":
           return 'status-processing';
         case "3":
@@ -303,7 +310,9 @@ export default {
     },
 
     getStatusName(status) {
-      switch (status) {
+      // 同样统一转换为字符串比较
+      const statusStr = String(status);
+      switch (statusStr) {
         case "0":
           return '未付款';
         case "1":
@@ -503,5 +512,10 @@ export default {
   height: 70rpx;
   text-align: center;
   margin-top: 20rpx;
+}
+
+.status-paid {
+  background-color: #14AD79;
+  color: #fff;
 }
 </style>

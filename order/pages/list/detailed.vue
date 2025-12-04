@@ -2,7 +2,7 @@
 	<view class="appointment-page">
 		<!-- 使用自定义loading组件 -->
 		<loading :show="isLoading" text="正在加载中"></loading>
-		
+
 		<!-- 订单详情内容 -->
 		<view class="appointment-content">
 			<view class="order-header">
@@ -23,7 +23,7 @@
 					<text class="label">预约日期</text>
 					<text class="value">{{ formatOrderTime(orderDetail.scheduledDate) || '暂无' }}</text>
 				</view>
-				 <view class="detail-item" v-if="!(status == 0 || status == 4)">
+				<view class="detail-item" v-if="orderDetail.fare">
 					<text class="label">车费</text>
 					<text class="value">¥{{ orderDetail.fare / 100 || '' }}</text>
 				</view>
@@ -40,7 +40,8 @@
 					</view>
 				</view>
 
-				<view class="order-info order-btn" v-if="orderDetail.status === '2' || orderDetail.status === '1'" @click.stop="enterGroupChat(orderDetail)">
+				<view class="order-info order-btn" v-if="orderDetail.status === '2' || orderDetail.status === '1'"
+					@click.stop="enterGroupChat(orderDetail)">
 					<view class="" style="margin: 0 auto;">
 						进入群聊
 					</view>
@@ -194,7 +195,8 @@ export default {
 			orderId: '',
 			pollingCount: 0, // 轮询计数器
 			maxPollingCount: 5, // 最大轮询次数
-			isLoading: false // 控制loading显示
+			isLoading: false, // 控制loading显示
+			isType: "",
 
 		};
 	},
@@ -205,7 +207,10 @@ export default {
 		if (options.orderId) {
 			this.orderId = options.orderId;
 		}
-		this.startPolling(); // 开始轮询
+		if (options.type) {
+			this.startPolling(); // 开始轮询
+		}
+
 	},
 	methods: {
 		// 开始轮询
@@ -214,14 +219,14 @@ export default {
 			this.isLoading = true;
 			this.getOrderDetailWithPolling();
 		},
-		
+
 		// 带轮询的获取订单详情
 		getOrderDetailWithPolling() {
 			if (this.pollingCount >= this.maxPollingCount) {
 				this.isLoading = false;
 				return;
 			}
-			
+
 			this.pollingCount++;
 			this.$http({
 				url: '/order/' + this.orderId,
@@ -231,14 +236,14 @@ export default {
 					this.orderDetail = res
 					console.log('订单详情:', this.orderDetail)
 					this.orderNo = res.orderNo;
-					
+
 					// 如果接口返回数据且status为1，则停止轮询
 					if (res.status == 1) {
 						console.log('订单已支付成功')
 						this.isLoading = false;
 						return;
 					}
-					
+
 					// 如果还没达到最大轮询次数，继续轮询
 					if (this.pollingCount < this.maxPollingCount) {
 						setTimeout(() => {
@@ -252,7 +257,7 @@ export default {
 						title: res.message || '获取订单详情失败',
 						icon: 'none'
 					});
-					
+
 					// 如果获取失败但还没达到最大轮询次数，继续轮询
 					if (this.pollingCount < this.maxPollingCount) {
 						setTimeout(() => {
@@ -279,8 +284,8 @@ export default {
 			if (this.groupStore && Array.isArray(this.groupStore.groups)) {
 				group = this.groupStore.groups.find(g => (g.showGroupName === groupName || g.name === groupName) && !g.quit);
 			}
-			console.log(this.groupStore.groups,'this.groupStore.groups');
-			
+			console.log(this.groupStore.groups, 'this.groupStore.groups');
+
 			const openChatWithGroup = (grp) => {
 				const chat = {
 					type: 'GROUP',
