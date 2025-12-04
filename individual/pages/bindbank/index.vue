@@ -71,7 +71,7 @@
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue';
 import http from '@/common/request.js';
-import { useUserStore } from '@/store/userStore';
+import useUserStore from '@/store/userStore';
 
 const userStore = useUserStore();
 const loading = ref(false);

@@ -1,11 +1,3 @@
-/*
- * @Author: 仙人板板你站到 1802607417@qq.com
- * @Date: 2025-11-15 09:22:17
- * @LastEditors: 仙人板板你站到 1802607417@qq.com
- * @LastEditTime: 2025-12-03 15:51:54
- * @FilePath: \im-uniapp\main.js
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
- */
 import App from './App'
 import request from './common/request';
 import emotion from './common/emotion.js';

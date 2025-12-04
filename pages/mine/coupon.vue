@@ -15,8 +15,8 @@
                 :refresher-triggered="refreshing" @refresherrefresh="onPullDownRefresh" refresher-background="#f8f8f8">
                 <!-- 已领取列表 -->
                 <view class="coupon-received">
-                    <view v-if="couponListUse.length === 0 && !loading" class="no-data">
-                        暂无优惠券
+                    <view v-if="couponListUse.length === 0 && !loading && dataLoaded" class="no-data">
+                        <image src="/static/icon/nodata.png"></image>
                     </view>
                     <!-- 优惠券项 -->
                     <view class="coupon-item" v-for="(item, index) in couponListUse" :key="index">
@@ -59,7 +59,7 @@
                 </view>
             </scroll-view>
         </view>
-        
+
         <!-- 全局loading组件 -->
         <loading :show="globalLoading" :text="globalLoadingText"></loading>
     </view>
@@ -86,7 +86,8 @@ export default {
             loadingText: '加载中...',
             hasMoreUse: true,     // 已领取是否还有更多数据
             globalLoading: false, // 全局loading状态
-            globalLoadingText: '正在加载中' // 全局loading文本
+            globalLoadingText: '正在加载中', // 全局loading文本
+            dataLoaded: false // 数据加载完成状态
         };
     },
 
@@ -131,7 +132,7 @@ export default {
             // 显示全局loading
             this.globalLoading = true;
             this.globalLoadingText = '正在加载优惠券...';
-            
+
             const params = {
                 pageNum: this.pageNum,
                 pageSize: this.pageSize
@@ -160,7 +161,8 @@ export default {
                 this.refreshing = false;
                 this.loading = false;
                 // 隐藏全局loading
-            this.globalLoading = false;
+                this.globalLoading = false;
+                this.dataLoaded = true;
             });
         },
 
@@ -340,10 +342,14 @@ export default {
 }
 
 .no-data {
-    text-align: center;
-    padding: 40rpx 0;
-    color: #999;
-    font-size: 28rpx;
+    width: 246rpx;
+    height: 300rpx;
+    margin: 100rpx auto;
+}
+
+.no-data image {
+    width: 100%;
+    height: 100%;
 }
 
 .use-btn {

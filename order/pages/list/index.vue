@@ -53,7 +53,6 @@
       <!-- 空状态 -->
       <view v-if="filteredOrderList.length === 0 && !loading && !refreshing && !loadingMore" class="empty-state">
         <image class="empty-icon" src="/static/icon/nodata.png"></image>
-        <text class="empty-text">暂无订单</text>
       </view>
 
       <!-- 底部填充 -->
@@ -470,8 +469,8 @@ export default {
 }
 
 .empty-icon {
-  width: 160rpx;
-  height: 160rpx;
+  width: 246rpx;
+  height: 300rpx;
   margin-bottom: 20rpx;
 }
 

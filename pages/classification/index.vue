@@ -408,7 +408,6 @@ export default {
 /* 空状态样式 */
 .empty-state {
 	margin: 100rpx auto;
-	/* padding: 100rpx 0 ; */
 	width: 200rpx;
 	height: 302rpx;
 }

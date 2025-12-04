@@ -49,9 +49,6 @@
                             <view class="no-data">
                                 <image src="/static/icon/nodata.png"></image>
                             </view>
-                            // <view class="" style="margin-left: 20rpx;">
-                            //     <text>没有更多数据了</text>
-                            // </view>
                         </view>
                     </view>
                 </scroll-view>
@@ -185,7 +182,6 @@ export default {
 
 <style>
 .container {
-    background: #fff;
     display: flex;
     flex-direction: column;
 }
@@ -202,7 +198,6 @@ export default {
     font-size: 40rpx;
     font-weight: bold;
     color: #333;
-    background-color: #fff;
     z-index: 999;
     display: flex;
     align-items: center;
