@@ -5,7 +5,6 @@
 </template>
 
 <script>
-import { use } from 'vue/types/umd';
 
 export default {
 	data() {
