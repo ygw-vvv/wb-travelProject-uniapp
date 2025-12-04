@@ -209,6 +209,8 @@ export default {
 		}
 		if (options.type) {
 			this.startPolling(); // 开始轮询
+		}else{
+			this.getOrderDetail();
 		}
 
 	},

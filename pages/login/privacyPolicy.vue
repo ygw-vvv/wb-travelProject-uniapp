@@ -11,13 +11,14 @@
 
         <!-- 内容区域 -->
         <view class="content">
+            {{ richTextContent }}
             <!-- type为1时渲染富文本内容 -->
-            <view v-if="contentType === '1'" class="rich-content">
+            <view v-if="contentType == '1'" class="rich-content">
                 <rich-text :nodes="richTextContent"></rich-text>
             </view>
 
             <!-- type为2时直接预览文件 -->
-            <view v-else-if="contentType === '2'" class="file-preview">
+            <view v-else-if="contentType == '2'" class="file-preview">
                 <text class="preview-tip">正在加载文件预览...</text>
             </view>
 
@@ -48,41 +49,42 @@ export default {
 
     methods: {
         // 获取隐私政策数据
-        async fetchPrivacyPolicyData() {
+        fetchPrivacyPolicyData() {
+            console.log('Fetching Privacy Policy Data...');
             try {
                 let params = {
                     pageNum: 1,
                     pageSize: 10
                 }
                 this.loading = true;
-                const res = await this.$http({
+                this.$http({
                     url: '/login/privacy?pageNum=' + params.pageNum + '&pageSize=' + params.pageSize,
                     method: 'GET'
-                });
+                }).then((res) => {
+                    // 查找type为1且code为2的数据
+                    const policyData = res.records.find(item => item.type === 1 && item.code === '2') ||
+                    res.records.find(item => item.code == '2');
+                    if (policyData) {
+                        console.log('policyData.type:', policyData.type);
+                        this.pageTitle = policyData.title;
 
-                // 查找type为1且code为2的数据
-                const policyData = res.records.find(item => item.type === 1 && item.code === '2') ||
-                    res.records.find(item => item.code === '2');
-                console.log('Fetched Privacy Policy Data:', policyData);
-                if (policyData) {
-                    this.pageTitle = policyData.title;
-
-                    if (policyData.type === '1') {
-                        // 处理富文本内容
-                        this.contentType = '1';
-                        this.richTextContent = this.formatRichText(policyData.content);
-                    } else if (policyData.type === '2') {
-                        // 处理文件内容 - 直接预览
-                        this.contentType = '2';
-                        this.fileUrl = policyData.filePath;
-                        this.fileName = this.getFileNameFromUrl(policyData.filePath);
-                        // 直接预览文件
-                        this.previewFile();
+                        if (policyData.type == '1') {
+                            // 处理富文本内容
+                            this.contentType = '1';
+                            this.richTextContent = this.formatRichText(policyData.content);
+                        } else if (policyData.type == '2') {
+                            // 处理文件内容 - 直接预览
+                            this.contentType = '2';
+                            this.fileUrl = policyData.filePath;
+                            this.fileName = this.getFileNameFromUrl(policyData.filePath);
+                            // 直接预览文件
+                            this.previewFile();
+                        }
+                    } else {
+                        console.warn('未找到符合条件的数据');
                     }
-                } else {
-                    console.warn('未找到符合条件的数据');
-                }
-            } catch (error) {
+                });
+             } catch (error) {
                 console.error('获取数据失败:', error);
                 uni.showToast({
                     title: '加载失败',

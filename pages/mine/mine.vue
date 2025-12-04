@@ -106,7 +106,7 @@
 				<view class="wallet-btn">提现</view>
 
 				<!-- 隐藏与显示 -->
-				<view class="eye-box" @click="toggleBalanceVisibility">
+				<view class="eye-box userEye-box" @click="toggleBalanceVisibility">
 					<image class="eye-icon" :class="{ hidden: balanceHidden }" src="/static/icon/eye.png" />
 					<image class="eye-icon" :class="{ hidden: !balanceHidden }" src="/static/icon/eye_close.png" />
 				</view>
@@ -503,11 +503,9 @@ export default {
 			});
 		},
 		onPrivacy() {
-			uni.showModal({
-				title: '提示',
-				content: '暂未开放',
-				showCancel: false,
-			});
+			uni.navigateTo({
+				url: "/pages/mine/userprivacy"
+			})
 		},
 		onBalance() {
 			uni.navigateTo({
@@ -664,6 +662,14 @@ page {
 				opacity: 0;
 				pointer-events: none;
 			}
+		}
+
+		.userEye-box {
+			position: absolute;
+			top: 34rpx;
+			width: 40rpx;
+			height: 40rpx;
+			left: 103px;
 		}
 
 

@@ -12,12 +12,12 @@
 		<!-- 内容区域 -->
 		<view class="content">
 			<!-- type为1时渲染富文本内容 -->
-			<view v-if="contentType === '1'" class="rich-content">
+			<view v-if="contentType == '1'" class="rich-content">
 				<rich-text :nodes="richTextContent"></rich-text>
 			</view>
 
 			<!-- type为2时直接预览文件 -->
-			<view v-else-if="contentType === '2'" class="file-preview">
+			<view v-else-if="contentType == '2'" class="file-preview">
 				<text class="preview-tip">正在加载文件预览...</text>
 			</view>
 
@@ -66,11 +66,11 @@ export default {
 				if (agreementData) {
 					this.pageTitle = agreementData.title;
 
-					if (agreementData.type === '1') {
+					if (agreementData.type == '1') {
 						// 处理富文本内容
 						this.contentType = '1';
 						this.richTextContent = this.formatRichText(agreementData.content);
-					} else if (agreementData.type === '2') {
+					} else if (agreementData.type == '2') {
 						// 处理文件内容 - 直接预览
 						this.contentType = '2';
 						this.fileUrl = agreementData.filePath;

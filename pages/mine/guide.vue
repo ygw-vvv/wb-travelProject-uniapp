@@ -41,9 +41,9 @@
                     </view>
                 </view>
                 <text class="agree-text">我已阅读并接受</text>
-                <text class="link">《用户协议》</text>
-                <text class="agree-text">与</text>
-                <text class="link">《隐私协议》</text>
+                <text class="link" @click="navigateToSettleBox">《入驻协议》</text>
+                <!-- <text class="agree-text">与</text>
+                <text class="link">《隐私协议》</text> -->
             </view>
         </view>
     </view>
@@ -70,6 +70,13 @@ export default {
     },
 
     methods: {
+
+        navigateToSettleBox() {
+            uni.navigateTo({
+                url: '/pages/mine/settleBox'
+            });
+        },
+
         getGuideStatus() {
             this.loading = true;
             this.loadingText = '加载中...';

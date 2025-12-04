@@ -1,5 +1,8 @@
 <template>
     <view class="order-page">
+        <!-- 全局loading组件 -->
+        <loading :show="loading" text="加载中..."></loading>
+
         <!-- Tab栏 -->
         <view class="tab-bar">
             <view class="tab-item" v-for="(tab, index) in tabs" :key="index" :class="{ active: activeTab === index }"
@@ -44,22 +47,21 @@
                     <text class="info-value">{{ order.destination }}</text>
                 </view>
             </view>
-                <image class="loading-icon" src="/static/icon/loading_icon.gif" />
+
+            <!-- 空状态 -->
+            <view v-if="orderList.length === 0 && !loading && !loadingMore" class="no-data">
+                <image src="/static/icon/nodata.png"></image>
+            </view>
+
             <!-- 加载更多提示 -->
             <view class="loading-more" v-if="orderList.length > 0">
                 <text v-if="loadingMore">
-                    <image class="loading-icon" src="/static/icon/loading_icon.gif" />
                     <view class="loading-text">
                         正在加载更多...
                     </view>
                 </text>
                 <text v-else-if="noMoreData">没有更多数据了</text>
                 <text v-else>上拉加载更多</text>
-            </view>
-
-            <!-- 空状态 -->
-            <view v-if="orderList.length === 0 && !loadingMore" class="empty-state">
-                <text class="empty-text">暂无订单</text>
             </view>
         </scroll-view>
     </view>
@@ -70,6 +72,7 @@ import { formatDateTime } from '@/common/date.js'
 export default {
     data() {
         return {
+            loading: false, // 全局加载状态
             activeTab: 0,
             tabs: [
                 { name: '全部', status: null },
@@ -327,14 +330,14 @@ export default {
     font-size: 26rpx;
 }
 
-.empty-state {
+.no-data {
     text-align: center;
     padding: 100rpx 0;
 }
 
-.empty-text {
-    color: #999;
-    font-size: 28rpx;
+.no-data image {
+    width: 246rpx;
+    height: 300rpx;
 }
 
 .loading-more {
@@ -345,12 +348,6 @@ export default {
     display: flex;
     flex-direction: column;
     align-items: center;
-}
-
-.loading-icon {
-    width: 332rpx;
-    height: 332rpx;
-    margin-bottom: 10rpx;
 }
 
 .loading-text {

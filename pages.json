@@ -17,6 +17,13 @@
 			}
 		},
 		{
+			"path": "pages/index/search",
+			"style": {
+				"navigationBarTitleText": "搜索"
+			}
+
+		},
+		{
 			"path": "pages/classification/index",
 			"style": {
 				"navigationBarTitleText": "分类"
@@ -112,6 +119,19 @@
 		},
 		{
 			"path": "pages/mine/settle"
+		},
+		{
+			"path": "pages/mine/userprivacy",
+			"style": {
+				"navigationBarTitleText": "用户隐私"
+			}
+		},
+		{
+			"path": "pages/mine/settleBox",
+			"style": {
+				"navigationBarTitleText": "入驻协议"
+			}
+
 		},
 		{
 			"path": "pages/mine/coupon",

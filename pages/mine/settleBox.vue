@@ -12,12 +12,12 @@
         <!-- 内容区域 -->
         <view class="content">
             <!-- type为1时渲染富文本内容 -->
-            <view v-if="contentType === '1'" class="rich-content">
+            <view v-if="contentType == '1'" class="rich-content">
                 <rich-text :nodes="richTextContent"></rich-text>
             </view>
 
             <!-- type为2时直接预览文件 -->
-            <view v-else-if="contentType === '2'" class="file-preview">
+            <view v-else-if="contentType == '2'" class="file-preview">
                 <text class="preview-tip">正在加载文件预览...</text>
             </view>
 
@@ -61,16 +61,16 @@ export default {
                 });
 
                 // 参考其他页面的实现方式，使用查找而不是硬编码索引
-                const policyData = res.records.find(item => item.code === '3') || res.records[2];
+                const policyData = res.records.find(item => item.code == '3') || res.records[2];
 
                 if (policyData) {
                     this.pageTitle = policyData.title;
 
-                    if (policyData.type === '1') {
+                    if (policyData.type == '1') {
                         // 处理富文本内容
                         this.contentType = '1';
                         this.richTextContent = this.formatRichText(policyData.content);
-                    } else if (policyData.type === '2') {
+                    } else if (policyData.type == '2') {
                         // 处理文件内容 - 直接预览
                         this.contentType = '2';
                         this.fileUrl = policyData.filePath;
