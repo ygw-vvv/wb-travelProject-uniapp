@@ -43,9 +43,7 @@
         <!-- 身份证号输入框 -->
         <view class="input-group">
             <text class="label">身份证号</text>
-            <input class="input" v-model="idCard" :disabled="isAuthenticated" placeholder="请输入您的身份证号码" maxlength="18"
-                @blur="validateIdCard" />
-            <text v-if="idCardError" class="error-text">{{ idCardError }}</text>
+            <input class="input" v-model="idCard" :disabled="isAuthenticated" placeholder="请输入您的身份证号码" maxlength="18" />
         </view>
 
         <!-- 提交按钮 -->
@@ -81,8 +79,7 @@ export default {
                 idNumber: '',
                 idCardFont: '',
                 idCardBack: '',
-            },
-            idCardError: ''
+            }
         };
     },
 
@@ -102,14 +99,6 @@ export default {
     },
 
     methods: {
-        validateIdCard() {
-            if (this.idCard && this.idCard.length !== 18) {
-                this.idCardError = '身份证号必须为18位';
-            } else {
-                this.idCardError = '';
-            }
-        },
-
         // 获取用户实名信息
         getRealNameInfo() {
             this.loading = true;
@@ -185,14 +174,6 @@ export default {
                 uni.showToast({
                     icon: 'none',
                     title: '请完善信息'
-                });
-                return;
-            }
-
-            if (this.idCardError) {
-                uni.showToast({
-                    icon: 'none',
-                    title: '请正确填写身份证号'
                 });
                 return;
             }

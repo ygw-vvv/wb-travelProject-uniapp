@@ -1,6 +1,6 @@
 <template>
 	<view class="page chat-box" id="chatBox">
-
+		<loading :show="loggingIn" text="处理中..."></loading>
 
 		<!-- 在合适的位置添加切换按钮 -->
 		<view v-if="orderDetail" class="toggle-order-card" @click="toggleOrderCard">
@@ -19,7 +19,7 @@
 					$date.formatDateTime(orderDetail.endTime).substr(0, 16)
 				}}</view>
 				<view class="chat-order-info-item">服务时长：{{
-					orderDetail.duration+'小时'
+					orderDetail.duration + '小时'
 				}}</view>
 				<view class="chat-order-info-item">目的地：{{ orderDetail.destination }}</view>
 			</view>
@@ -305,6 +305,7 @@ export default {
 			showOrderCard: true,
 			showInput: true,
 			showIcon: true,
+			loggingIn: false,
 		}
 	},
 	components: { OrderPayPopup },
@@ -372,7 +373,7 @@ export default {
 			}).then((res) => {
 				this.extendHours = hours;
 				this.payOrderType = 'RENEWAL';
-				this.payAmount = res.amountStr ;
+				this.payAmount = res.amountStr;
 				this.userBalance = (this.userStore && this.userStore.userInfo && this.userStore.userInfo.balance) ? this.userStore.userInfo.balance : 0;
 				this.userHasPayPassword = !!(this.userStore && this.userStore.userInfo && this.userStore.userInfo.hasPayPassword);
 				this.$refs.extendPopup.close();
@@ -627,6 +628,7 @@ export default {
 				content: '确认取消该订单？',
 				success: (res) => {
 					if (res.confirm) {
+						this.loggingIn = true;
 						const localMsg = this.buildTmpMessage({
 							groupId: this.group.id,
 							type: this.$enums.MESSAGE_TYPE.TIP_TEXT,
@@ -638,23 +640,10 @@ export default {
 							method: 'POST',
 							data: { orderOn: orderNo }
 						}).then(() => {
+							this.loggingIn = false;
 							// 调用退款接口
-							this.$http({
-								url: `/payment/huifu/refund`,
-								method: 'POST',
-								data: {
-									orderNo: orderNo,
-									reqSeqId: 'REFUND' + new Date().getTime(),
-									totalAmount: this.orderDetail.price,
-									refundAmount: this.orderDetail.price,
-									orgReqDate: this.$date.formatDate(new Date())
-								}
-							}).then(() => {
-								uni.showToast({ title: '已取消订单并发起退款', icon: 'success' });
-							}).catch((e) => {
-								uni.showToast({ title: '订单已取消，退款发起失败:' + e.msg, icon: 'none' });
-							});
-							
+							uni.showToast({ title: '订单已取消，退款处理中', icon: 'success' });
+
 							localMsg.content = '已取消订单';
 							localMsg.status = this.$enums.MESSAGE_STATUS.DELIVERED;
 							// uni.showToast({ title: '已取消订单', icon: 'success' });
@@ -730,8 +719,8 @@ export default {
 				return;
 			}
 			uni.showModal({
-				title: '结束订单',
-				content: '确认申请结束订单并退款？',
+				title: '确认申请结束订单？',
+				content: '服务未完成，结束订单不会进行退款操作哦！',
 				editable: true,
 				placeholderText: '请输入原因',
 				success: (res) => {
@@ -1327,24 +1316,24 @@ export default {
 				} else {
 					this.popupOrderStatusText = '订单未完成';
 				}
-				
-				if(res.status === '3') {
+
+				if (res.status === '3') {
 					this.showInput = false;
 					this.popupOrderStatusText = '订单已完成';
-				}else if( res.status === '4'){
+				} else if (res.status === '4') {
 					this.showInput = false;
 					this.popupOrderStatusText = '订单已取消';
-				}else if( res.status === '5'){ 
+				} else if (res.status === '5') {
 					this.showInput = false;
 					this.popupOrderStatusText = '订单已退款';
-				}else{
+				} else {
 					this.showInput = true;
 				}
 
 
-				if(res.status === '1'){
+				if (res.status === '1') {
 					this.showIcon = true;
-				} else if(res.status === '2'){
+				} else if (res.status === '2') {
 					this.showIcon = false;
 				}
 			});
