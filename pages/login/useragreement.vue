@@ -5,6 +5,8 @@
 </template>
 
 <script>
+import { use } from 'vue/types/umd';
+
 export default {
 	data() {
 		return {
@@ -23,9 +25,7 @@ export default {
 				method: 'GET'
 			}).then(res => {
 				console.log('获取用户协议成功', res);
-				if (res.status === 0) {
-					this.userAgreement = res.data.userAgreement;
-				}
+				this.userAgreement = res.records;
 			}).catch(err => {
 				console.log('获取用户协议失败', err);
 			})
