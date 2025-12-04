@@ -49,11 +49,14 @@
 						</view>
 
 						<!-- 加载状态 -->
-						<loading v-if="loading[pageIndex] && (!pageData[pageIndex] || pageData[pageIndex].length === 0)" :show="true" text="正在加载中..."></loading>
+						<loading v-if="loading[pageIndex] && (!pageData[pageIndex] || pageData[pageIndex].length === 0)"
+							:show="true" text="正在加载中..."></loading>
 
 						<!-- 空数据状态 -->
-						<view v-else-if="!loading[pageIndex] && (!pageData[pageIndex] || pageData[pageIndex].length === 0) && !refreshing[pageIndex]" class="empty-state">
-							<image src="/static/icon/nodata.png"></image>
+						<view
+							v-else-if="!loading[pageIndex] && (!pageData[pageIndex] || pageData[pageIndex].length === 0) && !refreshing[pageIndex]"
+							class="empty-state">
+							<image src="/static/icon/nodata.png" class="empty-icon"></image>
 						</view>
 
 						<!-- 加载更多提示 -->
@@ -326,13 +329,14 @@ export default {
 	overflow: hidden;
 }
 
-.img_box{
+.img_box {
 	width: 100%;
 	height: 408rpx;
 	position: relative;
 	border-radius: 35rpx;
 	overflow: hidden;
 }
+
 .card-bg {
 	width: 100%;
 	height: 408rpx;
@@ -365,23 +369,25 @@ export default {
 	font-size: 24rpx;
 }
 
-.info-text-name,.info-text-price { 
+.info-text-name,
+.info-text-price {
 	display: inline-block;
-	margin:0 10rpx ;
+	margin: 0 10rpx;
 	position: relative;
-} 
- .info-text-name::after{
-	 content: ' ';
-	 position: absolute;
-	 right:-6px;
-	 top:50%;
-	 background: #fff;
-	 height: 14px;
-	 width: 2px;
-	 margin-top: -7px;
- }
+}
 
-.order-btn { 
+.info-text-name::after {
+	content: ' ';
+	position: absolute;
+	right: -6px;
+	top: 50%;
+	background: #fff;
+	height: 14px;
+	width: 2px;
+	margin-top: -7px;
+}
+
+.order-btn {
 	background-color: #333;
 	color: #fff;
 	font-size: 24rpx;
@@ -401,17 +407,15 @@ export default {
 
 /* 空状态样式 */
 .empty-state {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	padding: 100rpx 0;
+	margin: 100rpx auto;
+	/* padding: 100rpx 0 ; */
+	width: 200rpx;
+	height: 302rpx;
 }
 
 .empty-icon {
-	width: 200rpx;
-	height: 200rpx;
-	margin-bottom: 30rpx;
+	width: 100%;
+	height: 100%;
 }
 
 .empty-text {
